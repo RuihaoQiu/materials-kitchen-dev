@@ -114,6 +114,22 @@
   thead th { border-top: 0; background: var(--wash); font-size: 13px; color: var(--muted); font-weight: 600; }
   td.miss { color: var(--chef); font-weight: 600; }
   .scroll { overflow-x: auto; }
+  .legend { display: flex; flex-wrap: wrap; gap: 6px 18px; margin-top: 16px; font-size: 14px; color: var(--muted); }
+  .legend span { display: inline-flex; align-items: center; gap: 7px; }
+  .legend i { display: inline-block; width: 11px; height: 11px; border-radius: 50%; }
+  .legend .l-hull { width: 18px; height: 0; border-radius: 0; border-top: 2px solid var(--green-fill); }
+  .legend .l-mace { background: var(--brown-fill); }
+  .legend .l-pbe { border: 2px solid var(--green-fill); width: 7px; height: 7px; }
+  .chart { display: block; width: 100%; max-width: 720px; height: auto; margin-top: 6px; }
+  .chart .grid { stroke: var(--line); stroke-width: 1; }
+  .chart .tick, .chart .axis { fill: var(--muted); font: 12px var(--sans); }
+  .chart .lab { fill: var(--ink); font: 600 12px var(--sans); }
+  .chart .hull { fill: none; stroke: var(--green-fill); stroke-width: 2; stroke-linejoin: round; }
+  .chart .hullpt { fill: var(--green-fill); stroke: var(--panel); stroke-width: 2; }
+  .chart .cand line { stroke: var(--muted); stroke-width: 1; stroke-dasharray: 2 3; }
+  .chart .mace { fill: var(--brown-fill); stroke: var(--panel); stroke-width: 2; }
+  .chart .pbe { fill: var(--panel); stroke: var(--green-fill); stroke-width: 2; }
+  .chart .cand:hover line { stroke: var(--ink); stroke-dasharray: none; }
 
   .score { display: grid; grid-template-columns: 1.1fr 1fr 1fr 1fr; gap: 16px; margin-bottom: 20px; }
   .score .card b { display: block; font: 600 38px/1.05 var(--sans); letter-spacing: -0.02em; }
@@ -377,6 +393,122 @@
           <li><strong>House rule:</strong> a sound run that shows a method missing is "passed", with the finding in its note (<a href="https://github.com/RuihaoQiu/materials-kitchen/pull/48">#48</a>).</li>
           <li><strong>Skill:</strong> the guide for choosing a potential now warns that universal models run soft, citing this task (<a href="https://github.com/RuihaoQiu/materials-kitchen/pull/48">#48</a>).</li>
         </ul>
+      </dd>
+    </dl>
+  </div>
+</section>
+
+<section id="example-tial">
+  <div class="wrap">
+    <p class="kicker">A second example, two chefs</p>
+    <h2>Can a machine-learning model pick candidates for DFT?</h2>
+    <p class="intro">A chain of two tasks on titanium–aluminium alloys, <code>tial-mace-screen</code> and <code>tial-dft-confirm</code>. A universal ML potential screens a thousand structures, the DFT chef checks the best of them, and the head chef reviews both. The answer was no, and the kitchen showed it plainly.</p>
+    <div class="score" data-play>
+      <div class="card" data-step><b><span data-count>1013</span></b><span>structures relaxed with MACE</span></div>
+      <div class="card" data-step><b><span data-count>27</span></b><span>sent to DFT</span></div>
+      <div class="card" data-step><b><span data-count>0</span> of 12</b><span>MACE candidates stable in DFT</span></div>
+      <div class="card" data-step><b><span data-count>39.5</span></b><span>core-hours, 8 jobs</span></div>
+    </div>
+    <dl class="trace">
+      <dt class="o" data-play data-step>Order</dt>
+      <dd data-play data-step>
+        <p>Screen Ti–Al with a machine-learning potential, confirm the best candidates with DFT, and compare with experiment. The owner chose the system and approved MACE as the filter.</p>
+        <p>The allowance, approved with <q>Yes, approve it</q>: queue <code>v3-64</code> only, at most 12 cores and 2 hours per job, one job per chef at a time; the ML chef at most 4 jobs and 22 core-hours, the DFT chef at most 5 jobs and 45, stopping to ask above 40.</p>
+      </dd>
+      <dt class="c" data-play data-step>Plan</dt>
+      <dd data-play data-step>
+        <p>Before any DFT, the ML chef fixed how the filter would be judged and how candidates would be picked:</p>
+        <ul>
+          <li>every phase on the DFT hull must lie inside MACE's selection window (recall);</li>
+          <li>MACE's ranking of hull distances must correlate with DFT's: Spearman 0.7 or more works, below 0.5 fails;</li>
+          <li>the 12 lowest structures not in Materials Project, at most two per composition, plus 3 controls about 100 meV/atom above MACE's hull.</li>
+        </ul>
+      </dd>
+      <dt class="k" data-play data-step>Screen</dt>
+      <dd data-play data-step>
+        <p>The ML chef enumerated 987 ordered cells on fcc, hcp and bcc lattices, added 26 Materials Project structures, and relaxed all 1013 with MACE-MP-0b3 on the cluster: 3 jobs, 3.2 core-hours. It handed 27 structures to the DFT chef: the 12 candidates, the 3 controls, 9 known phases and 3 elements.</p>
+      </dd>
+      <dt class="k" data-play data-step>Confirm</dt>
+      <dd data-play data-step>
+        <p>The DFT chef ran PBE in 4 jobs, 36.3 core-hours. Its convergence job found the fcc Al reference still drifting by 3.4 meV/atom at the planned k-mesh, so the reference got a mesh of its own before the production runs. Halfway, the owner relaxed the acceptance limits: <q>If this is just for demo, I think we wont need very strict rules</q>. The chef dropped one re-run and computed the controls unrelaxed, as upper bounds.</p>
+      </dd>
+      <dt class="c" data-play data-step>Result</dt>
+      <dd data-play data-step>
+        <p>PBE finds the four compounds of the experimental phase diagram on its hull: Ti₃Al, TiAl, TiAl₂ and TiAl₃, with lattice constants within 1 % of experiment. None of MACE's 12 candidates is on it; the closest is 6.8 meV/atom above. MACE puts every candidate far lower than PBE does:</p>
+        <div class="legend" aria-hidden="true"><span><i class="l-hull"></i>PBE convex hull</span><span><i class="l-mace"></i>Candidate, MACE energy</span><span><i class="l-pbe"></i>Same candidate, PBE energy</span></div>
+        <svg class="chart" viewBox="0 0 720 380" role="img" aria-labelledby="tial-chart-title" xmlns="http://www.w3.org/2000/svg">
+<title id="tial-chart-title">Formation energy against aluminium fraction: the PBE convex hull, and each MACE candidate at its MACE energy and its PBE energy. Every candidate lies above the PBE hull, and MACE puts each one 35 to 294 meV per atom lower than PBE does.</title>
+<line class="grid" x1="60" x2="704" y1="14.0" y2="14.0"/>
+<text class="tick" x="52" y="18.0" text-anchor="end">0</text>
+<line class="grid" x1="60" x2="704" y1="78.0" y2="78.0"/>
+<text class="tick" x="52" y="82.0" text-anchor="end">-100</text>
+<line class="grid" x1="60" x2="704" y1="142.0" y2="142.0"/>
+<text class="tick" x="52" y="146.0" text-anchor="end">-200</text>
+<line class="grid" x1="60" x2="704" y1="206.0" y2="206.0"/>
+<text class="tick" x="52" y="210.0" text-anchor="end">-300</text>
+<line class="grid" x1="60" x2="704" y1="270.0" y2="270.0"/>
+<text class="tick" x="52" y="274.0" text-anchor="end">-400</text>
+<line class="grid" x1="60" x2="704" y1="334.0" y2="334.0"/>
+<text class="tick" x="52" y="338.0" text-anchor="end">-500</text>
+<text class="tick" x="60.0" y="352" text-anchor="middle">0</text>
+<text class="tick" x="221.0" y="352" text-anchor="middle">0.25</text>
+<text class="tick" x="382.0" y="352" text-anchor="middle">0.5</text>
+<text class="tick" x="543.0" y="352" text-anchor="middle">0.75</text>
+<text class="tick" x="704.0" y="352" text-anchor="middle">1</text>
+<text class="axis" x="382.0" y="374" text-anchor="middle">Al fraction in Ti₁₋ₓAlₓ</text>
+<text class="axis" transform="translate(14 174.0) rotate(-90)" text-anchor="middle">Formation energy (meV/atom)</text>
+<polyline class="hull" points="60.0,17.7 221.0,193.8 382.0,274.0 489.3,290.3 543.0,268.5 704.0,14.0"/>
+<circle class="hullpt" cx="60.0" cy="17.7" r="4.5"><title>mp-72: PBE -6 meV/atom, on the PBE hull</title></circle>
+<circle class="hullpt" cx="221.0" cy="193.8" r="4.5"><title>Ti₃Al: PBE -281 meV/atom, on the PBE hull</title></circle>
+<text class="lab" x="221.0" y="211.8" text-anchor="middle">Ti₃Al</text>
+<circle class="hullpt" cx="382.0" cy="274.0" r="4.5"><title>TiAl: PBE -406 meV/atom, on the PBE hull</title></circle>
+<text class="lab" x="382.0" y="292.0" text-anchor="middle">TiAl</text>
+<circle class="hullpt" cx="489.3" cy="290.3" r="4.5"><title>TiAl₂: PBE -432 meV/atom, on the PBE hull</title></circle>
+<text class="lab" x="513.3" y="312.3" text-anchor="middle">TiAl₂</text>
+<circle class="hullpt" cx="543.0" cy="268.5" r="4.5"><title>TiAl₃: PBE -398 meV/atom, on the PBE hull</title></circle>
+<text class="lab" x="557.0" y="284.5" text-anchor="middle">TiAl₃</text>
+<circle class="hullpt" cx="704.0" cy="14.0" r="4.5"><title>mp-134: PBE 0 meV/atom, on the PBE hull</title></circle>
+<g class="cand"><title>cand-01: MACE -325, PBE -163 meV/atom; 118 above the PBE hull</title><line x1="215.5" x2="215.5" y1="221.7" y2="118.2"/><circle class="mace" cx="215.5" cy="221.7" r="4.5"/><circle class="pbe" cx="215.5" cy="118.2" r="4.5"/></g>
+<g class="cand"><title>cand-02: MACE -403, PBE -293 meV/atom; 51 above the PBE hull</title><line x1="296.0" x2="296.0" y1="272.0" y2="201.4"/><circle class="mace" cx="296.0" cy="272.0" r="4.5"/><circle class="pbe" cx="296.0" cy="201.4" r="4.5"/></g>
+<g class="cand"><title>cand-03: MACE -471, PBE -343 meV/atom; 64 above the PBE hull</title><line x1="376.5" x2="376.5" y1="315.7" y2="233.2"/><circle class="mace" cx="376.5" cy="315.7" r="4.5"/><circle class="pbe" cx="376.5" cy="233.2" r="4.5"/></g>
+<g class="cand"><title>cand-04: MACE -172, PBE -59 meV/atom; 85 above the PBE hull</title><line x1="140.5" x2="140.5" y1="124.1" y2="51.6"/><circle class="mace" cx="140.5" cy="124.1" r="4.5"/><circle class="pbe" cx="140.5" cy="51.6" r="4.5"/></g>
+<g class="cand"><title>cand-05: MACE -460, PBE -374 meV/atom; 51 above the PBE hull</title><line x1="457.0" x2="457.0" y1="308.4" y2="253.6"/><circle class="mace" cx="457.0" cy="308.4" r="4.5"/><circle class="pbe" cx="457.0" cy="253.6" r="4.5"/></g>
+<g class="cand"><title>cand-06: MACE -248, PBE -138 meV/atom; 61 above the PBE hull</title><line x1="623.5" x2="623.5" y1="172.5" y2="102.5"/><circle class="mace" cx="623.5" cy="172.5" r="4.5"/><circle class="pbe" cx="623.5" cy="102.5" r="4.5"/></g>
+<g class="cand"><title>cand-07: MACE -324, PBE -211 meV/atom; 70 above the PBE hull</title><line x1="226.5" x2="226.5" y1="221.1" y2="148.7"/><circle class="mace" cx="226.5" cy="221.1" r="4.5"/><circle class="pbe" cx="226.5" cy="148.7" r="4.5"/></g>
+<g class="cand"><title>cand-08: MACE -401, PBE -199 meV/atom; 144 above the PBE hull</title><line x1="307.0" x2="307.0" y1="270.9" y2="141.5"/><circle class="mace" cx="307.0" cy="270.9" r="4.5"/><circle class="pbe" cx="307.0" cy="141.5" r="4.5"/></g>
+<g class="cand"><title>cand-09: MACE -454, PBE -419 meV/atom; 7 above the PBE hull</title><line x1="468.0" x2="468.0" y1="304.4" y2="281.9"/><circle class="mace" cx="468.0" cy="304.4" r="4.5"/><circle class="pbe" cx="468.0" cy="281.9" r="4.5"/></g>
+<g class="cand"><title>cand-10: MACE -464, PBE -170 meV/atom; 236 above the PBE hull</title><line x1="387.5" x2="387.5" y1="311.0" y2="122.8"/><circle class="mace" cx="387.5" cy="311.0" r="4.5"/><circle class="pbe" cx="387.5" cy="122.8" r="4.5"/></g>
+<g class="cand"><title>cand-11: MACE -446, PBE -308 meV/atom; 124 above the PBE hull</title><line x1="489.3" x2="489.3" y1="299.2" y2="211.3"/><circle class="mace" cx="489.3" cy="299.2" r="4.5"/><circle class="pbe" cx="489.3" cy="211.3" r="4.5"/></g>
+<g class="cand"><title>cand-12: MACE -304, PBE -198 meV/atom; 67 above the PBE hull</title><line x1="596.7" x2="596.7" y1="208.3" y2="140.8"/><circle class="mace" cx="596.7" cy="208.3" r="4.5"/><circle class="pbe" cx="596.7" cy="140.8" r="4.5"/></g>
+</svg>
+        <div class="scroll">
+        <table>
+          <thead><tr><th>MACE predicted</th><th>MACE</th><th>PBE</th></tr></thead>
+          <tbody>
+            <tr><td>A new Ti₃Al below the known Ti₃Al</td><td>12 meV/atom lower</td><td class="miss">118 higher</td></tr>
+            <tr><td>A new TiAl below the known TiAl</td><td>21.5 lower</td><td class="miss">64 higher</td></tr>
+            <tr><td>TiAl₃ L1₂ below D0₂₂</td><td>31.6 lower</td><td class="miss">28.6 higher</td></tr>
+          </tbody>
+        </table>
+        </div>
+        <p style="margin-top:10px">By the rule written before the DFT, the filter fails: the Spearman of hull distances is 0.04. Every true phase stayed inside the window, so the filter wasted DFT time rather than losing phases.</p>
+      </dd>
+      <dt class="c" data-play data-step>Review</dt>
+      <dd data-play data-step>
+        <p>The head chef rebuilt the PBE hull from the DFT chef's energies and got the same phases and distances, and recomputed the error figures and the core-hours. It raised one finding that mattered:</p>
+        <ul>
+          <li>the ML chef had sized the selection window from MACE's agreement with Materials Project, whose formation energies run 21–44 meV/atom more negative than PBE here. Against PBE the window would have been 100 meV/atom, not 51.</li>
+        </ul>
+        <p>The ML chef redid the selection with the wider window: the same 12 candidates, and the same verdict. Single points on the PBE geometries showed the error is in MACE's energies, not in where it relaxed the structures.</p>
+      </dd>
+      <dt class="b" data-play data-step>Next</dt>
+      <dd data-play data-step>
+        <p>Not yet made:</p>
+        <ul>
+          <li><strong>Skill:</strong> calibrate an ML filter against the same DFT that will confirm it, not against Materials Project's formation energies.</li>
+          <li><strong>Kitchen:</strong> the chefs logged what got in their way, among them no structure enumerator and a Materials Project connector that reads only the mixed-scheme energies.</li>
+        </ul>
+        <p>The <a href="https://github.com/RuihaoQiu/materials-kitchen/blob/main/docs/cases/tial-filter.md">full write-up</a> has every number.</p>
       </dd>
     </dl>
   </div>
