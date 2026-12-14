@@ -30,6 +30,7 @@ A builder AI proposes test cases with their checks written first. The chefs run 
 | **Builder** | An AI session working on MK itself | What to test next and how to fix what the tests found |
 
 [One order, start to finish](https://ruihaoqiu.github.io/materials-kitchen/#example) follows a real task through its plan, run, review and the three fixes it led to.
+[A second example](https://ruihaoqiu.github.io/materials-kitchen/#example-tial) chains two chefs: an ML potential screens 1013 Ti–Al structures and DFT checks the best of them ([full write-up](docs/cases/tial-filter.md)).
 
 ## Results so far
 
