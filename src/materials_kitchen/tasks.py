@@ -87,7 +87,9 @@ def drop_task(root: Path, task_id: str, reason: str) -> dict[str, Any]:
 def dropped(entries: list[dict[str, Any]]) -> dict[str, Any] | None:
     """When and why the task was dropped, or None while it is open."""
     drops = [entry for entry in entries if entry["action"] == DROP]
-    return {"time": drops[-1]["time"], "reason": drops[-1]["arguments"]["reason"]} if drops else None
+    return (
+        {"time": drops[-1]["time"], "reason": drops[-1]["arguments"]["reason"]} if drops else None
+    )
 
 
 def create_attempt(

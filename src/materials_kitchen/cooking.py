@@ -24,6 +24,8 @@ RUN_SECONDS = re.compile(r"\s*([0-9]+)")
 WALL_TIME = re.compile(r"(?:([0-9]+):)?([0-9]+)")
 REQUIRED_OPTIONS = ("-q", "-n", "-W")
 POTCAR_SPEC = "POTCAR.spec"
+# Starts each run folder's part of the one command that builds every POTCAR of a submit.
+POTCAR_FOLDER_MARK = "MK-POTCAR-FOLDER"
 # LSF states of a job that has not ended; its outputs are not ready to reuse.
 RUNNING_JOB = "RUN"
 UNFINISHED_JOB = ("PEND", "RUN", "PSUSP", "USUSP", "SSUSP")
@@ -95,7 +97,17 @@ def submit(
     arguments = {"script": _relative(script, inputs), "potcar_set": potcar_set} | request
     files = tasks.file_records(root, [inputs])
     tasks.record(root, task_id, attempt, "submit", inputs=files, arguments=arguments, result=result)
-    return {"task": task_id, "attempt": attempt} | request | result
+    shown = {"job_id": result["job_id"], "task": task_id, "attempt": attempt} | request | result
+    return shown | {"potcars": _potcar_summary(potcars)}
+
+
+def _potcar_summary(potcars: list[dict[str, Any]]) -> dict[str, Any]:
+    """How many POTCARs were built and each distinct TITEL set once; the ledger has them all."""
+    sets = []
+    for potcar in potcars:
+        if potcar["titel"] not in sets:
+            sets.append(potcar["titel"])
+    return {"folders": len(potcars), "titel_sets": sets}
 
 
 def status(
@@ -421,7 +433,7 @@ def _stock_run_folder(
     """
     try:
         compute.copy_to(host, sorted(inputs.iterdir()), run_dir)
-        potcars = [_assemble_potcar(host, run_dir, inputs, spec, potcar_set) for spec in specs]
+        potcars = _assemble_potcars(host, run_dir, inputs, specs, potcar_set) if specs else []
         return potcars, [_copy_parent_output(host, run_dir, *use) for use in uses]
     except ValueError:
         compute.remote_run(host, f"rm -r {run_dir}")
@@ -472,29 +484,52 @@ def _copy_parent_output(
     return use | {"sha256": output.split()[0]}
 
 
-def _assemble_potcar(
-    host: str, run_dir: str, inputs: Path, spec: Path, potcar_set: str
-) -> dict[str, Any]:
-    """Concatenate the library POTCARs named in a spec, in its order, next to the spec."""
+def _assemble_potcars(
+    host: str, run_dir: str, inputs: Path, specs: list[Path], potcar_set: str
+) -> list[dict[str, Any]]:
+    """Build every spec's POTCAR from the library, in the spec's order, in one remote command."""
+    wanted = {_relative(spec.parent, inputs): _spec_elements(spec, potcar_set) for spec in specs}
+    library = f"{compute.remote_root()}/{compute.POTCAR_LIBRARY}/{potcar_set}"
+    parts = []
+    for folder, elements in wanted.items():
+        sources = " ".join(f"{library}/{element}/POTCAR" for element in elements)
+        parts.append(
+            f"(cd {run_dir}/{folder} && cat {sources} > POTCAR && echo {POTCAR_FOLDER_MARK} "
+            f"{folder} && grep -h TITEL POTCAR && sha256sum POTCAR)"
+        )
+    built = _built_potcars(compute.remote_run(host, " && ".join(parts)))
+    return [
+        _potcar_record(folder, elements, built.get(folder, []))
+        for folder, elements in wanted.items()
+    ]
+
+
+def _spec_elements(spec: Path, potcar_set: str) -> list[str]:
     elements = [line.strip() for line in spec.read_text(encoding="utf-8").splitlines()]
     elements = [element for element in elements if element]
     for name in [potcar_set, *elements]:
         if not RELATIVE_PATH.fullmatch(name) or "/" in name:
             raise ValueError(f"{name!r} is not a plain POTCAR set or element name")
-    library = f"{compute.remote_root()}/{compute.POTCAR_LIBRARY}/{potcar_set}"
-    sources = " ".join(f"{library}/{element}/POTCAR" for element in elements)
-    folder = _relative(spec.parent, inputs)
-    line = f"cd {run_dir}/{folder} && cat {sources} > POTCAR && grep -h TITEL POTCAR"
-    output = compute.remote_run(host, f"{line} && sha256sum POTCAR").splitlines()
-    titels = [entry.strip() for entry in output if "TITEL" in entry]
-    if len(titels) != len(elements):
+    return elements
+
+
+def _built_potcars(output: str) -> dict[str, list[str]]:
+    """Each run folder's TITEL lines and checksum line, from the one build command's output."""
+    built: dict[str, list[str]] = {}
+    lines: list[str] = []
+    for line in output.splitlines():
+        if line.startswith(f"{POTCAR_FOLDER_MARK} "):
+            lines = built.setdefault(line.split(" ", 1)[1], [])
+        else:
+            lines.append(line)
+    return built
+
+
+def _potcar_record(folder: str, elements: list[str], lines: list[str]) -> dict[str, Any]:
+    titels = [line.strip() for line in lines if "TITEL" in line]
+    if len(titels) != len(elements) or not lines:
         raise ValueError(f"POTCAR in {folder} has {len(titels)} TITEL lines for {elements}")
-    return {
-        "folder": folder,
-        "elements": elements,
-        "titel": titels,
-        "sha256": output[-1].split()[0],
-    }
+    return {"folder": folder, "elements": elements, "titel": titels, "sha256": lines[-1].split()[0]}
 
 
 def _job_script(root: Path, task_id: str, attempt: int, script: Path) -> Path:

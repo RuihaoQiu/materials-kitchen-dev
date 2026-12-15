@@ -125,6 +125,8 @@ def _check(part: Any, where: str) -> None:
     _check_form(part, where)
     if part["passed"] is not None:
         _number(part["value"], f"{where}.value")
+
+
 _series = _object({"name": _text, "points": _list(_point, least=1)}, {"style": _style})
 _plot = _object(
     {"title": _text, "x": _text, "y": _text, "series": _list(_series, least=1, most=MAX_SERIES)}

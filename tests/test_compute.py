@@ -188,3 +188,45 @@ def test_cancel_refunds_a_reservation_exactly_once(exhausted_budget) -> None:
     with pytest.raises(ValueError):
         jobs.cancel(first)
     assert jobs.remaining == [1, 1]
+
+
+# What ssh prints when the shared master connection has as many sessions open as the server allows.
+REFUSED = subprocess.CompletedProcess(
+    [],
+    255,
+    "",
+    "mux_client_request_session: session request failed: Session open refused by "
+    "peer\nuser@cluster: Permission denied (publickey,gssapi-with-mic,password).\n",
+)
+
+
+def answers(*results: subprocess.CompletedProcess):
+    return patch.object(compute.subprocess, "run", side_effect=list(results))
+
+
+def test_a_refused_session_is_tried_again_after_a_pause() -> None:
+    done = subprocess.CompletedProcess([], 0, "ok\n", "")
+    with answers(REFUSED, done), patch.object(compute.time, "sleep") as pause:
+        output = compute.remote_run("fixture", "true")
+    assert (output, pause.call_count) == ("ok\n", 1)
+
+
+def test_a_scheduler_read_is_tried_again_when_its_session_is_refused() -> None:
+    done = subprocess.CompletedProcess([], 0, "4242|RUN|60\n", "")
+    with answers(REFUSED, done), patch.object(compute.time, "sleep"):
+        assert compute.read_command(["ssh"])["rows"] == ["4242|RUN|60"]
+
+
+def test_sessions_refused_every_time_are_not_reported_as_a_failed_login() -> None:
+    refusals = [REFUSED] * (compute.SESSION_RETRIES + 1)
+    with answers(*refusals), patch.object(compute.time, "sleep"):
+        with pytest.raises(ValueError, match="not a failed login"):
+            compute.remote_run("fixture", "true")
+
+
+def test_a_real_login_failure_is_not_tried_again() -> None:
+    denied = subprocess.CompletedProcess([], 255, "", "user@cluster: Permission denied.\n")
+    with answers(denied), patch.object(compute.time, "sleep") as pause:
+        with pytest.raises(ValueError, match="Permission denied"):
+            compute.remote_run("fixture", "true")
+    assert pause.call_count == 0
