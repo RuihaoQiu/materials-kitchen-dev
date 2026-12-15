@@ -54,9 +54,10 @@ uv run mk source uploads --file my-structure.cif --save
 uv run mk models repos
 uv run mk models browse mace --limit 3
 uv run mk models plan mace --tag RELEASE_TAG --asset EXACT_ASSET_NAME --save
+uv run mk models plan mace --tag RELEASE_TAG --asset EXACT_ASSET_NAME --task si-mlip-check
 ```
 
-These fetch repository metadata only from the official MACE, CHGNet, SevenNet and GPUMD/NEP repositories. A saved plan records an exact selection; it never downloads weights or runs a model. See [model repositories](MODEL-REPOSITORIES.md).
+These fetch repository metadata only from the official MACE, CHGNet, SevenNet and GPUMD/NEP repositories. A saved plan records an exact selection; it never downloads weights or runs a model. With `--task` the plan is saved in the task's `model-plans/` folder and logged as a `model-plan` entry with its checksum. See [model repositories](MODEL-REPOSITORIES.md).
 
 ## Prepare inputs and inspect outputs
 

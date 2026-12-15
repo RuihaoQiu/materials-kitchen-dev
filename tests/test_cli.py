@@ -1,5 +1,6 @@
 """`mk` command contracts: exit codes, option checks, provenance safety and dispatch."""
 
+import argparse
 import json
 import os
 import subprocess
@@ -122,6 +123,7 @@ def test_model_plan_flags_reach_the_planner(capsys) -> None:
         "path": None,
         "ref": "HEAD",
         "save": True,
+        "directory": None,
     }
 
 
@@ -164,3 +166,17 @@ def test_installed_module_runs_file_commands_without_engines(
     assert result.returncode == 0, result.stderr
     assert isinstance(json.loads(result.stdout), dict)
     assert not (storage_root / "vasp" / "POTCAR").exists()
+
+
+def test_every_command_says_what_it_does_in_the_help() -> None:
+    assert list(_unexplained(cli.build_parser(), "mk")) == []
+
+
+def _unexplained(parser: argparse.ArgumentParser, path: str):
+    """Commands under `path` that `--help` lists without a description."""
+    for group in parser._subparsers._group_actions if parser._subparsers else []:
+        explained = {id(group.choices[action.dest]) for action in group._choices_actions}
+        for name, command in group.choices.items():
+            if id(command) not in explained:
+                yield f"{path} {name}"
+            yield from _unexplained(command, f"{path} {name}")

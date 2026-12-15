@@ -12,6 +12,7 @@ import pytest
 from test_cooking import RUN_DIR, TASK, FakeCluster, kitchen, submit  # noqa: F401 (fixture)
 
 from materials_kitchen import cli, compute, cooking, tasks
+from materials_kitchen.remote_reads import check_read
 
 OUTPUT = "  free  energy   TOTEN  =       -34.81 eV\n"
 NO_MATCH = 1
@@ -138,3 +139,8 @@ def test_a_file_can_be_checksummed_where_it_lies(submitted) -> None:
     cluster = ReadingCluster()
     read(submitted, ["sha256sum", "vasp/CHGCAR"], cluster)
     assert cluster.remote_lines()[-1] == f"cd {RUN_DIR} && sha256sum vasp/CHGCAR"
+
+
+def test_a_refused_program_names_the_way_to_read_a_whole_file() -> None:
+    with pytest.raises(ValueError, match="mk collect"):
+        check_read(["cat", "vasp/OSZICAR"])
