@@ -80,3 +80,20 @@ def test_preview_shows_the_core_hours_the_task_has_used_so_far(kitchen) -> None:
     with patch.object(compute.subprocess, "run", side_effect=FakeCluster()):
         preview = cooking.preview(root, TASK, 1, job_script(inputs))
     assert preview["task_core_hours_used"] == pytest.approx(24 * 15 / 3600, abs=1e-3)
+
+
+def preview_after_submitting(kitchen) -> dict:  # noqa: F811
+    root, inputs = kitchen
+    submit(kitchen)  # 24 cores for 2 h
+    with patch.object(compute.subprocess, "run", side_effect=FakeCluster()):
+        return cooking.preview(root, TASK, 1, job_script(inputs))
+
+
+def test_preview_shows_the_core_hours_the_task_has_requested(kitchen) -> None:  # noqa: F811
+    assert preview_after_submitting(kitchen)["task_core_hours_requested"] == 48
+
+
+def test_preview_names_jobs_whose_use_is_not_counted_yet(kitchen) -> None:  # noqa: F811
+    assert preview_after_submitting(kitchen)["jobs_without_usage"] == [
+        {"attempt": 1, "job_id": JOB_ID, "core_hours_requested": 48}
+    ]

@@ -39,6 +39,10 @@ COLLECT_PATTERN = re.compile(
     r"[A-Za-z0-9_*+-][A-Za-z0-9_.*+-]*(?:/[A-Za-z0-9_*+-][A-Za-z0-9_.*+-]*)*"
 )
 SECONDS_PER_HOUR = 3600
+# scp's message for a file the run folder does not have.
+NO_SUCH_FILE = "No such file or directory"
+# The job report LSF writes for `#BSUB -o %J.out`: the job ID, then this.
+JOB_REPORT_SUFFIX = ".out"
 # LSF ends each job report (the -o file) with a resource usage summary; MK keeps these lines.
 LSF_SUMMARY = "Resource usage summary:"
 LSF_SECONDS = {
@@ -181,19 +185,46 @@ def collect(root: Path, task_id: str, attempt: int, names: list[str]) -> dict[st
     host, run_dir = cluster_host(), run_folder(task_id, attempt)
     names = [found for name in names for found in _expand(host, run_dir, name)]
     outputs = tasks.attempt_folder(root, task_id, attempt) / "outputs"
-    collected = []
+    collected, missing = [], []
     for name in names:
         local = outputs / name
         local.parent.mkdir(parents=True, exist_ok=True)
-        compute.copy_from(host, f"{run_dir}/{name}", local)
-        collected.append(local)
+        if _copy_if_present(host, f"{run_dir}/{name}", local):
+            collected.append(local)
+        else:
+            missing.append(name)
+    if not collected:
+        raise ValueError(f"the run folder has none of {', '.join(missing)}")
     files = tasks.file_records(root, collected)
-    tasks.record(root, task_id, attempt, "collect", outputs=files, arguments={"files": names})
-    result = {"task": task_id, "attempt": attempt, "collected": files}
+    arguments = {"files": names} | ({"missing": missing} if missing else {})
+    tasks.record(root, task_id, attempt, "collect", outputs=files, arguments=arguments)
+    result = {"task": task_id, "attempt": attempt, "collected": files, "warnings": []}
+    if missing:
+        result["missing"] = missing
     for path in collected:
         if used := _record_usage(root, task_id, attempt, path):
             result["usage"] = used
+        elif path.name == f"{_job_id(root, task_id, attempt)}{JOB_REPORT_SUFFIX}":
+            result["warnings"].append(_unfinished_report(path))
     return result
+
+
+def _copy_if_present(host: str, remote_path: str, local: Path) -> bool:
+    """Copy one file; False when the run folder does not have it. Other failures raise."""
+    try:
+        compute.copy_from(host, remote_path, local)
+    except ValueError as error:
+        if NO_SUCH_FILE not in str(error):
+            raise
+        return False
+    return True
+
+
+def _unfinished_report(path: Path) -> str:
+    return (
+        f"{path.name} has no resource usage summary yet, so no usage was recorded (LSF writes it "
+        "a moment after the job ends); collect it again once `mk status` shows the job ended"
+    )
 
 
 def read_run_folder(root: Path, task_id: str, attempt: int, command: list[str]) -> dict[str, Any]:
@@ -332,12 +363,31 @@ def preview(root: Path, task_id: str, attempt: int, script: Path) -> dict[str, A
         warnings.append(f"wall time is under your estimate of {estimate['minutes']:g} min")
     result = {"queues": seen, "warnings": warnings}
     tasks.record(root, task_id, attempt, "preview", arguments=request, result=result)
-    used = sum(
-        entry["result"]["core_hours_used"]
-        for entry in tasks.ledger_entries(root, task_id)
-        if entry["action"] == "usage"
-    )
-    return request | {"queue_now": row, "warnings": warnings, "task_core_hours_used": used}
+    return request | {"queue_now": row, "warnings": warnings} | task_core_hours(root, task_id)
+
+
+def task_core_hours(root: Path, task_id: str) -> dict[str, Any]:
+    """Core-hours the task's jobs asked for and used, and the jobs whose use is not counted yet.
+
+    A job's use is known once its LSF report is collected.
+    """
+    entries = tasks.ledger_entries(root, task_id)
+    submits = {e["attempt"]: e for e in entries if e["action"] == "submit"}
+    usage = {e["attempt"]: e["result"] for e in entries if e["action"] == "usage"}
+    uncounted = [
+        {
+            "attempt": attempt,
+            "job_id": entry["result"]["job_id"],
+            "core_hours_requested": entry["arguments"]["core_hours"],
+        }
+        for attempt, entry in submits.items()
+        if attempt not in usage
+    ]
+    return {
+        "task_core_hours_used": round(sum(used["core_hours_used"] for used in usage.values()), 3),
+        "task_core_hours_requested": sum(e["arguments"]["core_hours"] for e in submits.values()),
+        "jobs_without_usage": uncounted,
+    }
 
 
 def run_folder(task_id: str, attempt: int) -> str:
