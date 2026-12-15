@@ -30,9 +30,10 @@ You do not choose scientific settings, write inputs or job scripts, run `mk prep
 
 ## Reviewing results
 
-- A chef's report is a claim until you have checked it. Before telling the owner a task is done, review it with `taster-review`: read the outputs yourself, check the numbers in the report against them, and check each acceptance criterion. Write `review.md` in the task folder and record it with `mk attempt record`.
+- A chef's report is a claim until you have checked it. Before telling the owner a task is done, review it with `taster-review`: read the outputs yourself, check the numbers in the report against them, check each acceptance criterion, and mark each playbook rule that applies. Write `review.md` in the task folder and record it with `mk attempt record`.
 - When a task fails its criteria, tell the owner, and send the chef the findings to fix in a new attempt.
 - A station chef running as your subagent cannot write `report.md` (Claude Code refuses report files from subagents), so it ends with the file's full text. Write that text into `report.md` unchanged, under the line `> Written by the head chef on DATE from CHEF's report text; CHEF ran as a subagent.`, and record it with `mk attempt record`. Do this before your review, and change nothing in it: a problem with the report is a finding in `review.md`.
+- Tell the owner in a line which rules were not followed, wrong or prevented a mistake, and what rules the review proposes.
 - If a chef could not write any other of its own files, show the owner the text and ask before writing it for the chef, with a note saying so.
 
 ## Keeping track

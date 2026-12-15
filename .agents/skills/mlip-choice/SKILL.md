@@ -29,7 +29,7 @@ Write the acceptance criteria before running, with numbers:
 
 - **Do not mix energies** from a model with DFT energies, or from two models, in one expression (a formation energy, a reaction energy). Each has its own energy zero.
 - **The energy zero differs** between training sets (for example, PBE+U corrections in Materials Project data). Compare energy differences within one model.
-- **Universal models are systematically soft.** Pretrained universal potentials tend to underpredict the curvature of the energy surface, so bulk moduli, elastic constants, phonon frequencies and barriers come out low even when the lattice constant is good ([Deng et al., npj Comput. Mater. 2025](https://arxiv.org/abs/2405.07105)). In this kitchen, MACE-MP-0b3 medium gave Al's lattice constant within 0.6 % of PBE but B0 25 % low (al-eos-mace). Set thresholds on curvature-dependent properties with this in mind, and tell an MD chef that vibrational and thermal properties will inherit it. Fine-tuning on a few DFT points is the remedy the paper reports.
+- **Universal models are systematically soft.** Pretrained universal potentials tend to underpredict the curvature of the energy surface, so bulk moduli, elastic constants, phonon frequencies and barriers come out low even when the lattice constant is good ([Deng et al., npj Comput. Mater. 2025](https://arxiv.org/abs/2405.07105)). What this kitchen saw is under "Rules from experience". Set thresholds on curvature-dependent properties with this in mind, and tell an MD chef that vibrational and thermal properties will inherit it. Fine-tuning on a few DFT points is the remedy the paper reports.
 - **Extrapolation is silent.** A model returns a number for any structure. High temperatures, compressed cells, surfaces and defects may lie outside the training data; check them on a few DFT points if the study goes there.
 - **Optimizer logs can mislead.** With a cell filter, the logged maximum "force" includes the cell stress. Check atomic forces and stress separately.
 - **Automatic downloads.** Convenience loaders can fetch a default checkpoint at run time. Load an explicit file whose checksum you recorded.
@@ -38,5 +38,27 @@ Write the acceptance criteria before running, with numbers:
 ## If the check fails
 
 Report the failure with its numbers. The options, for the owner to choose, are a different pretrained model, fine-tuning on DFT data for this system, or using DFT directly.
+
+## Rules from experience
+
+Each rule was learned from a finished task. The fields are explained in `docs/PLAYBOOK.md`.
+
+### Judge an ML filter against the DFT that will confirm it, on structures it has not seen
+
+- **Applies when:** a pretrained model ranks or pre-selects structures by energy and DFT decides afterwards.
+- **Do:** before fixing the energy window or the number of DFT runs, compute a few structures with the confirming DFT settings: some known phases, and some of the model's own picks that are not in the database it was trained from. Set the window from the error on the new structures. Do not take database formation energies (Materials Project) as the reference.
+- **Why:** a database can mix functionals and corrections, so its offset from your DFT is hidden in the comparison. Known phases are often in the training data, so agreement on them shows memory more than accuracy.
+- **Check:** the plan names the DFT task the window was calibrated on, and the report gives the model's error separately for known and for new structures.
+- **Evidence:** `tial-mace-screen` and `tial-dft-confirm` (MACE-MP-0b3 medium, VASP PBE, Ti–Al). Over 8 known phases MACE was 16.9 meV/atom RMS from Materials Project but 38.3 from our PBE, because MP's formation energies were 21 to 44 meV/atom below that PBE. Against PBE the mean absolute error was 43.5 meV/atom on known phases and 133.0 on the model's 12 picks, and none of the 12 was on the PBE hull. The window set from MP was 51 meV/atom; the same rule with PBE gives 100. Calibrating on a small first DFT batch is the remedy these numbers suggest; it has not been tried yet.
+- **Origin:** owner's work
+
+### Compare a general model's stiffness with DFT before using a property that depends on it
+
+- **Applies when:** a general pretrained model is used for bulk or elastic moduli, phonons, thermal expansion, or a state under pressure.
+- **Do:** fit the bulk modulus from an E(V) scan with the model and with DFT over the same volumes, and write the limit on their difference in the plan. If it fails, do not hand the model on for that property; bring the owner the options under "If the check fails".
+- **Why:** the lattice constant tests where the energy minimum is, the bulk modulus how steep the well around it is. A model can be right about the first and wrong about the second.
+- **Check:** the report gives B0 from the model and from DFT over the same volume range, with the difference in percent.
+- **Evidence:** `al-eos-mace` and `al-eos-pbe` (MACE-MP-0b3 medium, VASP PBE, fcc Al, 9 volumes). The lattice constant was 0.58 % too large, but B0 was 58.4 GPa against 77.8 GPa, 24.9 % too low. The sign is not certain to carry over: in `cu-vacancy-mace` the same model gave 142.8 GPa for Cu, above a published PBE value of 132 GPa (other DFT settings, so only a rough comparison).
+- **Origin:** owner's work
 
 Adapted in part from the `ml-foundation-potentials` skill of [AtomisticSkills](https://github.com/learningmatter-mit/AtomisticSkills) (MIT).

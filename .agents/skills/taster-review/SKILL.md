@@ -77,6 +77,23 @@ Walk the checklist of each procedure skill that applies against the inputs, and 
 - **Units.** Numbers compared across codes are in the same units (`general-property-units`).
 - **Literature.** A reference value is traced to its source or marked unverified.
 
+## 7. The playbook rules
+
+The rules under "Rules from experience" in the skills are what earlier tasks taught ([docs/PLAYBOOK.md](../../../docs/PLAYBOOK.md)). This lists them all, run from the project folder:
+
+```sh
+grep -nE '^### |Applies when' $(grep -l '^## Rules from experience' .agents/skills/*/SKILL.md)
+```
+
+For each rule whose "Applies when" fits this task, look for what its "Check" line names, in the plan and inputs before a run or the outputs and report after one. Give it one mark, with the evidence:
+
+- **followed:** the check is there.
+- **prevented a mistake:** followed, and the record shows the result would have been wrong without it. Say what shows that.
+- **not followed:** the check is missing. This is also a finding, unless `decisions.md` gives a reason that holds.
+- **wrong:** following it gave a worse result, or this task's evidence contradicts it. This is also a finding.
+
+A task can be older than a rule. The attempt's `attempt.json` names the commit it was made with (`kitchen`), and `git show COMMIT:.agents/skills/SKILL/SKILL.md` shows what the chef could read. Mark a rule added later **too new**; it is not a finding.
+
 ## Write review.md
 
 Write it in the task folder, in this shape, then record it with `mk attempt record TASK PATH`:
@@ -101,6 +118,14 @@ Two or three sentences on why, naming the findings that decide it.
 - The evidence, with file and line (`INCAR:13`, `decisions.md:21`) or the command and output line.
 - The consequence for the result.
 - The proposed change or check.
+- Cause: brief, skill, kitchen, cluster or agent.
+
+## Rules
+
+| Rule (skill) | Mark | Evidence |
+| --- | --- | --- |
+
+## Proposed rules
 
 ## What I checked
 
@@ -109,6 +134,18 @@ Two or three sentences on why, naming the findings that decide it.
 ## Kitchen feedback
 ```
 
-For each finding, say whether it is a demonstrated flaw or a detail the record leaves open, and mark any behaviour you recall rather than checked as "unverified". A finding the owner must decide (scope, cost, an extra run) names the owner, not a chef. Under **Kitchen feedback**, list anything in MK that got in the way, not scientific findings, and add each item under Open in `docs/IMPROVEMENTS.md`.
+For each finding, say whether it is a demonstrated flaw or a detail the record leaves open, and mark any behaviour you recall rather than checked as "unverified". A finding the owner must decide (scope, cost, an extra run) names the owner, not a chef.
+
+The cause says where a fix belongs. Choose one:
+
+- **brief:** the order, the house rules or the chef's brief left it open or said it wrongly.
+- **skill:** the guidance for this work is missing or wrong.
+- **kitchen:** MK's code.
+- **cluster:** the queue, the build or the storage.
+- **agent:** the guidance was there and the chef, or an earlier review, did not follow it.
+
+Under **Rules**, write "None applies" if none does. Under **Proposed rules**, give at most two, each with the six fields of `docs/PLAYBOOK.md`, and only for a lesson another task could meet again; "None" is a good answer. Add each as an Open item under Agent in `docs/IMPROVEMENTS.md`, naming the task. It becomes a rule only through a pull request the owner merges.
+
+Under **Kitchen feedback**, list anything in MK that got in the way, not scientific findings, and add each item under Open in `docs/IMPROVEMENTS.md`.
 
 Draws on the [AtomisticSkills peer-review skill](https://github.com/learningmatter-mit/AtomisticSkills/blob/0aee5ec716616344a5420af74a6c43cf92fdc9ce/skills/general-peer-review/SKILL.md) (MIT), rewritten for MK's tasks and records.
