@@ -213,10 +213,17 @@ def handle_attempt_record(args: argparse.Namespace) -> dict[str, Any]:
     else:
         paths = tasks.task_files(root, args.task, args.paths)
         attempt = tasks.attempt_for(root, args.task, args.attempt, paths)
-        arguments = None
+        arguments = {}
+    records = [record for listed in args.record for record in listed.split(",") if record]
+    links = structures.derivation(args.derived_from, records)
+    if links:
+        arguments["derived_from"] = links
     files = tasks.file_records(root, paths)
-    tasks.record(root, args.task, attempt, "record", outputs=files, arguments=arguments)
-    return {"task": args.task, "attempt": attempt, "recorded": files}
+    artifacts = tasks.file_records(root, [bundle / "artifact" for bundle in args.derived_from])
+    tasks.record(
+        root, args.task, attempt, "record", inputs=artifacts, outputs=files, arguments=arguments
+    )
+    return {"task": args.task, "attempt": attempt, "recorded": files} | arguments
 
 
 def handle_models(args: argparse.Namespace) -> dict[str, Any]:
@@ -655,6 +662,21 @@ def _add_task_parsers(commands: argparse._SubParsersAction) -> None:
         "--from-task",
         metavar="OTHER",
         help="record files of another task that this one reads, e.g. a reference result",
+    )
+    record.add_argument(
+        "--derived-from",
+        type=Path,
+        action="append",
+        default=[],
+        metavar="BUNDLE",
+        help="saved bundle the files were made from (repeat for several); checked, then linked",
+    )
+    record.add_argument(
+        "--record",
+        action="append",
+        default=[],
+        metavar="ID[,ID...]",
+        help="Materials Project records of those bundles the files hold, e.g. mp-72,mp-134",
     )
     record.set_defaults(handler=handle_attempt_record)
     add = attempt_commands.add_parser(
