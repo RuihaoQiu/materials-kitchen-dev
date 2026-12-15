@@ -43,6 +43,14 @@ The to-do list and record of fixes for both halves of the system: the **kitchen*
 - [ ] Checking a job with many run folders takes many calls: `mk remote-read` cannot return only the last match per file, and nothing prints one line per folder (finished, EDIFF, energy, moment). (vb0-fcc-si-dos, vb0-ch3cl-md, vb0-o-atom-lowsym)
 - [ ] Files a job script copies between its own run folders (a CHGCAR from the SCF to the DOS run) are not recorded; chefs wrote checksums by hand. (vb0-fcc-si-dos, vb0-nacl-dielectric)
 - [ ] `mk status --wait` takes whole minutes only. (vb0-o-atom, vb0-nacl-dielectric)
+- [ ] Two `mk status --wait` calls on one task at once collide on `job_status.json.tmp` (`[Errno 2] No such file or directory ... job_status.json.tmp -> job_status.json`); the second call fails. Write the temporary file under a unique name. (tial-mace-screen)
+- [ ] `mk attempt result` accepts only true or false for a check's `passed`, so a check that waits on another task (here MACE-vs-DFT filter checks pending `tial-dft-confirm`) cannot be listed as pending. (tial-mace-screen)
+- [ ] `mk prepare` takes one record of one bundle; a job input holding many structures from several MP bundles (26 MP structures from three bundles in one extxyz) has no `prepare` route, so its link to the sources is only through the chef's builder script. Related to the scan item above. (tial-mace-screen)
+- [ ] The MP connector reads only the summary endpoint, so a chef can't fetch MP's GGA-only (or r2SCAN-only) formation energies from the thermo endpoint; the summary's mixed GGA/GGA+U/r2SCAN values were 21-44 meV/atom below the dft-chef's PBE for Ti-Al phases and misled a known-phase check. (tial-mace-screen)
+- [ ] The kitchen has no enumerator of derivative superstructures (enumlib, icet or smol); pymatgen's `EnumerateStructureTransformation` needs `enum.x`. The chef wrote one (`tial-mace-screen/code/enumerate_tial.py`). Whether to pin enumlib or keep a small built-in one is the owner's choice. (tial-mace-screen)
+- [ ] `mk submit` of an attempt with 39-49 run folders took 3-4 minutes, apparently one SSH round trip per `POTCAR.spec`; batching the POTCAR builds into one remote command would make it seconds. (tial-dft-confirm)
+- [ ] One `mk source mp --param material_ids=mp-72 ... --save --task` call printed no bundle and left no ledger entry; the identical retry worked. Not reproduced; the first call's error output was not captured. (tial-dft-confirm)
+- [ ] COD search does work through `mk source cod --url "https://www.crystallography.net/cod/result?el1=Al&el2=Ti&strictmax=2&format=json" --save` (JSON, saved and checksummed), though the item above says it can only fetch by ID; document this query form in `docs/COMMANDS.md`. (tial-dft-confirm)
 
 ### Agent
 
@@ -52,6 +60,7 @@ The to-do list and record of fixes for both halves of the system: the **kitchen*
 - [ ] In a subagent, Claude Code moves a Bash call over about 3 minutes to the background despite a longer timeout. The house rule's "at most 10 minutes" for `mk status --wait` should say so. (vb0-ni111-relax, vb0-h2o, vb0-o-atom-lowsym)
 - [ ] Held-out runs were not isolated: all subagents save long command output to one folder, the cluster note lists settings of earlier tasks, and web searches return held-out text in their summaries. A hidden test needs separate sessions, a clean cluster note and blocked domains, including the VASP wiki mirror `cms.mpi.univie.ac.at`. (vb0-o-atom, vb0-h2o, vb0-ni-monolayer-soc)
 - [ ] VASPBench chefs asked for skills on isolated atoms and molecules, slabs, magnetic anisotropy, dielectric response, core-level spectra and ab initio MD. These are benchmark topics, so writing them now would fit v1 to the benchmark. Write one when work outside VASPBench needs it.
+- [ ] `ase-log` should say that with `FrechetCellFilter` a run that reports convergence at fmax F can still leave atomic forces slightly above F on the atoms (up to 1.28 F seen), because the filter reports forces transformed by the cell deformation; set the filter's fmax below the atom-force limit (about 0.3-0.5 of it) or plan a rerun. 75 of 1013 relaxations needed one. (tial-mace-screen)
 - [ ] The cluster's local note (`docs/clusters/qiming.local.md`) doesn't say which CPU each queue has, and LSF's host-model label can't tell (it reports `Intel_E5` for the EPYC 9654 node). Needed to match builds to queues. (cu-eam-md)
 
 ## Done
