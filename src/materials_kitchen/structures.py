@@ -55,6 +55,38 @@ def bundle_link(provenance: dict[str, Any]) -> dict[str, str]:
     return {key: provenance[key] for key in ("source", "identifier", "sha256")}
 
 
+def derivation(bundles: list[Path], records: list[str]) -> list[dict[str, Any]]:
+    """Link files the chef wrote to the saved bundles, and named MP records, they came from.
+
+    Each bundle is checked against its provenance and each record against the bundles holding
+    it; the files themselves are not read, so the link is the chef's claim, checked for sources.
+    """
+    if records and not bundles:
+        raise ValueError("--record names records of the bundles given with --derived-from")
+    links = [_derivation_link(bundle, records) for bundle in bundles]
+    mp_links = [link for link in links if "records" in link]
+    if records and not mp_links:
+        raise ValueError("--record applies to Materials Project bundles only")
+    found = {material_key(held) for link in mp_links for held in link["records"]}
+    missing = [record for record in records if material_key(record) not in found]
+    if missing:
+        raise ValueError(f"no bundle given with --derived-from holds {', '.join(missing)}")
+    for bundle, link in zip(bundles, links, strict=True):
+        if link.get("records") == []:
+            raise ValueError(f"{bundle} holds none of the records named; drop it or name its own")
+    return links
+
+
+def _derivation_link(bundle: Path, records: list[str]) -> dict[str, Any]:
+    provenance = storage.verified_bundle(bundle)
+    link: dict[str, Any] = bundle_link(provenance)
+    if records and provenance["source"] == MP_SOURCE:
+        wanted = {material_key(record) for record in records}
+        held = [str(record.get(MP_ID)) for record in _mp_records(bundle / ARTIFACT)]
+        link["records"] = [material for material in held if material_key(material) in wanted]
+    return link
+
+
 def _from_bundle(bundle: Path, record: str | None, format_name: str | None) -> LoadedStructure:
     provenance = storage.verified_bundle(bundle)
     artifact = bundle / ARTIFACT
@@ -76,12 +108,15 @@ def _mp_structure(artifact: Path, wanted: str | None) -> tuple[Any, str]:
     from pymatgen.core import Structure
     from pymatgen.io.ase import AseAtomsAdaptor
 
-    records = json.loads(artifact.read_text(encoding="utf-8")).get(MP_RECORDS) or []
-    chosen = _choose_record(records, wanted)
+    chosen = _choose_record(_mp_records(artifact), wanted)
     if "structure" not in chosen:
         raise ValueError(f"{chosen[MP_ID]} has no structure; query MP with structure in _fields")
     structure = Structure.from_dict(chosen["structure"])
     return AseAtomsAdaptor.get_atoms(structure), chosen[MP_ID]
+
+
+def _mp_records(artifact: Path) -> list[dict[str, Any]]:
+    return json.loads(artifact.read_text(encoding="utf-8")).get(MP_RECORDS) or []
 
 
 def _choose_record(records: list[dict[str, Any]], wanted: str | None) -> dict[str, Any]:
