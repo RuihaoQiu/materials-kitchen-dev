@@ -25,6 +25,7 @@ from materials_kitchen import (
     sources,
     storage,
     structures,
+    task_index,
     tasks,
     tool_runs,
     watch,
@@ -134,6 +135,11 @@ def handle_task_new(args: argparse.Namespace) -> dict[str, Any]:
 def handle_task_drop(args: argparse.Namespace) -> dict[str, Any]:
     entry = tasks.drop_task(storage.ensure_layout(), args.id, args.reason)
     return {"task": args.id, "dropped": entry["time"], "reason": args.reason}
+
+
+def handle_task_list(args: argparse.Namespace) -> dict[str, Any]:
+    root = storage.ensure_layout()
+    return {"folder": str(root / "tasks"), "tasks": task_index.task_rows(root, args.ids)}
 
 
 def handle_task_show(args: argparse.Namespace) -> dict[str, Any]:
@@ -577,13 +583,18 @@ def _add_models_parser(commands: argparse._SubParsersAction) -> None:
 
 
 def _add_task_parsers(commands: argparse._SubParsersAction) -> None:
-    task_commands = commands.add_parser("task", help="create, show or drop a task").add_subparsers(
-        dest="task_command", required=True
-    )
+    task_commands = commands.add_parser(
+        "task", help="create, list, show or drop a task"
+    ).add_subparsers(dest="task_command", required=True)
     new = task_commands.add_parser("new", help="create a task with attempt 1")
     new.add_argument("id")
     new.add_argument("--goal", default="")
     new.set_defaults(handler=handle_task_new)
+    listing = task_commands.add_parser(
+        "list", help="the latest verdict and cost of the named tasks, or of every task"
+    )
+    listing.add_argument("ids", nargs="*", metavar="ID")
+    listing.set_defaults(handler=handle_task_list)
     show = task_commands.add_parser("show", help="summarize the goal and every attempt")
     show.add_argument("id")
     show.set_defaults(handler=handle_task_show)
