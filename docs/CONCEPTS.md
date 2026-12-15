@@ -39,6 +39,7 @@ The briefs live in `.agents/agents/`; Claude Code finds them through the `.claud
 | Change something and recook | A new attempt, starting from the last one's inputs | `mk attempt new ID --change "…" --reason "…" [--use vasp/POSCAR=vasp/CONTCAR] [--use-remote vasp/CHGCAR=vasp/CHGCAR]`; `mk attempt compare ID A B` shows what differs |
 | Plate the result | Key numbers, checks and plots | `mk attempt result TASK FILE.json`, then `mk attempt outcome TASK passed\|failed --note "…"` |
 | Review | The recipe history | `mk task show ID` |
+| Look up an earlier dish | Past tasks with their verdict and cost | `mk task list [WORD...]`, then the notes it names |
 | Look in from the dining room | The live page | `mk watch` (the owner follows every step in a browser; view only) |
 
 ## The recipe: tasks, attempts and the ledger
