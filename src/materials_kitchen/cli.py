@@ -129,6 +129,11 @@ def handle_task_new(args: argparse.Namespace) -> dict[str, Any]:
     return {"task": args.id, "folder": str(folder), "attempt": tasks.FIRST_ATTEMPT}
 
 
+def handle_task_drop(args: argparse.Namespace) -> dict[str, Any]:
+    entry = tasks.drop_task(storage.ensure_layout(), args.id, args.reason)
+    return {"task": args.id, "dropped": entry["time"], "reason": args.reason}
+
+
 def handle_task_show(args: argparse.Namespace) -> dict[str, Any]:
     return tasks.summary(storage.ensure_layout(), args.id)
 
@@ -552,6 +557,12 @@ def _add_task_parsers(commands: argparse._SubParsersAction) -> None:
     show = task_commands.add_parser("show", help="summarize the goal and every attempt")
     show.add_argument("id")
     show.set_defaults(handler=handle_task_show)
+    drop = task_commands.add_parser(
+        "drop", help="mark a task the owner stopped, with the reason; nothing is deleted"
+    )
+    drop.add_argument("id")
+    drop.add_argument("--reason", required=True, help="why the owner stopped it")
+    drop.set_defaults(handler=handle_task_drop)
     attempt_commands = commands.add_parser("attempt").add_subparsers(
         dest="attempt_command", required=True
     )

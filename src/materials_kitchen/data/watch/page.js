@@ -11,6 +11,7 @@ const STAGES = {
   cancelled: "Job cancelled",
   judged: "Judged, report not written",
   finished: "Finished",
+  dropped: "Dropped",
 };
 // How far along the steps each stage is: the index of the step being worked on.
 const STEP_OF_STAGE = {
@@ -23,7 +24,7 @@ const GROUPS = [
   ["Reading the results", ["analysing"]],
   ["Planning and preparing", ["planning", "preparing"]],
   ["Judged and finished", ["judged", "finished"], "closed"],
-  ["Stopped", ["cancelled"], "closed"],
+  ["Stopped", ["cancelled", "dropped"], "closed"],
 ];
 // What each recorded action means, in words; an action not named here shows as recorded.
 const ACTIONS = {
@@ -249,9 +250,11 @@ function keyNumbers({ values }) {
 }
 
 function checkTable(checks) {
+  const verdict = (passed) => passed === null ? el("span", { class: "soft" }, "… Pending")
+    : el("strong", { class: passed ? "good" : "bad" }, passed ? "✓ Passed" : "✕ Failed");
   const rows = checks.map((one) => el("tr", {},
-    el("td", {}, one.name), el("td", { class: "number" }, `${one.value} ${one.unit ?? ""}`), el("td", {}, `${one.limit} ${one.unit ?? ""}`),
-    el("td", {}, el("strong", { class: one.passed ? "good" : "bad" }, one.passed ? "✓ Passed" : "✕ Failed"))));
+    el("td", {}, one.name), el("td", { class: "number" }, one.value === null ? "–" : `${one.value} ${one.unit ?? ""}`),
+    el("td", {}, `${one.limit} ${one.unit ?? ""}`), el("td", {}, verdict(one.passed))));
   return grid(["Check", "Value", "Limit", ""], rows);
 }
 
@@ -364,6 +367,7 @@ function showTask(view) {
     el("a", { href: "#", class: "small" }, "All tasks"),
     el("h1", {}, view.task),
     el("p", { class: "soft" }, view.goal),
+    ...(view.dropped ? [line(el("strong", {}, `Dropped ${when(view.dropped.time)}. `), ...inline(view.dropped.reason))] : []),
     el("div", { class: "facts" },
       fact("Now", STAGES[view.stage]),
       end ? el("div", { class: "fact" }, el("span", {}, "Time left"), el("strong", { "data-end": end }, timeLeft(end)))

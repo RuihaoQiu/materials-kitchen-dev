@@ -4,7 +4,7 @@ from pathlib import Path
 
 import pytest
 
-from materials_kitchen import attempts, storage, task_view, tasks
+from materials_kitchen import attempts, cli, storage, task_view, tasks
 
 TASK = "view-fixture"
 USAGE = {"core_hours_used": 0.309, "core_hours_requested": 1.33, "run_seconds": 139.0}
@@ -151,3 +151,24 @@ def test_a_licensed_potcar_is_never_shown(root: Path) -> None:
 def test_the_task_list_puts_the_latest_work_first(root: Path) -> None:
     tasks.create_task(root, "newer")
     assert [row["task"] for row in task_view.task_list(root)] == ["newer", TASK]
+
+
+def drop(root: Path, reason: str = "too costly for a demo") -> None:
+    assert cli.main(["task", "drop", TASK, "--reason", reason]) == 0
+
+
+def test_a_dropped_task_shows_as_dropped_whatever_its_attempt_reached(root: Path, capsys) -> None:
+    tasks.record(root, TASK, 1, "prepare")
+    drop(root)
+    assert stage(root) == "dropped"
+
+
+def test_a_dropped_task_shows_the_owners_reason(root: Path, capsys) -> None:
+    drop(root, "too costly for a demo")
+    assert task_view.view(root, TASK)["dropped"]["reason"] == "too costly for a demo"
+
+
+def test_dropping_a_task_needs_a_reason(root: Path, capsys) -> None:
+    with pytest.raises(SystemExit):
+        drop(root, " ")
+    assert stage(root) == "planning"

@@ -123,3 +123,24 @@ def test_a_result_added_after_the_verdict_does_not_reopen_the_task(root: Path, c
     attempts.record_outcome(root, TASK, 1, "passed", "all criteria met")
     save(root, json.dumps(RESULT))
     assert task_view.view(root, TASK)["stage"] == "judged"
+
+
+PENDING_CHECK = {
+    "name": "MACE against DFT on the 12 candidates",
+    "value": None,
+    "limit": "MAE <= 50",
+    "unit": "meV/atom",
+    "passed": None,
+}
+
+
+def test_a_check_waiting_on_another_task_can_be_pending(root: Path, capsys) -> None:
+    save(root, changed(["checks"], [PENDING_CHECK]))
+    shown = task_view.view(root, TASK)["attempts"][0]["result"]["checks"]
+    assert shown[0]["passed"] is None
+
+
+def test_a_check_with_a_verdict_needs_its_value(root: Path, capsys) -> None:
+    with pytest.raises(SystemExit):
+        save(root, changed(["checks"], [PENDING_CHECK | {"passed": True}]))
+    assert "checks[0].value" in capsys.readouterr().err
