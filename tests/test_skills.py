@@ -9,6 +9,7 @@ from importlib.resources import files
 from pathlib import Path
 
 import pytest
+from test_playbook import playbook_rules
 
 from materials_kitchen.paths import PROJECT_ROOT
 
@@ -130,7 +131,8 @@ def record_check_outputs(tmp_path_factory: pytest.TempPathFactory) -> str:
     (kitchen / "tasks" / "demo" / "ledger.jsonl").write_text(json.dumps(entry) + "\n")
     (inputs / "KPOINTS").write_bytes(b"Monkhorst-Pack\n")
     (inputs / "POSCAR").write_bytes(b"Si\n")
-    return run_skill_commands("taster-review", {".kitchen": kitchen, " TASK ": " demo "})
+    names = {".kitchen": kitchen, " TASK ": " demo ", ".agents/skills": SKILLS}
+    return run_skill_commands("taster-review", names)
 
 
 @pytest.mark.parametrize(
@@ -145,3 +147,10 @@ def test_review_record_check_flags_edited_and_unrecorded_files(
     record_check_outputs: str, expected: str
 ) -> None:
     assert expected in record_check_outputs.splitlines()
+
+
+def test_review_lists_every_playbook_rule(record_check_outputs: str) -> None:
+    missing = [
+        title for _, title, _ in playbook_rules() if f"### {title}" not in record_check_outputs
+    ]
+    assert missing == []

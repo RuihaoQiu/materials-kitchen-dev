@@ -15,8 +15,22 @@ The heading says what to do, in one line. Under it, six fields in this order:
 
 ## How a rule is added, changed and removed
 
-- A lesson seen in a task starts as an Open item under Agent in `docs/IMPROVEMENTS.md`, naming the task.
+- A lesson seen in a task starts as an Open item under Agent in `docs/IMPROVEMENTS.md`, naming the task. The review of the task proposes it, two at most.
 - It becomes a rule through a pull request the owner approves. The item then moves to Done.
 - When a later task contradicts or refines a rule, change the rule in place and add the new task to its evidence. A rule that no longer holds is deleted, with the reason in the Done entry. Git keeps the old text.
+
+## How a rule is used and checked
+
+1. Before planning, the chef reads the rules in the skills for the job, and names in `decisions.md` each one that applies and what it did about it.
+2. The review marks every rule that applies to the task: **followed**, **prevented a mistake**, **not followed**, **wrong**, or **too new** for a task older than the rule. The marks are in the "Rules" table of the task's `review.md`.
+3. Before changing the playbook, read the marks from all reviews:
+
+```sh
+awk '/^## /{on = /^## Rules/} on && /^\|/ {print FILENAME ": " $0}' .kitchen/tasks/*/review.md
+```
+
+A rule marked wrong is corrected or deleted in the next pull request. A rule often not followed is unclear or in the wrong skill: rewrite or move it. A rule no task has met stays only while its evidence still holds for the engines and models in use.
+
+The marks say whether a rule was used and whether it misled. They do not measure how much the playbook improves the results; that would need the same tasks run with and without it.
 
 `tests/test_playbook.py` fails when a rule lacks a field, has them out of order, or has an origin outside the three forms.
