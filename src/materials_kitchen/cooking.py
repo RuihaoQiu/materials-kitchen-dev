@@ -24,6 +24,8 @@ RUN_SECONDS = re.compile(r"\s*([0-9]+)")
 WALL_TIME = re.compile(r"(?:([0-9]+):)?([0-9]+)")
 REQUIRED_OPTIONS = ("-q", "-n", "-W")
 POTCAR_SPEC = "POTCAR.spec"
+# Starts each run folder's part of the one command that builds every POTCAR of a submit.
+POTCAR_FOLDER_MARK = "MK-POTCAR-FOLDER"
 # LSF states of a job that has not ended; its outputs are not ready to reuse.
 RUNNING_JOB = "RUN"
 UNFINISHED_JOB = ("PEND", "RUN", "PSUSP", "USUSP", "SSUSP")
@@ -39,6 +41,10 @@ COLLECT_PATTERN = re.compile(
     r"[A-Za-z0-9_*+-][A-Za-z0-9_.*+-]*(?:/[A-Za-z0-9_*+-][A-Za-z0-9_.*+-]*)*"
 )
 SECONDS_PER_HOUR = 3600
+# scp's message for a file the run folder does not have.
+NO_SUCH_FILE = "No such file or directory"
+# The job report LSF writes for `#BSUB -o %J.out`: the job ID, then this.
+JOB_REPORT_SUFFIX = ".out"
 # LSF ends each job report (the -o file) with a resource usage summary; MK keeps these lines.
 LSF_SUMMARY = "Resource usage summary:"
 LSF_SECONDS = {
@@ -91,7 +97,17 @@ def submit(
     arguments = {"script": _relative(script, inputs), "potcar_set": potcar_set} | request
     files = tasks.file_records(root, [inputs])
     tasks.record(root, task_id, attempt, "submit", inputs=files, arguments=arguments, result=result)
-    return {"task": task_id, "attempt": attempt} | request | result
+    shown = {"job_id": result["job_id"], "task": task_id, "attempt": attempt} | request | result
+    return shown | {"potcars": _potcar_summary(potcars)}
+
+
+def _potcar_summary(potcars: list[dict[str, Any]]) -> dict[str, Any]:
+    """How many POTCARs were built and each distinct TITEL set once; the ledger has them all."""
+    sets = []
+    for potcar in potcars:
+        if potcar["titel"] not in sets:
+            sets.append(potcar["titel"])
+    return {"folders": len(potcars), "titel_sets": sets}
 
 
 def status(
@@ -181,19 +197,46 @@ def collect(root: Path, task_id: str, attempt: int, names: list[str]) -> dict[st
     host, run_dir = cluster_host(), run_folder(task_id, attempt)
     names = [found for name in names for found in _expand(host, run_dir, name)]
     outputs = tasks.attempt_folder(root, task_id, attempt) / "outputs"
-    collected = []
+    collected, missing = [], []
     for name in names:
         local = outputs / name
         local.parent.mkdir(parents=True, exist_ok=True)
-        compute.copy_from(host, f"{run_dir}/{name}", local)
-        collected.append(local)
+        if _copy_if_present(host, f"{run_dir}/{name}", local):
+            collected.append(local)
+        else:
+            missing.append(name)
+    if not collected:
+        raise ValueError(f"the run folder has none of {', '.join(missing)}")
     files = tasks.file_records(root, collected)
-    tasks.record(root, task_id, attempt, "collect", outputs=files, arguments={"files": names})
-    result = {"task": task_id, "attempt": attempt, "collected": files}
+    arguments = {"files": names} | ({"missing": missing} if missing else {})
+    tasks.record(root, task_id, attempt, "collect", outputs=files, arguments=arguments)
+    result = {"task": task_id, "attempt": attempt, "collected": files, "warnings": []}
+    if missing:
+        result["missing"] = missing
     for path in collected:
         if used := _record_usage(root, task_id, attempt, path):
             result["usage"] = used
+        elif path.name == f"{_job_id(root, task_id, attempt)}{JOB_REPORT_SUFFIX}":
+            result["warnings"].append(_unfinished_report(path))
     return result
+
+
+def _copy_if_present(host: str, remote_path: str, local: Path) -> bool:
+    """Copy one file; False when the run folder does not have it. Other failures raise."""
+    try:
+        compute.copy_from(host, remote_path, local)
+    except ValueError as error:
+        if NO_SUCH_FILE not in str(error):
+            raise
+        return False
+    return True
+
+
+def _unfinished_report(path: Path) -> str:
+    return (
+        f"{path.name} has no resource usage summary yet, so no usage was recorded (LSF writes it "
+        "a moment after the job ends); collect it again once `mk status` shows the job ended"
+    )
 
 
 def read_run_folder(root: Path, task_id: str, attempt: int, command: list[str]) -> dict[str, Any]:
@@ -332,12 +375,31 @@ def preview(root: Path, task_id: str, attempt: int, script: Path) -> dict[str, A
         warnings.append(f"wall time is under your estimate of {estimate['minutes']:g} min")
     result = {"queues": seen, "warnings": warnings}
     tasks.record(root, task_id, attempt, "preview", arguments=request, result=result)
-    used = sum(
-        entry["result"]["core_hours_used"]
-        for entry in tasks.ledger_entries(root, task_id)
-        if entry["action"] == "usage"
-    )
-    return request | {"queue_now": row, "warnings": warnings, "task_core_hours_used": used}
+    return request | {"queue_now": row, "warnings": warnings} | task_core_hours(root, task_id)
+
+
+def task_core_hours(root: Path, task_id: str) -> dict[str, Any]:
+    """Core-hours the task's jobs asked for and used, and the jobs whose use is not counted yet.
+
+    A job's use is known once its LSF report is collected.
+    """
+    entries = tasks.ledger_entries(root, task_id)
+    submits = {e["attempt"]: e for e in entries if e["action"] == "submit"}
+    usage = {e["attempt"]: e["result"] for e in entries if e["action"] == "usage"}
+    uncounted = [
+        {
+            "attempt": attempt,
+            "job_id": entry["result"]["job_id"],
+            "core_hours_requested": entry["arguments"]["core_hours"],
+        }
+        for attempt, entry in submits.items()
+        if attempt not in usage
+    ]
+    return {
+        "task_core_hours_used": round(sum(used["core_hours_used"] for used in usage.values()), 3),
+        "task_core_hours_requested": sum(e["arguments"]["core_hours"] for e in submits.values()),
+        "jobs_without_usage": uncounted,
+    }
 
 
 def run_folder(task_id: str, attempt: int) -> str:
@@ -371,7 +433,7 @@ def _stock_run_folder(
     """
     try:
         compute.copy_to(host, sorted(inputs.iterdir()), run_dir)
-        potcars = [_assemble_potcar(host, run_dir, inputs, spec, potcar_set) for spec in specs]
+        potcars = _assemble_potcars(host, run_dir, inputs, specs, potcar_set) if specs else []
         return potcars, [_copy_parent_output(host, run_dir, *use) for use in uses]
     except ValueError:
         compute.remote_run(host, f"rm -r {run_dir}")
@@ -422,29 +484,52 @@ def _copy_parent_output(
     return use | {"sha256": output.split()[0]}
 
 
-def _assemble_potcar(
-    host: str, run_dir: str, inputs: Path, spec: Path, potcar_set: str
-) -> dict[str, Any]:
-    """Concatenate the library POTCARs named in a spec, in its order, next to the spec."""
+def _assemble_potcars(
+    host: str, run_dir: str, inputs: Path, specs: list[Path], potcar_set: str
+) -> list[dict[str, Any]]:
+    """Build every spec's POTCAR from the library, in the spec's order, in one remote command."""
+    wanted = {_relative(spec.parent, inputs): _spec_elements(spec, potcar_set) for spec in specs}
+    library = f"{compute.remote_root()}/{compute.POTCAR_LIBRARY}/{potcar_set}"
+    parts = []
+    for folder, elements in wanted.items():
+        sources = " ".join(f"{library}/{element}/POTCAR" for element in elements)
+        parts.append(
+            f"(cd {run_dir}/{folder} && cat {sources} > POTCAR && echo {POTCAR_FOLDER_MARK} "
+            f"{folder} && grep -h TITEL POTCAR && sha256sum POTCAR)"
+        )
+    built = _built_potcars(compute.remote_run(host, " && ".join(parts)))
+    return [
+        _potcar_record(folder, elements, built.get(folder, []))
+        for folder, elements in wanted.items()
+    ]
+
+
+def _spec_elements(spec: Path, potcar_set: str) -> list[str]:
     elements = [line.strip() for line in spec.read_text(encoding="utf-8").splitlines()]
     elements = [element for element in elements if element]
     for name in [potcar_set, *elements]:
         if not RELATIVE_PATH.fullmatch(name) or "/" in name:
             raise ValueError(f"{name!r} is not a plain POTCAR set or element name")
-    library = f"{compute.remote_root()}/{compute.POTCAR_LIBRARY}/{potcar_set}"
-    sources = " ".join(f"{library}/{element}/POTCAR" for element in elements)
-    folder = _relative(spec.parent, inputs)
-    line = f"cd {run_dir}/{folder} && cat {sources} > POTCAR && grep -h TITEL POTCAR"
-    output = compute.remote_run(host, f"{line} && sha256sum POTCAR").splitlines()
-    titels = [entry.strip() for entry in output if "TITEL" in entry]
-    if len(titels) != len(elements):
+    return elements
+
+
+def _built_potcars(output: str) -> dict[str, list[str]]:
+    """Each run folder's TITEL lines and checksum line, from the one build command's output."""
+    built: dict[str, list[str]] = {}
+    lines: list[str] = []
+    for line in output.splitlines():
+        if line.startswith(f"{POTCAR_FOLDER_MARK} "):
+            lines = built.setdefault(line.split(" ", 1)[1], [])
+        else:
+            lines.append(line)
+    return built
+
+
+def _potcar_record(folder: str, elements: list[str], lines: list[str]) -> dict[str, Any]:
+    titels = [line.strip() for line in lines if "TITEL" in line]
+    if len(titels) != len(elements) or not lines:
         raise ValueError(f"POTCAR in {folder} has {len(titels)} TITEL lines for {elements}")
-    return {
-        "folder": folder,
-        "elements": elements,
-        "titel": titels,
-        "sha256": output[-1].split()[0],
-    }
+    return {"folder": folder, "elements": elements, "titel": titels, "sha256": lines[-1].split()[0]}
 
 
 def _job_script(root: Path, task_id: str, attempt: int, script: Path) -> Path:

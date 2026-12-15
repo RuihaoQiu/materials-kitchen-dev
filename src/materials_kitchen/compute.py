@@ -4,6 +4,7 @@ import re
 import shlex
 import shutil
 import subprocess
+import time
 
 from materials_kitchen import config
 from materials_kitchen.engines import BACKENDS
@@ -16,6 +17,18 @@ TRANSFER_TIMEOUT = 300
 REASON_LIMIT = 500
 # ssh exits with 255 when it cannot connect, so the remote command never ran.
 SSH_FAILED = 255
+READ_TIMEOUT = 15
+# A shared master connection with as many sessions open as the server allows (many chefs at
+# once) refuses the next one; ssh then reports "Permission denied". The command never ran, so
+# it is safe to try again after a pause.
+SESSION_REFUSED = "Session open refused by peer"
+SESSION_RETRIES = 3
+SESSION_RETRY_SECONDS = 20
+SESSIONS_FULL = (
+    f"the cluster refused a new session on the shared SSH connection {SESSION_RETRIES + 1} times "
+    "(too many open at once, as when many chefs work together); this is not a failed login, so "
+    "try again in a minute"
+)
 SCHEDULERS = {
     "slurm": {
         "job_id": r"[0-9]+(?:_[0-9]+)?",
@@ -133,15 +146,28 @@ def _transfer(command):
 
 def _run(command):
     try:
-        return subprocess.run(
-            command,
-            capture_output=True,
-            text=True,
-            timeout=TRANSFER_TIMEOUT,
-            stdin=subprocess.DEVNULL,
+        return _retried_when_refused(
+            lambda: subprocess.run(
+                command,
+                capture_output=True,
+                text=True,
+                timeout=TRANSFER_TIMEOUT,
+                stdin=subprocess.DEVNULL,
+            )
         )
     except subprocess.TimeoutExpired as exc:
         raise ValueError(f"{command[0]} timed out after {TRANSFER_TIMEOUT} s") from exc
+
+
+def _retried_when_refused(run_once):
+    """Run an ssh or scp call, and again after a pause while the cluster refuses the session."""
+    for tries_left in range(SESSION_RETRIES, -1, -1):
+        result = run_once()
+        if not result.returncode or SESSION_REFUSED not in result.stderr:
+            return result
+        if tries_left:
+            time.sleep(SESSION_RETRY_SECONDS)
+    raise ValueError(SESSIONS_FULL)
 
 
 def scheduler_check(job_id=None):
@@ -166,9 +192,13 @@ def scheduler_check(job_id=None):
 
 def read_command(command):
     try:
-        result = subprocess.run(command, capture_output=True, text=True, timeout=15)
+        result = _retried_when_refused(
+            lambda: subprocess.run(command, capture_output=True, text=True, timeout=READ_TIMEOUT)
+        )
     except (OSError, subprocess.TimeoutExpired) as exc:
         return {"status": "failed", "reason": type(exc).__name__}
+    except ValueError as exc:
+        return {"status": "failed", "reason": str(exc)}
     if result.returncode:
         return {
             "status": "failed",

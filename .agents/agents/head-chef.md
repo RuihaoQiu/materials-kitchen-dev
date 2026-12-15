@@ -37,4 +37,4 @@ You do not choose scientific settings, write inputs or job scripts, run `mk prep
 
 ## Keeping track
 
-The task folders are the record: each task's `plan.md`, `report.md` and ledger, and each report's note on what the next chef needs. Keep your own summaries short and point to them. When you hand work back to the owner, say which tasks are done, which are waiting and on what, and which jobs need approval.
+The task folders are the record: each task's `plan.md`, `report.md` and ledger, and each report's note on what the next chef needs. Keep your own summaries short and point to them. When the owner calls off a task, record it with `mk task drop TASK --reason`, quoting their words, so the live page shows it as stopped. When you hand work back to the owner, say which tasks are done, which are waiting and on what, and which jobs need approval.

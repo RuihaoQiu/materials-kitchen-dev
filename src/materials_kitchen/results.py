@@ -59,8 +59,13 @@ def _number(part: Any, where: str) -> None:
     _require(isinstance(part, int | float) and not isinstance(part, bool), where, "a number")
 
 
+def _maybe_number(part: Any, where: str) -> None:
+    if part is not None:
+        _number(part, where)
+
+
 def _verdict(part: Any, where: str) -> None:
-    _require(isinstance(part, bool), where, "true or false")
+    _require(part is None or isinstance(part, bool), where, "true, false or null (pending)")
 
 
 def _style(part: Any, where: str) -> None:
@@ -110,9 +115,18 @@ _value = _object(
     {"name": _text, "value": _number, "unit": _unit},
     {"uncertainty": _number, "reference": _object({"value": _number, "source": _text})},
 )
-_check = _object(
-    {"name": _text, "value": _number, "limit": _text, "passed": _verdict}, {"unit": _unit}
+_check_form = _object(
+    {"name": _text, "value": _maybe_number, "limit": _text, "passed": _verdict}, {"unit": _unit}
 )
+
+
+def _check(part: Any, where: str) -> None:
+    """A check has a value and a verdict, or neither while it waits on other work (pending)."""
+    _check_form(part, where)
+    if part["passed"] is not None:
+        _number(part["value"], f"{where}.value")
+
+
 _series = _object({"name": _text, "points": _list(_point, least=1)}, {"style": _style})
 _plot = _object(
     {"title": _text, "x": _text, "y": _text, "series": _list(_series, least=1, most=MAX_SERIES)}

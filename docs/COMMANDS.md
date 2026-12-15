@@ -54,9 +54,10 @@ uv run mk source uploads --file my-structure.cif --save
 uv run mk models repos
 uv run mk models browse mace --limit 3
 uv run mk models plan mace --tag RELEASE_TAG --asset EXACT_ASSET_NAME --save
+uv run mk models plan mace --tag RELEASE_TAG --asset EXACT_ASSET_NAME --task si-mlip-check
 ```
 
-These fetch repository metadata only from the official MACE, CHGNet, SevenNet and GPUMD/NEP repositories. A saved plan records an exact selection; it never downloads weights or runs a model. See [model repositories](MODEL-REPOSITORIES.md).
+These fetch repository metadata only from the official MACE, CHGNet, SevenNet and GPUMD/NEP repositories. A saved plan records an exact selection; it never downloads weights or runs a model. With `--task` the plan is saved in the task's `model-plans/` folder and logged as a `model-plan` entry with its checksum. See [model repositories](MODEL-REPOSITORIES.md).
 
 ## Prepare inputs and inspect outputs
 
@@ -102,7 +103,7 @@ uv run mk watch                                              # http://localhost:
 }
 ```
 
-`scripts` are paths from the task's folder. `uncertainty`, `reference`, a check's `unit` and `plots` may be left out; `scripts` and `checks` may be empty lists; a number without a unit has `"unit": ""`. A plot holds at most three series, each drawn as `points` (the default) or a `line`; a `null` point breaks a line, so one series can hold all the bands of one spin. The file is at most 1 MiB.
+`scripts` are paths from the task's folder. `uncertainty`, `reference`, a check's `unit` and `plots` may be left out; `scripts` and `checks` may be empty lists; a number without a unit has `"unit": ""`. A check that waits on other work, such as another task's result, is pending: give `"value": null, "passed": null` and fill both in with a later result file. A plot holds at most three series, each drawn as `points` (the default) or a `line`; a `null` point breaks a line, so one series can hold all the bands of one spin. The file is at most 1 MiB.
 
 ## Cook on the cluster
 
@@ -139,6 +140,7 @@ In zsh, an unquoted `$files` holding space-separated names stays one argument, s
 | `mk models repos` / `browse REPO` / `plan REPO ... [--save]` | Model repository metadata and selection plans |
 | `mk init` | Create the storage layout |
 | `mk task new ID [--goal TEXT]` / `task show ID` | Create a task with attempt 1 / summarize its attempts |
+| `mk task drop ID --reason TEXT` | Mark a task the owner stopped, with the reason; the live page lists it under Stopped. Nothing is deleted |
 | `mk attempt new TASK --change TEXT --reason TEXT [--from N] [--use INPUT=OUTPUT] [--use-remote INPUT=OUTPUT] [--empty]` | Recook: a new attempt starting from a copy of the parent's inputs, optionally with parent outputs in place (`--use`) or copied on the cluster at submit (`--use-remote`) |
 | `mk attempt correct TASK [--attempt N] [--change TEXT] [--reason TEXT]` | Fix an attempt's change or reason; the earlier text is kept |
 | `mk attempt compare TASK A B` | Input files that differ, with changed lines, and outputs that differ |
@@ -150,14 +152,14 @@ In zsh, an unquoted `$files` holding space-separated names stays one argument, s
 | `mk inventory` / `remote-inventory` | Engine visibility on this host / the cluster |
 | `mk scheduler [--job-id ID]` | Read-only Slurm partition or LSF queue list, or one job's status |
 | `mk queues` | Free nodes and cores, waiting jobs and run limit of every LSF queue open to the account |
-| `mk preview TASK SCRIPT [--attempt N]` | What a job script asks for (queue, cores, wall time, core-hours) next to its queue's free capacity and the core-hours the task's jobs have used so far, with warnings, also when no estimate is on record or it is longer than the wall time. Sends nothing to the cluster; every queue's free capacity goes into the ledger |
+| `mk preview TASK SCRIPT [--attempt N]` | What a job script asks for (queue, cores, wall time, core-hours) next to its queue's free capacity, the core-hours the task's jobs have requested and used so far, and the jobs whose use is not counted yet because their LSF report was not collected, with warnings, also when no estimate is on record or it is longer than the wall time. Sends nothing to the cluster; every queue's free capacity goes into the ledger |
 | `mk attempt estimate TASK --minutes N --basis TEXT --expect TEXT [--steps N --progress COMMAND] [--attempt N]` | Record what the chef expects before the job runs: run time, what it rests on, and the result. `--progress` is a read (as in `mk remote-read`) whose lines start with the number of steps done; MK adds them up at each `mk status` poll while the job runs |
-| `mk submit TASK SCRIPT [--potcar-set SET] [--attempt N]` | Read the job script's `#BSUB -q/-n/-W` (all three required), copy the attempt's inputs to `runs/TASK/attempt-N/`, build POTCARs there from `POTCAR.spec`, run `bsub`, and record the job ID. `__pycache__` folders, `.pyc` and `.DS_Store` files in the inputs are removed first and listed. LSF only; needs the owner's approval |
+| `mk submit TASK SCRIPT [--potcar-set SET] [--attempt N]` | Read the job script's `#BSUB -q/-n/-W` (all three required), copy the attempt's inputs to `runs/TASK/attempt-N/`, build POTCARs there from every `POTCAR.spec` in one remote command, run `bsub`, and record the job ID. The output starts with the job ID and shows each distinct set of POTCAR TITEL lines once; the `submit` entry lists every folder's POTCAR. `__pycache__` folders, `.pyc` and `.DS_Store` files in the inputs are removed first and listed. LSF only; needs the owner's approval |
 | `mk status TASK [--wait MINUTES]` / `mk cancel TASK` | Scheduler state of the attempt's job, with the state (`PEND`, `RUN`, `DONE`, `EXIT`, or null once the scheduler has forgotten the job) as its own field; `--wait` asks every 30 s until the job ends, up to MINUTES, asks again after a scheduler read that fails or times out, and says whether it `ended` / kill the job (cancel needs the owner's approval) |
 | `mk remote-read TASK [--attempt N] -- COMMAND [ARG...]` | Run one `grep`, `tail`, `head`, `wc`, `ls` or `sha256sum` in the attempt's run folder, paths inside it only and never a POTCAR; prints the output as plain text, then the record of the command, exit status and output checksum. A search that finds nothing is reported, not refused |
 | `mk potcar-info TASK SET ELEMENT...` | Grep only the `TITEL` and `ENMAX` lines of the named library POTCARs on the cluster, to choose a variant and ENCUT before submitting; recorded in the ledger. Nothing else of a POTCAR is read |
 | `mk tool-run TASK TOOL [--input LINE]... FILE...` | Run a helper tool listed as `REMOTE_TOOL_<NAME>` on copies of task files in `runs/TASK/tools/N-TOOL/`; POTCARs it wrote are deleted there (TITEL kept), other new files come back to `code/tool-runs/N-TOOL/` with checksums. Listing the tool is the owner's approval |
-| `mk collect TASK FILE...` | Copy named files from the run folder into the attempt's `outputs/`, with checksums. A name with `*` (`'eos-*/OUTCAR'`, quoted) is expanded in the run folder and the matches are logged; an LSF job report among them records the job's actual use |
+| `mk collect TASK FILE...` | Copy named files from the run folder into the attempt's `outputs/`, with checksums. A name with `*` (`'eos-*/OUTCAR'`, quoted) is expanded in the run folder and the matches are logged; an LSF job report among them records the job's actual use. Files the run folder does not have are listed under `missing` and the rest are still collected; a job report collected before LSF finished writing it gives a warning to collect it again |
 | `mk attempt result TASK FILE [--attempt N]` | Keep the attempt's result from a JSON file the chef's analysis wrote: key numbers, checks, plots and method (format below). MK checks the form, not the science; a later result replaces the one shown |
 | `mk attempt outcome TASK passed\|failed --note TEXT [--attempt N]` | Record the chef's verdict on an attempt against the plan's criteria; a later verdict is shown, the earlier kept. `passed` means the result can be trusted; a method that misses its reference is a finding for the note |
 | `mk prepare ENGINE INPUT (NEW_DIR \| --task ID) [--record ID] [--format FMT] [--derived-from BUNDLE] [--replace]` | Write a structure and draft input scaffold from a structure file or a saved bundle; `structure` as ENGINE writes only `structure.extxyz`, for a Python or ASE script |

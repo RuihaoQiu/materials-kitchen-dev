@@ -32,6 +32,7 @@ RUNNING = "running"
 STAGE_OF_JOB = dict.fromkeys(cooking.UNFINISHED_JOB, "waiting") | {cooking.RUNNING_JOB: RUNNING}
 KILLED_JOB = "EXIT"
 FAILED = "failed"
+DROPPED = "dropped"
 
 
 def task_list(root: Path) -> list[dict[str, Any]]:
@@ -87,10 +88,12 @@ def _row(root: Path, task_id: str) -> dict[str, Any]:
     stage = _stage(root, task_id, tasks.attempt_numbers(root, task_id)[-1], entries)
     if stage == "judged" and _is_written(folder, "report.md"):
         stage = "finished"
+    dropped = tasks.dropped(entries)
     return {
         "task": task_id,
         "goal": record["goal"],
-        "stage": stage,
+        "stage": DROPPED if dropped else stage,
+        "dropped": dropped,
         "created_at": record["created_at"],
         "updated_at": entries[-1]["time"] if entries else record["created_at"],
     }

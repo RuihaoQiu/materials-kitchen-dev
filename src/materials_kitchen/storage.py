@@ -2,6 +2,7 @@
 
 import hashlib
 import json
+import os
 import tempfile
 from datetime import UTC, datetime
 from pathlib import Path
@@ -17,10 +18,15 @@ def utc_now() -> str:
 
 
 def write_json(path: Path, document: Any) -> None:
-    """Replace the file in one step, so a reader (the live page) never sees half of it."""
-    unfinished = path.with_name(f"{path.name}.tmp")
-    unfinished.write_text(json.dumps(document, indent=2) + "\n", encoding="utf-8")
-    unfinished.replace(path)
+    """Replace the file in one step, so a reader (the live page) never sees half of it.
+
+    The unfinished file has a name of its own, so two writers at once (two `mk status --wait`
+    calls on one task) never move each other's file away.
+    """
+    handle, name = tempfile.mkstemp(prefix=f"{path.name}.", suffix=".tmp", dir=path.parent)
+    with os.fdopen(handle, "w", encoding="utf-8") as stream:
+        stream.write(json.dumps(document, indent=2) + "\n")
+    Path(name).replace(path)
 
 
 def ensure_layout(root: Path | None = None) -> Path:

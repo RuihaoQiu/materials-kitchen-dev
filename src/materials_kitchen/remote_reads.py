@@ -10,7 +10,10 @@ OUTSIDE_RUN = re.compile(r"^(?:-[A-Za-z]*)?[/~]|=[/~]|(?:^|/)\.\.(?:/|$)")
 
 def check_read(command: list[str]) -> None:
     if not command or command[0] not in READ_PROGRAMS:
-        raise ValueError(f"a remote read runs one of {', '.join(READ_PROGRAMS)}")
+        raise ValueError(
+            f"a remote read runs one of {', '.join(READ_PROGRAMS)}; to read a whole file, "
+            "copy it back with `mk collect`"
+        )
     for argument in command[1:]:
         if OUTSIDE_RUN.search(argument):
             raise ValueError(f"{argument!r} leaves the run folder; use a path inside it")

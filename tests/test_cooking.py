@@ -2,6 +2,7 @@
 
 import json
 import os
+import re
 import subprocess
 from pathlib import Path
 from unittest.mock import patch
@@ -41,7 +42,12 @@ class FakeCluster:
         if "bsub" in line:
             output = f"Job <{JOB_ID}> is submitted to queue <v3-64>.\n"
         elif "TITEL" in line:
-            output = "\n".join(TITELS) + "\nab12cd  POTCAR\n"
+            output = "".join(
+                f"{cooking.POTCAR_FOLDER_MARK} {folder}\n"
+                + "\n".join(TITELS)
+                + "\nab12cd  POTCAR\n"
+                for folder in re.findall(rf"echo {cooking.POTCAR_FOLDER_MARK} (\S+)", line)
+            )
         elif "bjobs" in line:
             output = f"{JOB_ID}|RUN|60\n"
         elif "bhosts" in line:
@@ -324,3 +330,27 @@ def test_collect_refuses_a_pattern_that_could_leave_the_run(kitchen, pattern: st
         with pytest.raises(ValueError):
             cooking.collect(kitchen[0], TASK, 1, [pattern])
     assert cluster.commands == []
+
+
+def test_potcars_of_many_run_folders_are_built_in_one_remote_command(kitchen) -> None:
+    root, inputs = kitchen
+    for name in ("a", "b"):
+        folder = inputs / name
+        folder.mkdir()
+        (folder / "POTCAR.spec").write_text("Ba_sv\nTi_sv\nO\n")
+    _, cluster = submit(kitchen)
+    builds = [line for line in cluster.remote_lines() if "TITEL" in line]
+    folders = [potcar["folder"] for potcar in last_entry(root)["result"]["potcars"]]
+    assert (len(builds), folders) == (1, ["vasp", "vasp/a", "vasp/b"])
+
+
+def test_submit_prints_the_job_id_first_and_each_set_of_potcars_once(kitchen) -> None:
+    root, inputs = kitchen
+    for name in ("a", "b"):
+        (inputs / name).mkdir()
+        (inputs / name / "POTCAR.spec").write_text("Ba_sv\nTi_sv\nO\n")
+    result, _ = submit(kitchen)
+    assert (next(iter(result)), result["potcars"]) == (
+        "job_id",
+        {"folders": 3, "titel_sets": [[line.strip() for line in TITELS]]},
+    )

@@ -255,7 +255,7 @@ def browse(provider, *, page=1, limit=5, path="", ref="HEAD"):
     return result
 
 
-def plan(provider, *, tag=None, asset=None, path=None, ref="HEAD", save=False):
+def plan(provider, *, tag=None, asset=None, path=None, ref="HEAD", save=False, directory=None):
     if provider not in REPOSITORIES:
         raise ValueError("Unknown model repository")
     info = REPOSITORIES[provider]
@@ -321,7 +321,7 @@ def plan(provider, *, tag=None, asset=None, path=None, ref="HEAD", save=False):
             }
         )
     if save:
-        directory = config.storage_root() / "models/plans"
+        directory = directory or config.storage_root() / "models/plans"
         directory.mkdir(parents=True, exist_ok=True)
         import tempfile
 

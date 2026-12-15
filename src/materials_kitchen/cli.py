@@ -33,6 +33,8 @@ from materials_kitchen import (
 PACKAGE_NAME = "materials_kitchen"
 FULL_EXTRA_HINT = "install the full extra with `uv sync --all-extras`"
 MODEL_REPOSITORIES = ("mace", "chgnet", "sevennet", "nep")
+# Where `mk models plan --task` keeps a plan, inside the task's folder.
+MODEL_PLANS = "model-plans"
 PROBE_WORKERS = 8
 UNREADY_STATUSES = {"failed", "pending"}
 USAGE_ERROR = 2
@@ -127,6 +129,11 @@ def handle_watch(args: argparse.Namespace) -> dict[str, Any]:
 def handle_task_new(args: argparse.Namespace) -> dict[str, Any]:
     folder = tasks.create_task(storage.ensure_layout(), args.id, goal=args.goal)
     return {"task": args.id, "folder": str(folder), "attempt": tasks.FIRST_ATTEMPT}
+
+
+def handle_task_drop(args: argparse.Namespace) -> dict[str, Any]:
+    entry = tasks.drop_task(storage.ensure_layout(), args.id, args.reason)
+    return {"task": args.id, "dropped": entry["time"], "reason": args.reason}
 
 
 def handle_task_show(args: argparse.Namespace) -> dict[str, Any]:
@@ -225,14 +232,18 @@ def handle_models(args: argparse.Namespace) -> dict[str, Any]:
         return models.browse(
             args.repository, page=args.page, limit=args.limit, path=args.path, ref=args.ref
         )
-    return models.plan(
-        args.repository,
-        tag=args.tag,
-        asset=args.asset,
-        path=args.path,
-        ref=args.ref,
-        save=args.save,
+    context = _task_context(args)
+    selection = {"tag": args.tag, "asset": args.asset, "path": args.path, "ref": args.ref}
+    directory = tasks.task_folder(*context[:2]) / MODEL_PLANS if context else None
+    result = models.plan(
+        args.repository, **selection, save=args.save or bool(context), directory=directory
     )
+    if context:
+        root, task_id, attempt = context
+        outputs = tasks.file_records(root, [Path(result["plan_file"])])
+        arguments = {"repository": args.repository} | selection
+        tasks.record(root, task_id, attempt, "model-plan", outputs=outputs, arguments=arguments)
+    return result
 
 
 def handle_prepare(args: argparse.Namespace) -> dict[str, Any]:
@@ -424,16 +435,20 @@ def build_parser() -> argparse.ArgumentParser:
     parser = argparse.ArgumentParser(prog="mk", description=__doc__)
     commands = parser.add_subparsers(dest="command", required=True)
     simple = {
-        "init": handle_init,
-        "catalog": handle_catalog,
-        "settings": handle_settings,
-        "inventory": handle_inventory,
-        "remote-inventory": handle_remote_inventory,
+        "init": (handle_init, "create the storage folders"),
+        "catalog": (handle_catalog, "list the data sources, engines and model repositories"),
+        "settings": (handle_settings, "where each setting is set (environment or .env)"),
+        "inventory": (handle_inventory, "engines installed on this computer"),
+        "remote-inventory": (handle_remote_inventory, "engines found on the cluster"),
     }
-    for name, handler in simple.items():
-        commands.add_parser(name).set_defaults(handler=handler)
-    commands.add_parser("source-report").set_defaults(handler=None)
-    commands.add_parser("fetch-pinned", aliases=["stock"]).set_defaults(handler=handle_fetch_pinned)
+    for name, (handler, summary) in simple.items():
+        commands.add_parser(name, help=summary).set_defaults(handler=handler)
+    commands.add_parser(
+        "source-report", help="probe every public source, save small samples, write a report"
+    ).set_defaults(handler=None)
+    commands.add_parser(
+        "fetch-pinned", aliases=["stock"], help="download the pinned input files, checksum-checked"
+    ).set_defaults(handler=handle_fetch_pinned)
     _add_models_parser(commands)
     _add_task_parsers(commands)
     live = commands.add_parser(
@@ -441,12 +456,16 @@ def build_parser() -> argparse.ArgumentParser:
     )
     live.add_argument("--port", type=int, default=watch.DEFAULT_PORT)
     live.set_defaults(handler=handle_watch)
-    check = commands.add_parser("check")
+    check = commands.add_parser(
+        "check", help="check the install, local engines and scheduler; --online probes sources"
+    )
     check.add_argument("--online", action="store_true")
     check.set_defaults(handler=handle_check)
     _add_source_parser(commands)
     _add_engine_parsers(commands)
-    scheduler = commands.add_parser("scheduler")
+    scheduler = commands.add_parser(
+        "scheduler", help="the scheduler's queues, or one job, read only"
+    )
     scheduler.add_argument("--job-id")
     scheduler.set_defaults(handler=handle_scheduler)
     _add_cooking_parsers(commands)
@@ -471,7 +490,11 @@ def _add_cooking_parsers(commands: argparse._SubParsersAction) -> None:
     preview.add_argument("script", type=Path)
     collect = commands.add_parser("collect", help="copy named files back from the run folder")
     collect.add_argument("task")
-    collect.add_argument("files", nargs="+", help="paths inside the run folder, e.g. vasp/OUTCAR")
+    collect.add_argument(
+        "files",
+        nargs="+",
+        help="paths inside the run folder, e.g. vasp/OUTCAR, or a quoted pattern, 'eos-*/OUTCAR'",
+    )
     remote_read = commands.add_parser(
         "remote-read",
         help="run grep, tail, head, wc or ls in the run folder, on record",
@@ -523,28 +546,33 @@ def _add_cooking_parsers(commands: argparse._SubParsersAction) -> None:
 
 def _add_models_parser(commands: argparse._SubParsersAction) -> None:
     models = commands.add_parser(
-        "models", help="Browse repository metadata; never download weights or run inference"
+        "models", help="browse repository metadata; never download weights or run inference"
     )
     models.set_defaults(handler=handle_models)
     model_commands = models.add_subparsers(dest="model_command", required=True)
-    model_commands.add_parser("repos")
-    browse = model_commands.add_parser("browse")
+    model_commands.add_parser("repos", help="the model repositories MK knows")
+    browse = model_commands.add_parser("browse", help="list a repository's releases or files")
     browse.add_argument("repository", choices=MODEL_REPOSITORIES)
     browse.add_argument("--page", type=int, default=1)
     browse.add_argument("--limit", type=int, default=5)
     browse.add_argument("--path", default="")
     browse.add_argument("--ref", default="HEAD")
-    plan = model_commands.add_parser("plan")
+    plan = model_commands.add_parser(
+        "plan", help="pin one release asset or file to download later; downloads nothing"
+    )
     plan.add_argument("repository", choices=MODEL_REPOSITORIES)
     plan.add_argument("--tag")
     plan.add_argument("--asset")
     plan.add_argument("--path")
     plan.add_argument("--ref", default="HEAD")
     plan.add_argument("--save", action="store_true")
+    _add_task_options(plan)
 
 
 def _add_task_parsers(commands: argparse._SubParsersAction) -> None:
-    task_commands = commands.add_parser("task").add_subparsers(dest="task_command", required=True)
+    task_commands = commands.add_parser("task", help="create, show or drop a task").add_subparsers(
+        dest="task_command", required=True
+    )
     new = task_commands.add_parser("new", help="create a task with attempt 1")
     new.add_argument("id")
     new.add_argument("--goal", default="")
@@ -552,9 +580,15 @@ def _add_task_parsers(commands: argparse._SubParsersAction) -> None:
     show = task_commands.add_parser("show", help="summarize the goal and every attempt")
     show.add_argument("id")
     show.set_defaults(handler=handle_task_show)
-    attempt_commands = commands.add_parser("attempt").add_subparsers(
-        dest="attempt_command", required=True
+    drop = task_commands.add_parser(
+        "drop", help="mark a task the owner stopped, with the reason; nothing is deleted"
     )
+    drop.add_argument("id")
+    drop.add_argument("--reason", required=True, help="why the owner stopped it")
+    drop.set_defaults(handler=handle_task_drop)
+    attempt_commands = commands.add_parser(
+        "attempt", help="recook, record files, estimates, results and verdicts of attempts"
+    ).add_subparsers(dest="attempt_command", required=True)
     attempt = attempt_commands.add_parser("new", help="recook: derive a new attempt")
     attempt.add_argument("task")
     attempt.add_argument("--change", required=True, help="what differs from the parent attempt")
@@ -658,7 +692,9 @@ def _add_task_options(parser: argparse.ArgumentParser) -> None:
 
 
 def _add_source_parser(commands: argparse._SubParsersAction) -> None:
-    source = commands.add_parser("source")
+    source = commands.add_parser(
+        "source", help="probe a data source, or fetch and --save a bounded query from it"
+    )
     source.add_argument("id", choices=sources.CATALOG)
     source.add_argument("--url")
     source.add_argument("--param", action="append", default=[], metavar="KEY=VALUE")
@@ -669,7 +705,9 @@ def _add_source_parser(commands: argparse._SubParsersAction) -> None:
 
 
 def _add_engine_parsers(commands: argparse._SubParsersAction) -> None:
-    prepare = commands.add_parser("prepare")
+    prepare = commands.add_parser(
+        "prepare", help="write an engine's input structure from a structure file or saved bundle"
+    )
     prepare.add_argument("engine", choices=engines.PREPARE_TARGETS)
     prepare.add_argument("file", type=Path, help="a structure file, or a saved bundle's folder")
     prepare.add_argument("output", type=Path, nargs="?", help="omit when using --task")
@@ -688,12 +726,14 @@ def _add_engine_parsers(commands: argparse._SubParsersAction) -> None:
     )
     _add_task_options(prepare)
     prepare.set_defaults(handler=handle_prepare)
-    inspect = commands.add_parser("inspect-output")
+    inspect = commands.add_parser(
+        "inspect-output", help="look for an engine's completion marker in its output file"
+    )
     inspect.add_argument("engine", choices=engines.INPUTS)
     inspect.add_argument("file", type=Path)
     _add_task_options(inspect)
     inspect.set_defaults(handler=handle_inspect_output)
-    nep = commands.add_parser("inspect-nep")
+    nep = commands.add_parser("inspect-nep", help="read a NEP model file's header")
     nep.add_argument("file", type=Path)
     _add_task_options(nep)
     nep.set_defaults(handler=handle_inspect_nep)

@@ -128,3 +128,60 @@ def test_task_summary_shows_each_attempts_usage(kitchen, capsys) -> None:  # noq
     collect(root, "vasp/4242.out")
     attempt = tasks.summary(root, TASK)["attempts"][0]
     assert attempt["usage"]["core_hours_used"] == 0.1
+
+
+class LateReportCluster(ReportingCluster):
+    """LSF writes the job report a moment after the job ends; collected too soon, it is empty."""
+
+    def __call__(self, argv: list[str], **kwargs) -> subprocess.CompletedProcess:
+        result = super().__call__(argv, **kwargs)
+        if argv[0] == "scp" and argv[-1].endswith(".out"):
+            Path(argv[-1]).write_text("")
+        return result
+
+
+class MissingFileCluster(ReportingCluster):
+    """A run folder without the named file: scp says so and copies nothing."""
+
+    def __init__(self, missing: str) -> None:
+        super().__init__()
+        self.missing = missing
+
+    def __call__(self, argv: list[str], **kwargs) -> subprocess.CompletedProcess:
+        if argv[0] == "scp" and argv[-2].endswith(self.missing):
+            self.commands.append(argv)
+            error = f"scp: {argv[-2].split(':', 1)[1]}: No such file or directory\n"
+            return subprocess.CompletedProcess(argv, 1, "", error)
+        return super().__call__(argv, **kwargs)
+
+
+def test_an_empty_job_report_asks_to_collect_it_again(kitchen) -> None:  # noqa: F811
+    root, _ = kitchen
+    submit(kitchen)
+    with patch.object(compute.subprocess, "run", side_effect=LateReportCluster()):
+        result = cooking.collect(root, TASK, 1, ["vasp/4242.out"])
+    assert any("collect it again" in warning for warning in result["warnings"])
+
+
+def test_a_missing_file_does_not_stop_the_job_report_being_registered(kitchen) -> None:  # noqa: F811
+    root, _ = kitchen
+    submit(kitchen)
+    with patch.object(compute.subprocess, "run", side_effect=MissingFileCluster("vasp/CONTCAR")):
+        cooking.collect(root, TASK, 1, ["vasp/CONTCAR", "vasp/4242.out"])
+    assert usage_entries(root)[0]["result"]["core_hours_used"] == 0.1
+
+
+def test_collect_lists_the_files_it_could_not_find(kitchen) -> None:  # noqa: F811
+    root, _ = kitchen
+    submit(kitchen)
+    with patch.object(compute.subprocess, "run", side_effect=MissingFileCluster("vasp/CONTCAR")):
+        result = cooking.collect(root, TASK, 1, ["vasp/CONTCAR", "vasp/OUTCAR"])
+    assert (result["missing"], len(result["collected"])) == (["vasp/CONTCAR"], 1)
+
+
+def test_collect_refuses_when_no_named_file_exists(kitchen) -> None:  # noqa: F811
+    root, _ = kitchen
+    submit(kitchen)
+    with patch.object(compute.subprocess, "run", side_effect=MissingFileCluster("vasp/CONTCAR")):
+        with pytest.raises(ValueError, match="vasp/CONTCAR"):
+            cooking.collect(root, TASK, 1, ["vasp/CONTCAR"])

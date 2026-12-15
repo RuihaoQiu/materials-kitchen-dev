@@ -51,6 +51,7 @@ task) or "unverified" for a value recalled from memory.
 }
 EMPTY_BUDGET = dict.fromkeys(("cpu_hours", "gpu_hours", "wall_hours", "cost", "currency"))
 FIRST_ATTEMPT = 1
+DROP = "drop"
 
 
 def create_task(root: Path, task_id: str, goal: str = "") -> Path:
@@ -74,6 +75,21 @@ def create_task(root: Path, task_id: str, goal: str = "") -> Path:
     record(root, task_id, None, "task", arguments={"goal": goal})
     _write_attempt(root, task_id, FIRST_ATTEMPT, derived_from=None, change=None, reason=None)
     return folder
+
+
+def drop_task(root: Path, task_id: str, reason: str) -> dict[str, Any]:
+    """Record that the owner stopped the task, and why; its record and files stay as they are."""
+    if not reason.strip():
+        raise ValueError("say why the task is dropped with --reason")
+    return record(root, task_id, None, DROP, arguments={"reason": reason})
+
+
+def dropped(entries: list[dict[str, Any]]) -> dict[str, Any] | None:
+    """When and why the task was dropped, or None while it is open."""
+    drops = [entry for entry in entries if entry["action"] == DROP]
+    return (
+        {"time": drops[-1]["time"], "reason": drops[-1]["arguments"]["reason"]} if drops else None
+    )
 
 
 def create_attempt(
@@ -238,7 +254,13 @@ def summary(root: Path, task_id: str) -> dict[str, Any]:
         details |= {"usage": usage[-1] if usage else None}
         attempts.append(details | {"actions": actions})
     task = json.loads((folder / TASK_RECORD).read_text(encoding="utf-8"))
-    return {"task": task_id, "goal": task["goal"], "folder": str(folder), "attempts": attempts}
+    return {
+        "task": task_id,
+        "goal": task["goal"],
+        "folder": str(folder),
+        "dropped": dropped(entries),
+        "attempts": attempts,
+    }
 
 
 def _task_path(root: Path, task_id: str) -> Path:

@@ -32,3 +32,12 @@ def test_bundle_records_bytes_checksum_identifier_and_utc_time(tmp_path: Path) -
         "record",
     )
     assert record["retrieved_at"].endswith("+00:00")
+
+
+def test_a_write_leaves_another_writers_unfinished_file_alone(tmp_path: Path) -> None:
+    # Two `mk status --wait` calls on one task write job_status.json at the same time.
+    target = tmp_path / "job_status.json"
+    other_writer = tmp_path / "job_status.json.tmp"
+    other_writer.write_text('{"state": "RUN"}\n')
+    storage.write_json(target, {"state": "DONE"})
+    assert other_writer.read_text() == '{"state": "RUN"}\n'

@@ -6,7 +6,7 @@ from unittest.mock import patch
 
 import pytest
 
-from materials_kitchen import config, models
+from materials_kitchen import cli, config, models, storage, tasks
 
 RELEASE = {
     "tag_name": "fixture-v1",
@@ -140,3 +140,27 @@ def test_rate_limited_browse_says_to_retry_later(isolated_settings: Path) -> Non
     with patch.object(models.requests.Session, "get", return_value=RateLimited()):
         with pytest.raises(ValueError, match="retry later"):
             models.get_json("mace", "/releases")
+
+
+def plan_for_task(capsys: pytest.CaptureFixture) -> dict:
+    tasks.create_task(storage.ensure_layout(), "mlip-check")
+    with patch.object(models, "get_json", return_value=(RELEASE, {})):
+        arguments = ["--tag", "fixture-v1", "--asset", "weights.model", "--task", "mlip-check"]
+        assert cli.main(["models", "plan", "mace", *arguments]) == 0
+    return json.loads(capsys.readouterr().out)
+
+
+def test_a_plan_for_a_task_is_saved_inside_the_task(storage_root: Path, capsys) -> None:
+    plan_file = Path(plan_for_task(capsys)["plan_file"])
+    task = tasks.task_folder(storage.ensure_layout(), "mlip-check")
+    assert plan_file.resolve().is_relative_to(task.resolve())
+
+
+def test_a_plan_for_a_task_is_on_its_record(storage_root: Path, capsys) -> None:
+    plan_for_task(capsys)
+    entry = tasks.ledger_entries(storage.ensure_layout(), "mlip-check")[-1]
+    assert (entry["action"], entry["arguments"]["asset"], len(entry["outputs"])) == (
+        "model-plan",
+        "weights.model",
+        1,
+    )
