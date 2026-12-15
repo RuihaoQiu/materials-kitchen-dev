@@ -10,9 +10,12 @@ OUTCOME_NOTE_LIMIT = 300
 CHEF_LINE = re.compile(r"\AChef: *(\S+)")
 
 
-def task_rows(root: Path) -> list[dict[str, Any]]:
-    """Every task with its chef, stage, latest verdict and cost, the latest work first."""
-    return [_row(root, shown) for shown in task_view.task_list(root)]
+def task_rows(root: Path, task_ids: list[str]) -> list[dict[str, Any]]:
+    """The named tasks, or every task: chef, stage, latest verdict and cost, latest work first."""
+    for task_id in task_ids:
+        tasks.task_folder(root, task_id)  # an unknown ID raises
+    shown = task_view.task_list(root)
+    return [_row(root, task) for task in shown if not task_ids or task["task"] in task_ids]
 
 
 def _row(root: Path, shown: dict[str, Any]) -> dict[str, Any]:

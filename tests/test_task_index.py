@@ -27,7 +27,7 @@ def record_job(root: Path, attempt: int, core_hours_used: float | None) -> None:
 
 
 def row(root: Path) -> dict:
-    return task_index.task_rows(root)[0]
+    return task_index.task_rows(root, [TASK])[0]
 
 
 def test_the_verdict_is_that_of_the_latest_judged_attempt(root: Path) -> None:
@@ -58,3 +58,13 @@ def test_the_command_lists_every_task_and_says_where_they_are(
     shown = json.loads(capsys.readouterr().out)
     names = {row["task"] for row in shown["tasks"]}
     assert (shown["folder"], names) == (str(root / "tasks"), {TASK, "cu-vacancy"})
+
+
+def test_only_the_named_tasks_are_listed(root: Path) -> None:
+    tasks.create_task(root, "cu-vacancy")
+    assert [row["task"] for row in task_index.task_rows(root, ["cu-vacancy"])] == ["cu-vacancy"]
+
+
+def test_an_unknown_task_is_an_error_not_an_empty_list(root: Path) -> None:
+    with pytest.raises(ValueError, match="al-eoss"):
+        task_index.task_rows(root, ["al-eoss"])

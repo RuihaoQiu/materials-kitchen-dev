@@ -23,12 +23,26 @@ uv run mk attempt new si-bands-pbe --change "non-SCF bands" --reason "band path"
   --use-remote vasp/CHGCAR=vasp/CHGCAR   # copied on the cluster at submit, never downloaded
 uv run mk attempt compare sio2-polymorphs 2 3
 uv run mk task show sio2-polymorphs
-uv run mk task list  # every task with its verdict and cost
+uv run mk task list al-eos-pbe al-eos-mace  # their verdict and cost; without IDs, every task
 ```
 
-`mk task list` gives one row per task, the latest first: goal, chef, stage, the verdict of the latest judged attempt with the start of its note, the jobs sent, the core-hours used, and how many jobs have no usage on record (their cost is missing from the sum). `folder` is where the tasks are. MK does not search them: read the goals, pick the tasks that look related, and grep their notes, for example `grep -liE "bulk modulus|elastic" FOLDER/*/*.md`.
-
 Each ledger line records the action, its attempt, safe arguments and the SHA-256 of every input and output file. Give `prepare` a saved bundle's folder and it reads the structure from it exactly as the source returned it: `--record` picks one material from a Materials Project response, by its legacy ID (`mp-149`) or the AlphaID form MP now returns (`mp-aaaaaaft`, the same number in base 26; a bundle's provenance lists each AlphaID's legacy form under `legacy_ids`), and `--format` names the ASE format of a saved structure file when its original name does not show it (an uploaded `si.cif` is read as CIF without it). `--replace` rewrites the structure in an attempt already prepared, keeping the files you wrote there, until the attempt is submitted; after that, start a new attempt. When you changed the structure yourself first (a supercell, a conventional cell), give your file and name the bundle with `--derived-from`. `mk attempt add` copies any other saved file into the inputs. When your own script writes the structures (the volumes of an E(V) scan, a supercell series, box tests, spin states, one extxyz of many records), record what it wrote with `mk attempt record ... --derived-from BUNDLE`, once for each bundle it read, and `--record ID,ID` for the Materials Project records the files hold. MK checks each bundle against its provenance and each record against the bundles named (a record no bundle holds, or a named MP bundle holding none of them, is refused), lists the bundles' artifacts as the entry's inputs and the links under `derived_from`; it does not read your files, so the link says where they came from, not that they match. Run folders made from different sources are recorded one call each. A structure the engine builds itself (LAMMPS `create_atoms`) has no saved source; link the bundle its lattice constant came from, if there is one. Each way, the ledger links the input back to its source record, and MK refuses a bundle whose artifact no longer matches its provenance. A new attempt starts from a copy of its parent's inputs, each copy logged against the file it came from; `--use INPUT=OUTPUT` then puts one of the parent's collected outputs in place, and `--empty` starts with nothing. `--use-remote INPUT=OUTPUT` is for large outputs such as CHGCAR or WAVECAR: nothing is downloaded, and `mk submit` copies the output from the parent's run folder into the new one on the cluster, recording its SHA-256 and source in the `submit` entry. Submit refuses while the parent's job is still queued or running, or when the inputs already hold a file of that name. `mk attempt correct` fixes an attempt's change or reason and keeps the earlier text. `mk attempt compare` lists the input files that differ, with their changed lines, and the outputs that differ by checksum. `mk attempt record`, `mk preview` and `mk submit` take paths from the task's folder (`attempts/1/inputs/vasp/job.lsf`) as well as from where you are, and act on the attempt the path is in unless `--attempt` names another. Secrets in query strings and secret-looking parameters are never written. See [concepts](CONCEPTS.md#the-recipe-tasks-attempts-and-the-ledger).
+
+## Look up earlier tasks
+
+MK lists the facts; the search is yours. Keep the context small: search first, and read only what the search points to. The goals are in `task.json` and the notes are the `.md` files, in `.kitchen/tasks` unless `MATERIALS_STORAGE_ROOT` names another folder.
+
+```sh
+grep -ciE "bulk modulus|elastic" .kitchen/tasks/*/{task.json,report.md,review.md,decisions.md} | grep -v ":0$" | sort -t: -k2 -rn | head
+uv run mk task list al-eos-pbe al-eos-mace
+grep -niE "bulk modulus|elastic" .kitchen/tasks/al-eos-mace/report.md
+```
+
+1. Count the matches per file, with the other names of the same thing in the pattern. Try other words if nothing fits.
+2. Pick the few tasks that fit, and get their facts: goal, chef, stage, the verdict of the latest judged attempt with the start of its note, the jobs sent, the core-hours used, and how many jobs have no usage on record (their cost is missing from the sum).
+3. Find the lines that matter and read the sections around them, with the review's findings on them.
+
+Many matches do not make a task relevant, and a verdict is the chef's, judged against that task's plan.
 
 ## Retrieve data
 
