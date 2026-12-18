@@ -29,8 +29,9 @@ STAGE_OF_ACTION = dict.fromkeys(PREPARING, "preparing") | {
 PLANNING = "planning"
 RUNNING = "running"
 # A job the scheduler no longer knows has ended too, so any other state means "ended".
-STAGE_OF_JOB = dict.fromkeys(cooking.UNFINISHED_JOB, "waiting") | {cooking.RUNNING_JOB: RUNNING}
-KILLED_JOB = "EXIT"
+STAGE_OF_JOB = dict.fromkeys(cooking.UNFINISHED_JOB, "waiting") | dict.fromkeys(
+    cooking.RUNNING_JOBS, RUNNING
+)
 FAILED = "failed"
 DROPPED = "dropped"
 
@@ -152,7 +153,7 @@ def _attempt(
 
 def _expected_end(estimate: dict[str, Any] | None, status: dict[str, Any] | None) -> str | None:
     """When a running job should end: at its own pace once it has progress, else as estimated."""
-    if not estimate or not status or status["state"] != cooking.RUNNING_JOB:
+    if not estimate or not status or status["state"] not in cooking.RUNNING_JOBS:
         return None
     elapsed = status["run_seconds"] or 0
     seconds = estimate["minutes"] * cooking.SECONDS_PER_MINUTE
@@ -223,10 +224,10 @@ def _problem(attempt: dict[str, Any]) -> str | None:
     """Why an attempt went wrong: the chef's verdict, or the job's end until there is one."""
     if attempt["outcome"]:
         return attempt["outcome"]["note"] if attempt["outcome"]["verdict"] == FAILED else None
-    ended_badly = attempt["status"] and attempt["status"]["state"] == KILLED_JOB
-    if ended_badly and attempt["stage"] != "cancelled":
+    state = attempt["status"] and attempt["status"]["state"]
+    if state in cooking.KILLED_JOBS and attempt["stage"] != "cancelled":
         job_id = attempt["job"]["job_id"]
-        return f"Job {job_id} ended with {KILLED_JOB}: it failed, was killed or ran out of time."
+        return f"Job {job_id} ended with {state}: it failed, was killed or ran out of time."
     return None
 
 

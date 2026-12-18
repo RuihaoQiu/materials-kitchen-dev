@@ -68,7 +68,7 @@ def test_scheduler_queries_partitions_or_one_existing_job(isolated_settings: Pat
         assert remote.call_args.args[1][0] == "sinfo"
         compute.scheduler_check("123_4")
         command = remote.call_args.args[1]
-        assert (command[0], command[-2:]) == ("squeue", ["--jobs", "123_4"])
+        assert (command[0], command[-2:]) == ("sacct", ["--jobs", "123_4"])
 
 
 @pytest.mark.parametrize("job_id", ["-1", "123;bad", "all", "1 2"])

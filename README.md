@@ -61,7 +61,7 @@ You type every key and password yourself. Running jobs also needs licences for t
 
 ## What is connected
 
-- **Engines:** VASP, CP2K and LAMMPS on an LSF cluster, and MACE on CPU ([cluster notes](docs/clusters/qiming.md)).
+- **Engines:** VASP, CP2K and LAMMPS on an LSF or Slurm cluster, and MACE on CPU ([cluster notes](docs/clusters/qiming.md)).
 - **Sources:** Materials Project, AFLOW, COD, ICSD, NOMAD, OpenKIM and others; `mk catalog` lists them.
 - **Models:** MACE, CHGNet, SevenNet and NEP ([remote runtimes](docs/REMOTE-RUNTIMES.md)).
 - **Skills:** 13 guides the chefs read before they work, in [`.agents/skills/`](.agents/skills/).
@@ -69,7 +69,7 @@ You type every key and password yourself. Running jobs also needs licences for t
 ## Status
 
 - This is the development version, where the loop runs. A simpler version for users will be cut from it later.
-- Job submission works on LSF only. On Slurm, MK can list partitions and jobs but not submit.
+- Jobs have run on one LSF cluster. Slurm submission is tested only against a stand-in scheduler; no real Slurm job has run yet.
 - The builder is started by hand; there is no automatic eval runner yet.
 
 ## More

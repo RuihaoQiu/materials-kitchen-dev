@@ -38,6 +38,22 @@ mpirun -np CORES /path/to/vasp_std > vasp.log 2>&1
 
 Then `mk preview TASK attempts/N/inputs/vasp/job.lsf`. Within the owner's allowance (or after the owner approves the job in chat): `mk submit TASK attempts/N/inputs/vasp/job.lsf --potcar-set potpaw_PBE`, then `mk status TASK`, and `mk collect TASK vasp/OUTCAR vasp/CONTCAR vasp/vasp.log vasp/JOBID.out`. The `.out` file is LSF's job report; collecting it records what the job used.
 
+On a Slurm cluster, MK reads `--partition`, `--ntasks` (times `--cpus-per-task`, if given) and `--time` from the `#SBATCH` lines before the first command:
+
+```sh
+#!/bin/bash
+#SBATCH --job-name=TASK-aN
+#SBATCH --partition=PARTITION
+#SBATCH --ntasks=CORES
+#SBATCH --time=HH:MM:SS
+#SBATCH --output=%j.out
+module purge
+module load MODULES_FOR_THIS_BUILD
+srun /path/to/vasp_std > vasp.log 2>&1
+```
+
+Slurm starts the job in the folder it was submitted from, which MK makes the script's folder. `mk collect` asks `sacct` what the job used once it has ended, so the `.out` file is only the job's own output.
+
 ## Engines
 
 - Record each engine in the local note: the module to load (or the full path, for builds without one), the executable, the queues it suits, and anything it lacks, such as a LAMMPS package or a VASP patch.
