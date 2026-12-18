@@ -288,6 +288,14 @@ def test_preview_warns_when_wall_time_exceeds_the_queue_limit(kitchen) -> None:
     assert any("run limit" in warning for warning in preview["warnings"])
 
 
+def test_preview_warns_about_an_input_vasp_cannot_read(kitchen) -> None:
+    root, inputs = kitchen
+    (inputs / "KPOINTS").write_text("GaAs\nGamma-centred 12x12x12\n0\nGamma\n12 12 12\n")
+    with patch.object(compute.subprocess, "run", side_effect=FakeCluster()):
+        preview = cooking.preview(root, TASK, 1, job_script(inputs))
+    assert any("vasp/KPOINTS line 2" in warning for warning in preview["warnings"])
+
+
 def test_queue_script_prints_one_line_per_queue() -> None:
     # A real newline inside awk's printf string breaks awk on the cluster.
     assert '%s\\n"' in cooking.QUEUE_CAPACITY

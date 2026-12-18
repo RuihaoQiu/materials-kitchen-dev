@@ -14,7 +14,7 @@ import time
 from pathlib import Path
 from typing import Any
 
-from materials_kitchen import compute, config, estimates, slurm, tasks
+from materials_kitchen import compute, config, estimates, slurm, tasks, vasp_inputs
 from materials_kitchen.remote_reads import check_read
 
 JOB_SUBMITTED = re.compile(r"Job <([0-9]+)> is submitted")
@@ -383,13 +383,15 @@ def queues() -> list[dict[str, Any]]:
 def preview(root: Path, task_id: str, attempt: int, script: Path) -> dict[str, Any]:
     """What a job script asks for, next to what its queue has free now. Sends nothing.
 
-    Every queue's free capacity goes into the ledger, as what the chef could choose from.
+    Every queue's free capacity goes into the ledger, as what the chef could choose from, and
+    every VASP input VASP could not read is a warning.
     """
     script = _job_script(root, task_id, attempt, script)
     request = job_request(script) if _scheduler() == LSF else slurm.job_request(script)
     seen = queues()
     row = next((row for row in seen if row["queue"] == request["queue"]), None)
-    warnings = []
+    inputs = tasks.attempt_folder(root, task_id, attempt) / "inputs"
+    warnings = vasp_inputs.format_problems(inputs)
     if row is None:
         warnings.append(f"queue {request['queue']} is not open to this account")
     elif row["run_limit_hours"] and request["wall_minutes"] > row["run_limit_hours"] * 60:
