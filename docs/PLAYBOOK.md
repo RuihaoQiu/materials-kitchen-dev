@@ -15,9 +15,9 @@ The heading says what to do, in one line. Under it, six fields in this order:
 
 ## How a rule is added, changed and removed
 
-- A lesson seen in a task starts as an Open item under Agent in `docs/IMPROVEMENTS.md`, naming the task. The review of the task proposes it, two at most.
-- It becomes a rule through a pull request the owner approves. The item then moves to Done.
-- When a later task contradicts or refines a rule, change the rule in place and add the new task to its evidence. A rule that no longer holds is deleted, with the reason in the Done entry. Git keeps the old text.
+- A lesson seen in a task is proposed by the task's review, two at most, under "Proposed rules".
+- It becomes a rule when the owner adds it to the skill, or asks a chef to.
+- When a later task contradicts or refines a rule, change the rule in place and add the new task to its evidence. A rule that no longer holds is deleted, with the reason in the commit. Git keeps the old text.
 
 ## How a rule is used and checked
 

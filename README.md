@@ -61,7 +61,7 @@ You type every key and password yourself. Running jobs also needs licences for t
 
 ## What is connected
 
-- **Engines:** VASP, CP2K and LAMMPS on an LSF or Slurm cluster, and MACE on CPU ([cluster notes](docs/clusters/qiming.md)).
+- **Engines:** VASP, CP2K and LAMMPS on an LSF or Slurm cluster, and MACE on CPU ([cluster notes](docs/clusters/GUIDE.md)).
 - **Sources:** Materials Project, AFLOW, COD, ICSD, NOMAD, OpenKIM and others; `mk catalog` lists them.
 - **Models:** MACE, CHGNet, SevenNet and NEP ([remote runtimes](docs/REMOTE-RUNTIMES.md)).
 - **Skills:** 13 guides the chefs read before they work, in [`.agents/skills/`](.agents/skills/).
@@ -76,7 +76,8 @@ You type every key and password yourself. Running jobs also needs licences for t
 
 - [Concepts](docs/CONCEPTS.md): the roles, the brigade and how a task goes.
 - [Commands](docs/COMMANDS.md): every `mk` command.
-- [AGENTS.md](AGENTS.md): the house rules every chef follows, and how the kitchen is fixed.
+- [AGENTS.md](AGENTS.md): the house rules every chef follows.
+- [Developing](docs/DEVELOPING.md): how the kitchen is fixed, and how the user version is released.
 - [Testing](docs/TESTING.md): `uv run pytest` and `uv run ruff check .`.
 
 MIT licence; see [LICENSE](LICENSE) and the [third-party notices](docs/THIRD_PARTY_NOTICES.md).

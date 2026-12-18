@@ -1,0 +1,12 @@
+# Paths left out of the user version, relative to the repository root.
+docs/DEVELOPING.md
+docs/IMPROVEMENTS.md
+docs/evals/
+docs/cases/round-3.md
+docs/index.html
+docs/kitchen-concept.html
+docs/.nojekyll
+docs/images/social-card.png
+docs/images/improvement-loop.png
+release/
+tests/test_release.py

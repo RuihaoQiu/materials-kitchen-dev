@@ -144,8 +144,8 @@ The cause says where a fix belongs. Choose one:
 - **cluster:** the queue, the build or the storage.
 - **agent:** the guidance was there and the chef, or an earlier review, did not follow it.
 
-Under **Rules**, write "None applies" if none does. Under **Proposed rules**, give at most two, each with the six fields of `docs/PLAYBOOK.md`, and only for a lesson another task could meet again; "None" is a good answer. Add each as an Open item under Agent in `docs/IMPROVEMENTS.md`, naming the task. It becomes a rule only through a pull request the owner merges.
+Under **Rules**, write "None applies" if none does. Under **Proposed rules**, give at most two, each with the six fields of `docs/PLAYBOOK.md`, and only for a lesson another task could meet again; "None" is a good answer. It becomes a rule only when the owner adds it to the skill.
 
-Under **Kitchen feedback**, list anything in MK that got in the way, not scientific findings, and add each item under Open in `docs/IMPROVEMENTS.md`.
+Under **Kitchen feedback**, list anything in MK that got in the way, not scientific findings. The owner can send it to MK's maintainers.
 
 Draws on the [AtomisticSkills peer-review skill](https://github.com/learningmatter-mit/AtomisticSkills/blob/0aee5ec716616344a5420af74a6c43cf92fdc9ce/skills/general-peer-review/SKILL.md) (MIT), rewritten for MK's tasks and records.

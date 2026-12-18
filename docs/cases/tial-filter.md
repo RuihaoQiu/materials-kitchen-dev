@@ -84,4 +84,3 @@ Calorimetry from the Rzyman, Moser and Gachon monograph, converted from kJ per m
 ## Still open
 
 - A rule for the `mlip-choice` skill: calibrate an ML filter against the same DFT that will confirm it, not against MP's API formation energies.
-- Kitchen feedback from both chefs, among them no structure enumerator and an MP connector that reads only the summary endpoint.

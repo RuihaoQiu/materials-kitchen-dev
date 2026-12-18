@@ -1,6 +1,6 @@
 # Improvements
 
-The to-do list and record of fixes for both halves of the system: the **kitchen** (MK's code) and the **agent** (its instructions in `AGENTS.md`, `docs/` and skills). See the "Improving the kitchen" rules in [AGENTS.md](../AGENTS.md).
+The to-do list and record of fixes for both halves of the system: the **kitchen** (MK's code) and the **agent** (its instructions in `AGENTS.md`, `docs/` and skills). See the "Improving the kitchen" rules in [DEVELOPING.md](DEVELOPING.md).
 
 1. Using MK on a task, note any friction in the task's `report.md` and add it here under **Open**.
 2. Fix it in a separate builder session on a branch: kitchen problems get code plus a test that fails before the fix; agent problems get a change to `AGENTS.md`, `docs/` or a skill.
@@ -45,6 +45,8 @@ The to-do list and record of fixes for both halves of the system: the **kitchen*
 
 ### Kitchen
 
+- [x] 2026-12-18 The user version is released with one command. `release/release.py VERSION --user-clone PATH` exports HEAD, puts the user copies from `release/overlay/` in place (README, `CLAUDE.md`), and leaves out the paths in `release/dev-only.txt`. It stops on a pattern from `release/forbidden.txt` or the ignored `release/forbidden.local.txt`, or on a broken link. Then it installs and tests the export in a fresh environment and commits it to the user clone on top of the last release, with a tag; it pushes nothing. To make the cut mechanical, the shared files now read the same in both repos: the chef briefs name no cluster (QiMing's builds are in its local note), the cluster guide is `docs/clusters/GUIDE.md`, and the dev-only rules moved from `AGENTS.md` to `docs/DEVELOPING.md`, which only the dev `CLAUDE.md` loads. `tests/test_release.py` checks the real tree on every PR; on the old main it finds 24 leaked lines and 4 broken links. A dry run into a clone of the published user repo differed from it only by the restored Slurm caveat and one `.gitignore` line. PR #81.
+  - Eval: a release run from main produces a user commit with no dev-only file or text, passes its own tests in a fresh environment, and a PR that adds cluster details to a chef brief fails CI.
 - [x] 2026-12-18 Errors are JSON. A refused request or missing configuration prints `{"status": "error", "error": "..."}` to stderr with exit code 2, so a chef reads every answer the same way (vb0-alf3-dos). Invalid options still print argparse's usage message. PR #79.
   - Eval: a chef whose `mk` command fails quotes the `error` field and does not retry the same call unchanged.
 - [x] 2026-12-18 `--use-remote` is checked early and carried over. A recook keeps its parent's planned remote uses, as it keeps its inputs (not with `--empty`), and `mk attempt new` lists them; a `--use-remote` for the same input replaces the kept one (vb0-nacl-dielectric). A use into a folder the inputs lack is refused when the attempt is made, and `mk submit` checks with one `test -f` that the parent's run folder has the file, before it changes anything on the cluster (vb0-nio-soc). The source is checked at submit rather than at the recook, because a recook needs no cluster and the parent may still be running. Since a recook keeps the parent's uses, a file taken from an earlier attempt stays reachable from later ones, which covers the case of needing an attempt other than the parent. PR #79.

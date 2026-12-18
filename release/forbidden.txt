@@ -1,0 +1,10 @@
+# Patterns (Python regular expressions, case ignored) that must not appear in the user version.
+# Patterns that must not appear in a public file themselves go in forbidden.local.txt, which Git ignores.
+IMPROVEMENTS\.md
+DEVELOPING\.md
+docs/evals
+round-3
+Improving the kitchen
+qiming
+/Users/
+-----BEGIN [A-Z ]*PRIVATE KEY

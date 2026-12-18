@@ -178,7 +178,7 @@ def test_remote_failure_stops_submission_with_its_reason(kitchen) -> None:
 
 
 def test_copies_use_the_scp_protocol_older_servers_accept(kitchen) -> None:
-    # OpenSSH 9+ scp defaults to SFTP, which QiMing's server can't use to create subfolders.
+    # OpenSSH 9+ scp defaults to SFTP, which some older servers can't use to create subfolders.
     _, cluster = submit(kitchen)
     copies = [argv for argv in cluster.commands if argv[0] == "scp"]
     assert copies and all("-O" in argv for argv in copies)
