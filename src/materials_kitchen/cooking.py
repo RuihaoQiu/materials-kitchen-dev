@@ -385,7 +385,8 @@ def preview(root: Path, task_id: str, attempt: int, script: Path) -> dict[str, A
 
     Every queue's free capacity goes into the ledger, as what the chef could choose from.
     """
-    request = job_request(_job_script(root, task_id, attempt, script))
+    script = _job_script(root, task_id, attempt, script)
+    request = job_request(script) if _scheduler() == LSF else slurm.job_request(script)
     seen = queues()
     row = next((row for row in seen if row["queue"] == request["queue"]), None)
     warnings = []

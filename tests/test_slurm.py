@@ -147,6 +147,13 @@ def test_partitions_add_up_their_node_groups(on_slurm) -> None:
     assert (sorted(rows), shown, cpu["run_limit_hours"]) == (["cpu", "gpu"], (4, 156, 2, 2), 48.0)
 
 
+def test_preview_reads_a_slurm_script_next_to_its_partition(on_slurm) -> None:
+    root, inputs = on_slurm
+    script = slurm_script(inputs, STANDARD)
+    preview = run(SlurmCluster(), cooking.preview, root, TASK, 1, script)
+    assert (preview["cores"], preview["queue_now"]["free_cores"]) == (8, 156)
+
+
 def test_a_slurm_job_that_failed_is_listed_as_a_problem(on_slurm) -> None:
     submit(on_slurm)
     run(SlurmCluster("FAILED"), cooking.status, on_slurm[0], TASK, 1)
