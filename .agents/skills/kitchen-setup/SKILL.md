@@ -34,7 +34,7 @@ The owner can now fetch structures and reference data, each saved with its prove
 
 Ask first: a short name for the cluster (it becomes the SSH alias and the note's name), the scheduler, whether it needs a VPN, and which engine licences the owner holds. Read `docs/clusters/qiming.md`, the general guide to how MK uses a cluster.
 
-**Slurm:** MK can list partitions and query jobs, but cannot submit or cancel yet. Tell the owner before they plan any runs.
+**Slurm:** MK submits, cancels and reads jobs, but this has been tested only against a stand-in scheduler. Job state and use come from `sacct`, so check that `sacct` works on the cluster. Tell the owner that their first job is also the first real test, and keep it small.
 
 1. **SSH alias.** Give the owner a block for their `~/.ssh/config`:
    ```
@@ -51,7 +51,7 @@ Ask first: a short name for the cluster (it becomes the SSH alias and the note's
 4. **Look around, read-only:**
    ```sh
    uv run mk scheduler              # queues or partitions
-   uv run mk queues                 # LSF: free capacity and run limits
+   uv run mk queues                 # free capacity and run limits
    uv run mk remote-inventory       # engines MK can find
    ssh NAME 'module avail 2>&1 | head -150'
    ```

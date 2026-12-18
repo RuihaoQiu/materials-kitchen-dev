@@ -198,12 +198,6 @@ def test_run_folder_is_kept_once_bsub_has_been_called(kitchen) -> None:
     assert not any(line.startswith("rm ") for line in cluster.remote_lines())
 
 
-def test_slurm_clusters_cannot_submit_yet(kitchen) -> None:
-    os.environ["MATERIALS_SCHEDULER"] = "slurm"
-    with pytest.raises(ValueError, match="LSF"):
-        submit(kitchen)
-
-
 def test_every_connection_is_batch_mode_with_host_key_checking(kitchen) -> None:
     _, cluster = submit(kitchen)
     assert all(

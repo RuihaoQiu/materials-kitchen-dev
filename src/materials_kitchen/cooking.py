@@ -14,7 +14,7 @@ import time
 from pathlib import Path
 from typing import Any
 
-from materials_kitchen import compute, config, estimates, tasks
+from materials_kitchen import compute, config, estimates, slurm, tasks
 from materials_kitchen.remote_reads import check_read
 
 JOB_SUBMITTED = re.compile(r"Job <([0-9]+)> is submitted")
@@ -26,9 +26,12 @@ REQUIRED_OPTIONS = ("-q", "-n", "-W")
 POTCAR_SPEC = "POTCAR.spec"
 # Starts each run folder's part of the one command that builds every POTCAR of a submit.
 POTCAR_FOLDER_MARK = "MK-POTCAR-FOLDER"
-# LSF states of a job that has not ended; its outputs are not ready to reuse.
-RUNNING_JOB = "RUN"
-UNFINISHED_JOB = ("PEND", "RUN", "PSUSP", "USUSP", "SSUSP")
+# LSF and Slurm states of a job that has not ended; its outputs are not ready to reuse.
+RUNNING_JOBS = ("RUN", slurm.RUNNING)
+UNFINISHED_JOB = ("PEND", "RUN", "PSUSP", "USUSP", "SSUSP", *slurm.UNFINISHED)
+# States of a job that ended without finishing its work.
+KILLED_JOBS = ("EXIT", *slurm.ENDED_BADLY)
+LSF, SLURM = "lsf", "slurm"
 # Left by a compile check or Finder; never inputs, so submit removes them before copying.
 CACHE_FOLDERS = ("__pycache__",)
 CACHE_FILES = (".DS_Store", "*.pyc")
@@ -69,13 +72,13 @@ done
 def submit(
     root: Path, task_id: str, attempt: int, script: Path, potcar_set: str | None
 ) -> dict[str, Any]:
-    """Send an attempt's inputs to its own run folder, build POTCARs there, and run bsub."""
-    _require_lsf()
+    """Send an attempt's inputs to its own run folder, build POTCARs there, and run the job."""
+    scheduler = _scheduler()
     inputs = (tasks.attempt_folder(root, task_id, attempt) / "inputs").resolve()
     script = _job_script(root, task_id, attempt, script)
     if _submission(root, task_id, attempt):
         raise ValueError(f"attempt {attempt} was already submitted; recook with `mk attempt new`")
-    request = job_request(script)
+    request = job_request(script) if scheduler == LSF else slurm.job_request(script)
     specs = sorted(inputs.rglob(POTCAR_SPEC))
     if specs and not potcar_set:
         raise ValueError("the inputs have a POTCAR.spec; choose the library set with --potcar-set")
@@ -85,10 +88,11 @@ def submit(
     compute.remote_run(host, f"mkdir -p {run_dir.rsplit('/', 1)[0]} && mkdir {run_dir}")
     potcars, remote_inputs = _stock_run_folder(host, run_dir, inputs, specs, potcar_set, uses)
     script_dir = _relative(script.parent, inputs)
-    output = compute.remote_run(host, f"cd {run_dir}/{script_dir} && bsub < {script.name}")
-    submitted = JOB_SUBMITTED.search(output)
+    send = f"bsub < {script.name}" if scheduler == LSF else f"sbatch {script.name}"
+    output = compute.remote_run(host, f"cd {run_dir}/{script_dir} && {send}")
+    submitted = (JOB_SUBMITTED if scheduler == LSF else slurm.SUBMITTED).search(output)
     if not submitted:
-        raise ValueError(f"bsub did not report a job ID: {output.strip()[:200]}")
+        raise ValueError(f"{send.split()[0]} did not report a job ID: {output.strip()[:200]}")
     result = {"job_id": submitted[1], "remote_dir": run_dir, "potcars": potcars}
     if remote_inputs:
         result["remote_inputs"] = remote_inputs
@@ -138,7 +142,7 @@ def _keep_status(root: Path, task_id: str, attempt: int, checked: dict[str, Any]
     if checked.get("status") == "failed":
         return
     done = None
-    if checked["state"] == RUNNING_JOB:
+    if checked["state"] in RUNNING_JOBS:
         done = _count_progress(root, task_id, attempt)
     seconds = checked["run_seconds"]
     known = {"state": checked["state"], "run_seconds": seconds, "done": done}
@@ -174,15 +178,16 @@ def _read_job_state(job_id: str) -> dict[str, Any]:
     checked = compute.scheduler_check(job_id)
     rows = checked.get("rows") or []
     _, state, run_time = rows[0].split("|") if rows else (None, None, "")
+    state = state.split()[0] if state else state  # Slurm writes "CANCELLED by 1000"
     seconds = RUN_SECONDS.match(run_time)
     parts = {"state": state, "run_seconds": int(seconds[1]) if seconds else None}
     return {"job_id": job_id} | parts | checked
 
 
 def cancel(root: Path, task_id: str, attempt: int) -> dict[str, Any]:
-    _require_lsf()
+    kill = "bkill" if _scheduler() == LSF else "scancel"
     job_id = _job_id(root, task_id, attempt)
-    message = compute.remote_run(cluster_host(), f"bkill {job_id}").strip()
+    message = compute.remote_run(cluster_host(), f"{kill} {job_id}").strip()
     result = {"job_id": job_id, "message": message}
     tasks.record(root, task_id, attempt, "cancel", result=result)
     return {"task": task_id, "attempt": attempt} | result
@@ -213,12 +218,27 @@ def collect(root: Path, task_id: str, attempt: int, names: list[str]) -> dict[st
     result = {"task": task_id, "attempt": attempt, "collected": files, "warnings": []}
     if missing:
         result["missing"] = missing
+    if _scheduler() == SLURM:
+        return result | _slurm_usage(root, task_id, attempt, result["warnings"])
     for path in collected:
         if used := _record_usage(root, task_id, attempt, path):
             result["usage"] = used
         elif path.name == f"{_job_id(root, task_id, attempt)}{JOB_REPORT_SUFFIX}":
             result["warnings"].append(_unfinished_report(path))
     return result
+
+
+def _slurm_usage(root: Path, task_id: str, attempt: int, warnings: list[str]) -> dict[str, Any]:
+    """Ask sacct what the job used, once it has ended and while none is on record."""
+    entries = tasks.ledger_entries(root, task_id)
+    if any(e["action"] == "usage" and e["attempt"] == attempt for e in entries):
+        return {}
+    job_id = _job_id(root, task_id, attempt)
+    report = slurm.usage(compute.remote_run(cluster_host(), slurm.usage_command(job_id)))
+    if report is None:
+        warnings.append(f"job {job_id} has not ended, so sacct has no use to record yet")
+        return {}
+    return {"usage": _log_usage(root, task_id, attempt, report, inputs=[])}
 
 
 def _copy_if_present(host: str, remote_path: str, local: Path) -> bool:
@@ -275,6 +295,13 @@ def _record_usage(root: Path, task_id: str, attempt: int, path: Path) -> dict[st
     report = _lsf_usage(path)
     if not report or "run_seconds" not in report:
         return None
+    return _log_usage(root, task_id, attempt, report, tasks.file_records(root, [path]))
+
+
+def _log_usage(
+    root: Path, task_id: str, attempt: int, report: dict[str, Any], inputs: list[dict[str, str]]
+) -> dict[str, Any]:
+    """Keep what the job used next to what it asked for."""
     request = _submission(root, task_id, attempt)["arguments"]
     hours = report["run_seconds"] / SECONDS_PER_HOUR
     used = report | {
@@ -283,7 +310,6 @@ def _record_usage(root: Path, task_id: str, attempt: int, path: Path) -> dict[st
         "core_hours_requested": request["core_hours"],
         "wall_minutes_requested": request["wall_minutes"],
     }
-    inputs = tasks.file_records(root, [path])
     tasks.record(root, task_id, attempt, "usage", inputs=inputs, result=used)
     return used
 
@@ -333,8 +359,9 @@ def job_request(script: Path) -> dict[str, Any]:
 
 
 def queues() -> list[dict[str, Any]]:
-    """Free capacity right now in every LSF queue open to this account."""
-    _require_lsf()
+    """Free capacity right now in every queue (LSF) or partition (Slurm) open to this account."""
+    if _scheduler() == SLURM:
+        return slurm.queues(compute.remote_run(cluster_host(), slurm.QUEUE_CAPACITY))
     rows = []
     for line in compute.remote_run(cluster_host(), QUEUE_CAPACITY).splitlines():
         name, *numbers, limit = line.split("|")
@@ -358,7 +385,8 @@ def preview(root: Path, task_id: str, attempt: int, script: Path) -> dict[str, A
 
     Every queue's free capacity goes into the ledger, as what the chef could choose from.
     """
-    request = job_request(_job_script(root, task_id, attempt, script))
+    script = _job_script(root, task_id, attempt, script)
+    request = job_request(script) if _scheduler() == LSF else slurm.job_request(script)
     seen = queues()
     row = next((row for row in seen if row["queue"] == request["queue"]), None)
     warnings = []
@@ -567,6 +595,10 @@ def cluster_host() -> str:
     return host
 
 
-def _require_lsf() -> None:
-    if config.setting("MATERIALS_SCHEDULER") != "lsf":
-        raise ValueError("submit and cancel support LSF only so far (MATERIALS_SCHEDULER=lsf)")
+def _scheduler() -> str:
+    name = config.setting("MATERIALS_SCHEDULER")
+    if name not in (LSF, SLURM):
+        raise ValueError(
+            f"set MATERIALS_SCHEDULER to {LSF} or {SLURM} to submit, cancel or preview"
+        )
+    return name
