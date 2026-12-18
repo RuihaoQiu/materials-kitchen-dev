@@ -1,6 +1,6 @@
 # Commands
 
-Every command runs as `uv run mk ...` and prints JSON. A `pending` or `failed` status exits with code 1; invalid options or missing configuration exit with code 2.
+Every command runs as `uv run mk ...` and prints JSON. A `pending` or `failed` status exits with code 1; an error (a refused request, missing configuration) prints `{"status": "error", "error": "..."}` to stderr and exits with code 2, and invalid options print argparse's usage message with code 2.
 
 ## Work as a task
 

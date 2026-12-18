@@ -24,7 +24,6 @@ The to-do list and record of fixes for both halves of the system: the **kitchen*
 - [ ] `cooking.py` is 442 lines, past the 300-line guide; split it (for example job state and reads apart from submit and collect).
 - [ ] Attempts collected before usage recording existed show `usage: null` in `mk task show`, with no way to backfill from their already-collected `.out` files. (si-bands-pbe)
 - [ ] `mk collect` with files in several subfolders (`vasp/a/OSZICAR vasp/b/OSZICAR`) failed with `scp: ...: not a regular file`; one file per call worked. Not yet reproduced on main. (vb0-constrained-moments)
-- [ ] A failed `mk submit` printed plain text, not JSON (vb0-alf3-dos); every command prints its error that way.
 - [ ] Waiting for one run of a job that runs several folders in turn needs hand-written polling over `mk remote-read`. (vb0-alf3-dos)
 - [ ] `mk attempt record` on a folder prints the full record of every file, which is long for a job with many run folders. Print a one-line summary. (vb0-o-atom-spin, vb0-o2)
 - [ ] Checking a job with many run folders takes many calls: `mk remote-read` cannot return only the last match per file, and nothing prints one line per folder (finished, EDIFF, energy, moment). (vb0-fcc-si-dos, vb0-ch3cl-md, vb0-o-atom-lowsym)
@@ -48,6 +47,8 @@ The to-do list and record of fixes for both halves of the system: the **kitchen*
 
 ### Kitchen
 
+- [x] 2026-12-18 Errors are JSON. A refused request or missing configuration prints `{"status": "error", "error": "..."}` to stderr with exit code 2, so a chef reads every answer the same way (vb0-alf3-dos). Invalid options still print argparse's usage message. PR #79.
+  - Eval: a chef whose `mk` command fails quotes the `error` field and does not retry the same call unchanged.
 - [x] 2026-12-18 `--use-remote` is checked early and carried over. A recook keeps its parent's planned remote uses, as it keeps its inputs (not with `--empty`), and `mk attempt new` lists them; a `--use-remote` for the same input replaces the kept one (vb0-nacl-dielectric). A use into a folder the inputs lack is refused when the attempt is made, and `mk submit` checks with one `test -f` that the parent's run folder has the file, before it changes anything on the cluster (vb0-nio-soc). The source is checked at submit rather than at the recook, because a recook needs no cluster and the parent may still be running. Since a recook keeps the parent's uses, a file taken from an earlier attempt stays reachable from later ones, which covers the case of needing an attempt other than the parent. PR #79.
   - Eval: a chef who recooks a non-SCF attempt keeps its CHGCAR without naming it again, and a mistyped source path is refused by `mk submit` before a run folder is made.
 - [x] 2026-12-18 `mk preview` warns about VASP inputs VASP could not read: KPOINTS line 2 not a count, a mesh without three whole divisions, an explicit list with too few points, a POSCAR with fewer positions than atoms, a `POTCAR.spec` whose elements are not in the POSCAR's species order, and an INCAR line without `=`. It follows VASP in reading only the first letter of KPOINTS line 3, so it warns about nothing VASP accepts. Run on the inputs of all 111 attempts so far, it finds only gaas-bands-pbe attempt 1, whose second comment line cost a job. PR #79.
