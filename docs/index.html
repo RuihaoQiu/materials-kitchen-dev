@@ -7,10 +7,10 @@
 <meta name="description" content="AI agents that plan, run and check DFT, MD and machine-learning-potential calculations on a real cluster, with a loop that turns what went wrong into fixes.">
 <meta property="og:title" content="Materials Kitchen">
 <meta property="og:description" content="AI agents that run materials simulations on a real cluster, and a loop that improves them from their own mistakes.">
-<meta property="og:image" content="https://ruihaoqiu.github.io/materials-kitchen/images/social-card.png">
+<meta property="og:image" content="https://ruihaoqiu.github.io/materials-kitchen-dev/images/social-card.png">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
-<meta property="og:url" content="https://ruihaoqiu.github.io/materials-kitchen/">
+<meta property="og:url" content="https://ruihaoqiu.github.io/materials-kitchen-dev/">
 <meta name="twitter:card" content="summary_large_image">
 <script>
   if (!matchMedia("(prefers-reduced-motion: reduce)").matches && "IntersectionObserver" in window) {
@@ -227,7 +227,7 @@
     <a href="#example">Example</a>
     <a href="#results">Results</a>
     <a href="#start">Get started</a>
-    <a class="gh" href="https://github.com/RuihaoQiu/materials-kitchen">GitHub</a>
+    <a class="gh" href="https://github.com/RuihaoQiu/materials-kitchen-dev">GitHub</a>
   </div>
 </nav>
 
@@ -237,7 +237,7 @@
     <h1>AI agents that run materials simulations, and <em>improve from their own mistakes</em>.</h1>
     <p class="lede">Materials Kitchen is a workspace where AI agents plan, run and check DFT, molecular dynamics and machine-learning-potential calculations on a real cluster. Every step is recorded and every result is checked against the outputs. What goes wrong becomes a fix to the tools or a rule for the agents. You hold the budget and the merge button.</p>
     <div class="actions">
-      <a class="btn primary" href="https://github.com/RuihaoQiu/materials-kitchen">View on GitHub</a>
+      <a class="btn primary" href="https://github.com/RuihaoQiu/materials-kitchen-dev">View on GitHub</a>
       <a class="btn" href="#example">See one order, start to finish</a>
       <a class="btn" href="kitchen-concept.html">Interactive map</a>
     </div>
@@ -389,9 +389,9 @@
       <dd data-play data-step>
         <p>Three changes, merged by the owner:</p>
         <ul>
-          <li><strong>Kitchen:</strong> a file read from another task can now be logged with its checksum (<a href="https://github.com/RuihaoQiu/materials-kitchen/pull/47">#47</a>).</li>
-          <li><strong>House rule:</strong> a sound run that shows a method missing is "passed", with the finding in its note (<a href="https://github.com/RuihaoQiu/materials-kitchen/pull/48">#48</a>).</li>
-          <li><strong>Skill:</strong> the guide for choosing a potential now warns that universal models run soft, citing this task (<a href="https://github.com/RuihaoQiu/materials-kitchen/pull/48">#48</a>).</li>
+          <li><strong>Kitchen:</strong> a file read from another task can now be logged with its checksum (<a href="https://github.com/RuihaoQiu/materials-kitchen-dev/pull/47">#47</a>).</li>
+          <li><strong>House rule:</strong> a sound run that shows a method missing is "passed", with the finding in its note (<a href="https://github.com/RuihaoQiu/materials-kitchen-dev/pull/48">#48</a>).</li>
+          <li><strong>Skill:</strong> the guide for choosing a potential now warns that universal models run soft, citing this task (<a href="https://github.com/RuihaoQiu/materials-kitchen-dev/pull/48">#48</a>).</li>
         </ul>
       </dd>
     </dl>
@@ -508,7 +508,7 @@
           <li><strong>Skill:</strong> calibrate an ML filter against the same DFT that will confirm it, not against Materials Project's formation energies.</li>
           <li><strong>Kitchen:</strong> the chefs logged what got in their way, among them no structure enumerator and a Materials Project connector that reads only the mixed-scheme energies.</li>
         </ul>
-        <p>The <a href="https://github.com/RuihaoQiu/materials-kitchen/blob/main/docs/cases/tial-filter.md">full write-up</a> has every number.</p>
+        <p>The <a href="https://github.com/RuihaoQiu/materials-kitchen-dev/blob/main/docs/cases/tial-filter.md">full write-up</a> has every number.</p>
       </dd>
     </dl>
   </div>
@@ -562,7 +562,7 @@
         </ul>
       </div>
     </div>
-    <p style="margin-top:20px"><a href="https://github.com/RuihaoQiu/materials-kitchen/blob/main/docs/evals/vaspbench-v0.md">The full record</a> lists every task with its verdict, jobs, core-hours and caveats.</p>
+    <p style="margin-top:20px"><a href="https://github.com/RuihaoQiu/materials-kitchen-dev/blob/main/docs/evals/vaspbench-v0.md">The full record</a> lists every task with its verdict, jobs, core-hours and caveats.</p>
   </div>
 </section>
 
@@ -590,7 +590,7 @@
     <p class="kicker">Get started</p>
     <h2>Clone it, open it in Claude Code, and say "set up the kitchen".</h2>
     <p class="intro">You need <a href="https://docs.astral.sh/uv/">uv</a> and <a href="https://claude.com/claude-code">Claude Code</a>, or another agent that reads <code>AGENTS.md</code>. The head chef takes you as far as you want to go.</p>
-<pre data-play style="--gap: 300ms"><span class="ln" data-step>git clone https://github.com/RuihaoQiu/materials-kitchen.git</span><span class="ln" data-step>cd materials-kitchen</span><span class="ln" data-step>uv sync --locked --all-extras</span><span class="ln" data-step>claude   <span class="dim"># or open the folder in the Claude desktop app</span></span></pre>
+<pre data-play style="--gap: 300ms"><span class="ln" data-step>git clone https://github.com/RuihaoQiu/materials-kitchen-dev.git</span><span class="ln" data-step>cd materials-kitchen</span><span class="ln" data-step>uv sync --locked --all-extras</span><span class="ln" data-step>claude   <span class="dim"># or open the folder in the Claude desktop app</span></span></pre>
     <div class="scroll">
     <table class="levels">
       <thead><tr><th>Level</th><th>You add</th><th>You can</th></tr></thead>
@@ -625,9 +625,9 @@
 <footer>
   <div class="wrap">
     <span>Materials Kitchen · MIT licence</span>
-    <a href="https://github.com/RuihaoQiu/materials-kitchen">GitHub</a>
-    <a href="https://github.com/RuihaoQiu/materials-kitchen/blob/main/docs/CONCEPTS.md">Concepts</a>
-    <a href="https://github.com/RuihaoQiu/materials-kitchen/blob/main/docs/IMPROVEMENTS.md">Improvement log</a>
+    <a href="https://github.com/RuihaoQiu/materials-kitchen-dev">GitHub</a>
+    <a href="https://github.com/RuihaoQiu/materials-kitchen-dev/blob/main/docs/CONCEPTS.md">Concepts</a>
+    <a href="https://github.com/RuihaoQiu/materials-kitchen-dev/blob/main/docs/IMPROVEMENTS.md">Improvement log</a>
     <a href="kitchen-concept.html">Interactive map</a>
   </div>
 </footer>
