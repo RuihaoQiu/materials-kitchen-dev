@@ -158,8 +158,10 @@ def handle_attempt_new(args: argparse.Namespace) -> dict[str, Any]:
         uses=tuple(args.use),
         remote_uses=tuple(args.use_remote),
     )
-    inputs = tasks.attempt_folder(root, args.task, number) / "inputs"
-    return {"task": args.task, "attempt": number, "inputs": str(inputs)}
+    folder = tasks.attempt_folder(root, args.task, number)
+    shown = {"task": args.task, "attempt": number, "inputs": str(folder / "inputs")}
+    remote = attempts.remote_uses_of(folder)
+    return shown | ({"remote_uses": remote} if remote else {})
 
 
 def handle_attempt_correct(args: argparse.Namespace) -> dict[str, Any]:
@@ -784,6 +786,11 @@ def _parse(parser: argparse.ArgumentParser, argv: list[str] | None) -> argparse.
     return args
 
 
+def _error(message: str) -> str:
+    """An error as JSON, like every other answer; it goes to stderr with exit code 2."""
+    return json.dumps({"status": "error", "error": message}, indent=2) + "\n"
+
+
 def main(argv: list[str] | None = None) -> int:
     parser = build_parser()
     args = _parse(parser, argv)
@@ -796,8 +803,8 @@ def main(argv: list[str] | None = None) -> int:
     except ModuleNotFoundError as exc:
         if (exc.name or "").startswith(PACKAGE_NAME):
             raise
-        parser.exit(USAGE_ERROR, f"{exc.name} is not installed; {FULL_EXTRA_HINT}\n")
+        parser.exit(USAGE_ERROR, _error(f"{exc.name} is not installed; {FULL_EXTRA_HINT}"))
     except (sources.Pending, ValueError, OSError, checks.LocalCheckFailed) as exc:
-        parser.exit(USAGE_ERROR, f"{exc}\n")
+        parser.exit(USAGE_ERROR, _error(str(exc)))
     print(json.dumps(result, indent=2))
     return int(result.get("status") in UNREADY_STATUSES)

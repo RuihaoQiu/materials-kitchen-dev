@@ -180,3 +180,16 @@ def _unexplained(parser: argparse.ArgumentParser, path: str):
             if id(command) not in explained:
                 yield f"{path} {name}"
             yield from _unexplained(command, f"{path} {name}")
+
+
+def test_an_error_is_printed_as_json_with_exit_code_2(
+    storage_root: Path, capsys: pytest.CaptureFixture[str]
+) -> None:
+    with pytest.raises(SystemExit) as stopped:
+        cli.main(["task", "show", "no-such-task"])
+    error = json.loads(capsys.readouterr().err)
+    assert (stopped.value.code, error["status"], "no-such-task" in error["error"]) == (
+        2,
+        "error",
+        True,
+    )
