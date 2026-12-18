@@ -46,7 +46,7 @@ task) or "unverified" for a value recalled from memory.
 ## Checked, and not checked
 
 ## Kitchen feedback
-<!-- Anything missing, awkward or broken in MK. Add each item to docs/IMPROVEMENTS.md. -->
+<!-- Anything missing, awkward or broken in MK. The owner can send it to MK's maintainers. -->
 """,
 }
 EMPTY_BUDGET = dict.fromkeys(("cpu_hours", "gpu_hours", "wall_hours", "cost", "currency"))

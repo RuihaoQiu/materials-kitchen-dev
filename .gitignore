@@ -15,3 +15,6 @@ __pycache__/
 
 # Private notes kept next to public docs, e.g. docs/clusters/NAME.local.md
 *.local.md
+
+# Patterns for the release check that must stay private
+release/forbidden.local.txt

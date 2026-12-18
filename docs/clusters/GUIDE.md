@@ -1,6 +1,6 @@
 # Using a cluster with MK
 
-How MK and the chefs work with one remote cluster: reaching it, the scheduler, engines, runtimes, POTCARs and storage. This guide is general. Everything specific to the owner's cluster (addresses, accounts, queues, modules, builds, paths) is in `qiming.local.md` next to this file, which Git ignores because the repository is public. Read both before remote work. Put each new fact you learn about the cluster in the local note, with its date. Never put secrets in either file.
+How MK and the chefs work with one remote cluster: reaching it, the scheduler, engines, runtimes, POTCARs and storage. This guide is general. Everything specific to the owner's cluster (addresses, accounts, queues, modules, builds, runtimes, paths) is in its own note, `NAME.local.md` next to this file, which the `kitchen-setup` skill writes and Git ignores. Read both before remote work. Put each new fact you learn about the cluster in the local note, with its date. Never put secrets in either file.
 
 ## Reaching it
 

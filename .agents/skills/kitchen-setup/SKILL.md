@@ -32,7 +32,7 @@ The owner can now fetch structures and reference data, each saved with its prove
 
 ## Level 3: run jobs on a cluster
 
-Ask first: a short name for the cluster (it becomes the SSH alias and the note's name), the scheduler, whether it needs a VPN, and which engine licences the owner holds. Read `docs/clusters/qiming.md`, the general guide to how MK uses a cluster.
+Ask first: a short name for the cluster (it becomes the SSH alias and the note's name), the scheduler, whether it needs a VPN, and which engine licences the owner holds. Read `docs/clusters/GUIDE.md`, the general guide to how MK uses a cluster.
 
 **Slurm:** MK submits, cancels and reads jobs, but this has been tested only against a stand-in scheduler. Job state and use come from `sacct`, so check that `sacct` works on the cluster. Tell the owner that their first job is also the first real test, and keep it small.
 
