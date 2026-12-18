@@ -39,7 +39,7 @@ cp .env.example .env
 | `REMOTE_VASP_EXECUTABLE` (and `REMOTE_` for each engine above) | Engine command names on the cluster |
 | `REMOTE_VASP_MODULE` (and `REMOTE_CP2K_MODULE`, ...) | Module to load before looking for that engine on the cluster, e.g. `vasp/6.3.0_amd` |
 | `REMOTE_TOOL_<NAME>` | Absolute path of a helper tool on the cluster that a chef may start with `mk tool-run TASK <name>`, e.g. `REMOTE_TOOL_VASPKIT`. A tool with no setting is refused |
-| `MATERIALS_SCHEDULER` | `slurm` (default) or `lsf` |
+| `MATERIALS_SCHEDULER` | `slurm` (default) or `lsf`; `submit`, `cancel`, `queues` and `preview` need it set |
 
 Keep credentials out of URLs, command arguments, reports and commits.
 
@@ -55,6 +55,6 @@ Model weights and scientific execution stay on remote servers; see [remote runti
 | GPUMD | Structure/input scaffold, thermo-row inspection | A GPU build (none on QiMing yet), NEP model and species order |
 | ML | Model repository metadata and selection plans | Runtime and checkpoint on the cluster, the script that runs them |
 | LSF over SSH | `queues`, `preview`, `submit`, `status`, `collect`, `cancel`; read-only `remote-inventory` and `scheduler` | The queue and time, chosen by the owner for each job |
-| Slurm over SSH | Read-only `remote-inventory` and `scheduler` queries | Submission is not implemented yet |
+| Slurm over SSH | `queues`, `preview`, `submit`, `status`, `collect`, `cancel`; read-only `remote-inventory` and `scheduler`. Job state and use come from `sacct`, so the cluster needs Slurm accounting | The partition and time, chosen by the owner for each job. Tested against a stand-in scheduler only |
 
 SSH runs in batch mode with strict host-key verification. `mk submit` and `mk cancel` run within the compute allowance the owner sets in chat; a job outside it needs the owner's approval.

@@ -37,6 +37,9 @@ Everything except the k-points, the band count and the output switches must be t
   - `ase.calculators.vasp.VaspDos("DOSCAR", efermi=EF)` takes E_F from the self-consistent run. It gives `.energy` (already E − E_F), and `.dos` and `.integrated_dos` with one row per spin. `site_dos(atom, orbital)` gives the projections. With LORBIT 11 the orbital names are `s`, `py`, `pz`, `px`, `dxy`, `dyz`, `dz2`, `dxz` and `dx2`, with `+` or `-` for each spin when ISPIN = 2. There is no `d+`, so sum the five d orbitals yourself. Atoms are counted from 0, in POSCAR order.
   - `pymatgen.io.vasp.outputs.Eigenval("EIGENVAL")` gives `.eigenvalues[Spin.up]` (k, band, [energy, occupation]). `.eigenvalue_band_properties` gives the gap, CBM, VBM and whether the gap is direct, over both spins together. Report each spin's gap yourself when they differ.
 
+- **DOSCAR's energy column is rounded** to three decimals (VASP 6.3). Before integrating on a fine grid, rebuild the energies from line 6 of the file, which gives EMAX, EMIN, NEDOS and E_F: E_i = EMIN + i·(EMAX − EMIN)/(NEDOS − 1). Integrating with the rounded column overcounted the electrons by 1.4 in vb0-ni100-dos.
+- **Projections follow the cell's axes, not the crystal's.** VASP projects the d orbitals on the cell's x, y and z. In a surface cell whose x and y lie along cubic [110] directions, as in a p(1×1) fcc(100) slab, VASP's `dxy` is the cubic x²−y² (e_g) orbital and its `dx2-y2` the cubic xy (t2g) one (vb0-ni100-dos). Say which frame your orbital names are in.
+
 ## Acceptance
 
 - Step 1 converged electronically (EDIFF reached, not NELM) and finished.

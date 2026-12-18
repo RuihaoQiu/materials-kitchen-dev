@@ -33,7 +33,15 @@ SCHEDULERS = {
     "slurm": {
         "job_id": r"[0-9]+(?:_[0-9]+)?",
         "list": ["sinfo", "--noheader", "--format=%P|%a|%l|%D|%G"],
-        "job": ["squeue", "--noheader", "--format=%i|%T|%M", "--jobs"],
+        # sacct, not squeue: squeue forgets a job soon after it ends.
+        "job": [
+            "sacct",
+            "--noheader",
+            "--parsable2",
+            "--allocations",
+            "--format=JobID,State,ElapsedRaw",
+            "--jobs",
+        ],
     },
     "lsf": {
         "job_id": r"[0-9]+(?:\[[0-9]+\])?",
