@@ -475,7 +475,8 @@ def _remote_uses(
 ) -> list[tuple[str, dict[str, Any]]]:
     """Each parent output the attempt takes on the cluster, with its path there.
 
-    Refused while a parent's job has not ended, or when the inputs hold a file of the same name.
+    Refused while a parent's job has not ended, when the inputs hold a file of the same name or
+    lack its folder, or when the parent's run folder lacks the file; all before the cluster changes.
     """
     record = tasks.attempt_folder(root, task_id, attempt) / tasks.ATTEMPT_RECORD
     uses = json.loads(record.read_text(encoding="utf-8")).get("remote_uses", [])
@@ -484,9 +485,14 @@ def _remote_uses(
             raise ValueError(f"{use} must name plain paths inside the run folders")
         if (inputs / use["input"]).exists():
             raise ValueError(f"the inputs already hold {use['input']}, which --use-remote fills")
+        if not (inputs / use["input"]).parent.is_dir():
+            raise ValueError(f"the inputs have no folder for {use['input']}; add it first")
         parent = use["from_attempt"]
         if status(root, task_id, parent)["state"] in UNFINISHED_JOB:
             raise ValueError(f"attempt {parent}'s job has not ended; its outputs are not ready")
+        source = f"{run_folder(task_id, parent)}/{use['output']}"
+        if compute.remote_result(cluster_host(), f"test -f {source}").returncode:
+            raise ValueError(f"attempt {parent}'s run folder has no {use['output']}")
     return [
         (
             f"{run_folder(task_id, use['from_attempt'])}/{use['output']}",

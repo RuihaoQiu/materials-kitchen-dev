@@ -34,17 +34,24 @@ def recook(
 ) -> int:
     """Create a new attempt holding a copy of the parent's inputs, then any outputs it reuses.
 
-    A remote use is only planned here: `mk submit` copies that output on the cluster.
+    A remote use is only planned here: `mk submit` copies that output on the cluster. Unless the
+    attempt starts empty, it keeps the parent's planned remote uses, as it keeps its inputs; a
+    use given again for the same input replaces the kept one.
     """
     parent = tasks.resolve_attempt(root, task_id, derived_from)
-    parent_outputs = tasks.attempt_folder(root, task_id, parent) / OUTPUTS
-    planned = [_planned_use(parent_outputs, use) for use in uses]
+    parent_folder = tasks.attempt_folder(root, task_id, parent)
+    planned = [_planned_use(parent_folder / OUTPUTS, use) for use in uses]
     remote = [_planned_remote_use(root, task_id, parent, use) for use in remote_uses]
+    if not empty:
+        given = {use["input"] for use in remote}
+        kept = [use for use in remote_uses_of(parent_folder) if use["input"] not in given]
+        remote = kept + remote
+        _require_folders(parent_folder / INPUTS, remote)
     number = tasks.create_attempt(root, task_id, change=change, reason=reason, derived_from=parent)
     if not empty:
         _copy_inputs(root, task_id, parent, number)
     for output, name in planned:
-        _use_output(root, task_id, number, parent_outputs / output, name)
+        _use_output(root, task_id, number, parent_folder / OUTPUTS / output, name)
     if remote:
         _plan_remote_uses(root, task_id, number, remote)
     return number
@@ -120,6 +127,20 @@ def _planned_remote_use(root: Path, task_id: str, parent: int, use: str) -> dict
     if not any(e["action"] == "submit" and e["attempt"] == parent for e in entries):
         raise ValueError(f"attempt {parent} has not been submitted, so it has no outputs to reuse")
     return {"input": name, "output": output, "from_attempt": parent}
+
+
+def remote_uses_of(attempt_folder: Path) -> list[dict[str, Any]]:
+    """The outputs of earlier attempts this attempt takes on the cluster at submit."""
+    record = attempt_folder / tasks.ATTEMPT_RECORD
+    return json.loads(record.read_text(encoding="utf-8")).get("remote_uses", [])
+
+
+def _require_folders(inputs: Path, uses: list[dict[str, Any]]) -> None:
+    """The cluster copies each file into its folder of the inputs, so that folder must exist."""
+    for use in uses:
+        folder = Path(use["input"]).parent
+        if not (inputs / folder).is_dir():
+            raise ValueError(f"the inputs have no folder {folder} for {use['input']}; add it first")
 
 
 def _plan_remote_uses(root: Path, task_id: str, number: int, uses: list[dict[str, Any]]) -> None:

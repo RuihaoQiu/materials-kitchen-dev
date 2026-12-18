@@ -137,3 +137,50 @@ def test_a_reused_file_that_was_itself_reused_keeps_its_origin(child) -> None:
         cooking.submit(child, TASK, 3, script, potcar_set="potpaw_PBE")
     used = tasks.ledger_entries(child, TASK)[-1]["result"]["remote_inputs"][0]
     assert (used["from_attempt"], used["origin_attempt"]) == (2, 1)
+
+
+class MissingSourceCluster(FinishedCluster):
+    """Answers like FinishedCluster, but the parent's run folder lacks the file to reuse."""
+
+    def __call__(self, argv: list[str], **kwargs) -> subprocess.CompletedProcess:
+        if argv[0] == "ssh" and argv[-1].startswith("test -f"):
+            self.commands.append(argv)
+            return subprocess.CompletedProcess(argv, 1, "", "")
+        return super().__call__(argv, **kwargs)
+
+
+def remote_uses_of(root: Path, attempt: int) -> list[dict]:
+    record = tasks.attempt_folder(root, TASK, attempt) / tasks.ATTEMPT_RECORD
+    return json.loads(record.read_text()).get("remote_uses", [])
+
+
+def test_a_recook_keeps_the_parents_remote_inputs_like_its_other_inputs(child) -> None:
+    attempts.recook(child, TASK, change="denser path", reason="fixture")
+    assert remote_uses_of(child, 3) == remote_uses_of(child, 2)
+
+
+def test_a_use_given_again_replaces_the_one_kept_from_the_parent(child) -> None:
+    submit_child(child)
+    attempts.recook(child, TASK, change="from 2", reason="fixture", remote_uses=(USE,))
+    assert [use["from_attempt"] for use in remote_uses_of(child, 3)] == [2]
+
+
+def test_an_empty_recook_keeps_no_remote_inputs(child) -> None:
+    attempts.recook(child, TASK, change="fresh", reason="fixture", empty=True)
+    assert remote_uses_of(child, 3) == []
+
+
+def test_a_use_into_a_folder_the_inputs_lack_is_refused_at_the_recook(kitchen) -> None:  # noqa: F811
+    root, _ = kitchen
+    submit(kitchen)
+    use = "vasp/bands/CHGCAR=vasp/CHGCAR"
+    with pytest.raises(ValueError, match="vasp/bands"):
+        attempts.recook(root, TASK, change="bands", reason="fixture", remote_uses=(use,))
+    assert tasks.attempt_numbers(root, TASK) == [1]
+
+
+def test_a_file_missing_from_the_parents_run_folder_stops_the_submit_first(child) -> None:
+    cluster = MissingSourceCluster()
+    with pytest.raises(ValueError, match="attempt 1's run folder has no vasp/CHGCAR"):
+        submit_child(child, cluster)
+    assert not any("mkdir" in line for line in cluster.remote_lines())
