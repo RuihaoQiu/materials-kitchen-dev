@@ -23,6 +23,7 @@ REAL_ASE_RELAX_LOG = SKILL_DATA / "si-mace-relax.log"
 REAL_ASE_MD_LOG = SKILL_DATA / "cu-emt-md.log"
 SHELL_BLOCK = re.compile(r"```sh\n(.*?)```", re.DOTALL)
 COMMAND_TIMEOUT_SECONDS = 30
+ASE_OUTCAR_ATOMS = 18
 
 pytestmark = pytest.mark.skipif(shutil.which("bash") is None, reason="needs bash")
 
@@ -42,11 +43,51 @@ def run_skill_commands(skill: str, files_by_name: dict[str, Path | str]) -> str:
     return result.stdout
 
 
+# A 3-atom slab: the bottom atom is held, the middle one moves along z only.
+SLAB_POSCAR_HEAD = "slab\n1.0\n2.5 0 0\n0 2.5 0\n0 0 20\n"
+SLAB_POSCAR_ATOMS = """3
+Selective dynamics
+Direct
+0 0 0 F F F
+0 0 0.1 F F T
+0 0 0.2 T T T
+"""
+FORCE_RULE = " " + "-" * 83 + "\n"
+FIRST_STEP_FORCES = ["0 0 0.5", "0.5 0 0.5", "0.5 0.5 0.5"]
+# The held atom's force and the middle atom's x force are not counted; the largest left is 0.003.
+LAST_STEP_FORCES = ["0 0 0.30", "0.40 0 0.003", "0.0012 0.0016 0"]
+
+
+def force_block(forces: list[str]) -> str:
+    rows = "".join(f"      0.0      0.0      0.0      {force}\n" for force in forces)
+    header = " POSITION                                       TOTAL-FORCE (eV/Angst)\n"
+    return header + FORCE_RULE + rows + FORCE_RULE + "    total drift:   0 0 0\n"
+
+
+def plain_poscar(atoms: int) -> str:
+    """A POSCAR without selective dynamics, so every atom counts."""
+    return SLAB_POSCAR_HEAD + f"Ni\n{atoms}\nDirect\n" + "0 0 0\n" * atoms
+
+
 @pytest.fixture(scope="module")
-def outcar_outputs() -> str:
+def outcar_outputs(tmp_path_factory: pytest.TempPathFactory) -> str:
     if not Path(str(REAL_OUTCAR)).is_file():
         pytest.skip("needs ASE's OUTCAR test data")
-    return run_skill_commands("vasp-outcar", {"OUTCAR": Path(str(REAL_OUTCAR))})
+    poscar = tmp_path_factory.mktemp("ase-outcar") / "POSCAR"
+    poscar.write_text(plain_poscar(ASE_OUTCAR_ATOMS))
+    return run_skill_commands("vasp-outcar", {"OUTCAR": Path(str(REAL_OUTCAR)), "POSCAR": poscar})
+
+
+@pytest.mark.parametrize("species_line", ["Ni\n", ""], ids=["vasp5", "vasp4"])
+def test_the_largest_force_leaves_out_what_selective_dynamics_holds(
+    tmp_path: Path, species_line: str
+) -> None:
+    poscar = tmp_path / "POSCAR"
+    poscar.write_text(SLAB_POSCAR_HEAD + species_line + SLAB_POSCAR_ATOMS)
+    outcar = tmp_path / "OUTCAR"
+    outcar.write_text(force_block(FIRST_STEP_FORCES) + force_block(LAST_STEP_FORCES))
+    outputs = run_skill_commands("vasp-outcar", {"OUTCAR": outcar, "POSCAR": poscar})
+    assert "\n0.003\n" in outputs
 
 
 @pytest.fixture(scope="module")
