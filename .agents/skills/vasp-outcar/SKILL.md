@@ -50,13 +50,21 @@ grep "total energy-change" OUTCAR | tail -3
 grep -A4 "FREE ENERGIE OF THE ION-ELECTRON SYSTEM" OUTCAR | grep -E "TOTEN|sigma->0" | tail -2
 ```
 
-**Largest force on any atom in the last ionic step (eV/Å).** Compare it with |EDIFFG| when EDIFFG is negative.
+**Largest force in the last ionic step (eV/Å),** counting only what is free to move. Compare it with |EDIFFG| when EDIFFG is negative. Give it the run's POSCAR too: a direction that selective dynamics holds (`F`) is left out, as VASP leaves it out of EDIFFG. A held atom still feels a force, often a large one, so the largest force over all atoms says nothing about convergence. Without `Selective dynamics` every atom counts.
 
 ```sh
-awk '/TOTAL-FORCE/ {inblock=1; rules=0; max=0; next}
-  inblock && /^ -+$/ {if (rules++) {inblock=0; last=max}; next}
-  inblock {f=sqrt($4^2+$5^2+$6^2); if (f>max) max=f}
-  END {print last}' OUTCAR
+awk 'FNR == NR {
+    if (FNR == 6) counts = ($1 ~ /^[0-9]+$/) ? 6 : 7
+    if (FNR == counts) {for (i = 1; i <= NF; i++) atoms += $i; first = FNR + 2}
+    if (counts && FNR == counts + 1 && /^[Ss]/) {selective = 1; first = FNR + 2}
+    if (counts && FNR >= first && FNR < first + atoms)
+      for (c = 1; c <= 3; c++) free[FNR - first + 1, c] = (!selective || $(c + 3) ~ /^[Tt]/)
+    next}
+  /TOTAL-FORCE/ {inblock = 1; rules = 0; max = 0; atom = 0; next}
+  inblock && /^ -+$/ {if (rules++) {inblock = 0; last = max}; next}
+  inblock {atom++; f = 0; for (c = 1; c <= 3; c++) if (free[atom, c]) f += $(c + 3)^2
+    if (sqrt(f) > max) max = sqrt(f)}
+  END {print last}' POSCAR OUTCAR
 ```
 
 **Did the relaxation stop because it met EDIFFG?** `1` means VASP stopped the ionic loop on its criterion. `0` in a relaxation means it stopped for another reason, such as reaching NSW or running out of wall time.
