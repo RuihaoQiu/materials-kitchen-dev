@@ -1,5 +1,7 @@
 # Paths left out of the user version, relative to the repository root.
 docs/DEVELOPING.md
+.agents/agents/verifier.md
+.agents/skills/research-study/
 docs/IMPROVEMENTS.md
 docs/evals/
 docs/cases/round-3.md

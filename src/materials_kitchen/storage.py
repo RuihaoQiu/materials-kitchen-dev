@@ -10,7 +10,7 @@ from typing import Any
 
 from materials_kitchen import config
 
-LAYOUT = ("raw", "prepared", "models", "results", "cache", "tasks", "provenance")
+LAYOUT = ("raw", "prepared", "models", "results", "cache", "tasks", "studies", "provenance")
 
 
 def utc_now() -> str:
