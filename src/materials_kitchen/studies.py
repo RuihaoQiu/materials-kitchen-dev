@@ -6,6 +6,7 @@ which tasks belong to the study. The research itself is the chef's, in the notes
 
 import hashlib
 import json
+import shutil
 from pathlib import Path
 from typing import Any
 
@@ -14,6 +15,7 @@ from materials_kitchen import storage, task_index, tasks
 STUDY_RECORD = "study.json"
 LEDGER = "ledger.jsonl"
 FREEZE = "freeze"
+FROZEN_COPIES = "frozen"
 # Note templates give structure only; every entry in them is the chef's to write.
 STUDY_NOTES = {
     "review.md": """# Literature review
@@ -106,7 +108,7 @@ def study_folder(root: Path, study_id: str) -> Path:
 
 
 def freeze(root: Path, study_id: str, paths: list[Path]) -> dict[str, Any]:
-    """Record the checksums of study files, so a later edit shows. Nothing is locked.
+    """Keep a copy and the checksum of study files, so a later edit shows. Nothing is locked.
 
     A path that does not exist from here is read from the study's folder.
     """
@@ -117,6 +119,10 @@ def freeze(root: Path, study_id: str, paths: list[Path]) -> dict[str, Any]:
             raise ValueError(f"{path} must be inside the study's folder, {folder}")
         name = path.resolve().relative_to(folder).as_posix()
         files.append({"file": name, "sha256": _sha256(path)})
+    for file in files:
+        copy = _frozen_copy(folder, file)
+        copy.parent.mkdir(parents=True, exist_ok=True)
+        shutil.copyfile(folder / file["file"], copy)
     entry = {"time": storage.utc_now(), "action": FREEZE, "files": files}
     with (folder / LEDGER).open("a", encoding="utf-8") as ledger:
         ledger.write(json.dumps(entry, sort_keys=True) + "\n")
@@ -142,10 +148,20 @@ def _frozen_files(folder: Path) -> list[dict[str, Any]]:
     text = (folder / LEDGER).read_text(encoding="utf-8")
     entries = [json.loads(line) for line in text.splitlines() if line]
     return [
-        {"file": file["file"], "frozen_at": entry["time"], "unchanged": _matches(folder, file)}
+        {
+            "file": file["file"],
+            "frozen_at": entry["time"],
+            "unchanged": _matches(folder, file),
+            "copy": str(_frozen_copy(folder, file)),
+        }
         for entry in entries
         for file in entry["files"]
     ]
+
+
+def _frozen_copy(folder: Path, frozen: dict[str, str]) -> Path:
+    """Named by checksum, so freezing an amended file never replaces the earlier copy."""
+    return folder / FROZEN_COPIES / frozen["sha256"] / frozen["file"]
 
 
 def _matches(folder: Path, frozen: dict[str, str]) -> bool:

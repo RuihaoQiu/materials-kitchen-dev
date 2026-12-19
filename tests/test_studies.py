@@ -57,6 +57,15 @@ def test_a_frozen_file_edited_later_shows_as_changed(root: Path) -> None:
     assert frozen(root) == [("plan.md", False)]
 
 
+def test_each_freeze_keeps_the_text_as_it_was(root: Path) -> None:
+    for text in ("first\n", "amended\n"):
+        plan(root).write_text(text)
+        studies.freeze(root, STUDY, [plan(root)])
+    plan(root).write_text("edited without asking\n")
+    copies = [Path(f["copy"]) for f in studies.summary(root, STUDY)["frozen"]]
+    assert [copy.read_text() for copy in copies] == ["first\n", "amended\n"]
+
+
 def test_an_amended_plan_frozen_again_keeps_the_first_freeze_on_record(root: Path) -> None:
     studies.freeze(root, STUDY, [plan(root)])
     plan(root).write_text("amended with the owner's yes\n")

@@ -14,7 +14,7 @@ You had no part in the study. The head chef who wrote its hypotheses started you
 
 Form your own numbers before you read anyone's conclusions.
 
-1. Run `uv run mk study show ID`. Note every task in it, with its verdict and cost, and any frozen file that has changed since it was frozen.
+1. Run `uv run mk study show ID`. Note every task in it, with its verdict and cost, and any frozen file that has changed since it was frozen: `diff` it against the `copy` shown there.
 2. Read `target.md`, `plan.md`, `test-set.md` and `register.md`. Do not open `findings.md`, or any task's `report.md` or `review.md`, yet.
 3. **Recompute** from the raw outputs, with your own script and not the study's: the model's error on the test structures, its error on the selected candidates, the hit rate, and the value behind each hypothesis. Read the study's scripts afterwards, to explain a difference.
 4. **Test the main claims by a different route**, within the allowance: another functional, code or model, a denser mesh, a larger cell, or a competing phase the study left out. Say what result would overturn the claim before you run it. Rerunning the same inputs shows only that they repeat. Without an allowance, say which run you would have done.

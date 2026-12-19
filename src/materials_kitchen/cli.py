@@ -608,7 +608,7 @@ def _add_study_parsers(commands: argparse._SubParsersAction) -> None:
     new.add_argument("--direction", required=True, help="what the owner asked, in their words")
     new.set_defaults(handler=handle_study_new)
     freeze = study_commands.add_parser(
-        "freeze", help="record the checksums of study files, so a later edit shows"
+        "freeze", help="keep a copy and checksum of study files, so a later edit shows"
     )
     freeze.add_argument("id")
     freeze.add_argument("paths", nargs="+", type=Path, metavar="FILE")
