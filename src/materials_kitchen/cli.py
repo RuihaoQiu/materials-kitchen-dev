@@ -25,6 +25,7 @@ from materials_kitchen import (
     sources,
     storage,
     structures,
+    studies,
     task_index,
     tasks,
     tool_runs,
@@ -128,7 +129,7 @@ def handle_watch(args: argparse.Namespace) -> dict[str, Any]:
 
 
 def handle_task_new(args: argparse.Namespace) -> dict[str, Any]:
-    folder = tasks.create_task(storage.ensure_layout(), args.id, goal=args.goal)
+    folder = tasks.create_task(storage.ensure_layout(), args.id, goal=args.goal, study=args.study)
     return {"task": args.id, "folder": str(folder), "attempt": tasks.FIRST_ATTEMPT}
 
 
@@ -144,6 +145,19 @@ def handle_task_list(args: argparse.Namespace) -> dict[str, Any]:
 
 def handle_task_show(args: argparse.Namespace) -> dict[str, Any]:
     return tasks.summary(storage.ensure_layout(), args.id)
+
+
+def handle_study_new(args: argparse.Namespace) -> dict[str, Any]:
+    folder = studies.create_study(storage.ensure_layout(), args.id, args.direction)
+    return {"study": args.id, "folder": str(folder)}
+
+
+def handle_study_freeze(args: argparse.Namespace) -> dict[str, Any]:
+    return {"study": args.id} | studies.freeze(storage.ensure_layout(), args.id, args.paths)
+
+
+def handle_study_show(args: argparse.Namespace) -> dict[str, Any]:
+    return studies.summary(storage.ensure_layout(), args.id)
 
 
 def handle_attempt_new(args: argparse.Namespace) -> dict[str, Any]:
@@ -465,6 +479,7 @@ def build_parser() -> argparse.ArgumentParser:
         "fetch-pinned", aliases=["stock"], help="download the pinned input files, checksum-checked"
     ).set_defaults(handler=handle_fetch_pinned)
     _add_models_parser(commands)
+    _add_study_parsers(commands)
     _add_task_parsers(commands)
     live = commands.add_parser(
         "watch", help="serve a live page of the tasks on this computer; view only"
@@ -584,6 +599,27 @@ def _add_models_parser(commands: argparse._SubParsersAction) -> None:
     _add_task_options(plan)
 
 
+def _add_study_parsers(commands: argparse._SubParsersAction) -> None:
+    study_commands = commands.add_parser(
+        "study", help="open a research study, freeze its files, or show it"
+    ).add_subparsers(dest="study_command", required=True)
+    new = study_commands.add_parser("new", help="create a study folder with its notes")
+    new.add_argument("id")
+    new.add_argument("--direction", required=True, help="what the owner asked, in their words")
+    new.set_defaults(handler=handle_study_new)
+    freeze = study_commands.add_parser(
+        "freeze", help="keep a copy and checksum of study files, so a later edit shows"
+    )
+    freeze.add_argument("id")
+    freeze.add_argument("paths", nargs="+", type=Path, metavar="FILE")
+    freeze.set_defaults(handler=handle_study_freeze)
+    show = study_commands.add_parser(
+        "show", help="the frozen files and whether they changed, the tasks and their cost"
+    )
+    show.add_argument("id")
+    show.set_defaults(handler=handle_study_show)
+
+
 def _add_task_parsers(commands: argparse._SubParsersAction) -> None:
     task_commands = commands.add_parser(
         "task", help="create, list, show or drop a task"
@@ -591,6 +627,7 @@ def _add_task_parsers(commands: argparse._SubParsersAction) -> None:
     new = task_commands.add_parser("new", help="create a task with attempt 1")
     new.add_argument("id")
     new.add_argument("--goal", default="")
+    new.add_argument("--study", help="the study this task belongs to")
     new.set_defaults(handler=handle_task_new)
     listing = task_commands.add_parser(
         "list", help="the latest verdict and cost of the named tasks, or of every task"

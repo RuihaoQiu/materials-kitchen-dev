@@ -17,6 +17,7 @@ from materials_kitchen.paths import PROJECT_ROOT
 TASK_ID = re.compile(r"[a-zA-Z0-9][a-zA-Z0-9_-]{0,79}")
 TASK_RECORD = "task.json"
 LEDGER = "ledger.jsonl"
+STUDIES = "studies"
 ATTEMPTS = "attempts"
 ATTEMPT_RECORD = "attempt.json"
 ATTEMPT_FOLDERS = ("inputs", "outputs")
@@ -54,9 +55,11 @@ FIRST_ATTEMPT = 1
 DROP = "drop"
 
 
-def create_task(root: Path, task_id: str, goal: str = "") -> Path:
-    """Create a task with its notes, an empty ledger and attempt 1."""
+def create_task(root: Path, task_id: str, goal: str = "", study: str | None = None) -> Path:
+    """Create a task with its notes, an empty ledger and attempt 1, in a study if one is named."""
     folder = _task_path(root, task_id)
+    if study and not (TASK_ID.fullmatch(study) and (root / STUDIES / study).is_dir()):
+        raise ValueError(f"no study {study}; create it with `mk study new {study}`")
     folder.mkdir(exist_ok=False)
     (folder / "code").mkdir()
     (folder / ATTEMPTS).mkdir()
@@ -67,7 +70,8 @@ def create_task(root: Path, task_id: str, goal: str = "") -> Path:
             "constraints": [],
             "budget": dict(EMPTY_BUDGET),
             "created_at": storage.utc_now(),
-        },
+        }
+        | ({"study": study} if study else {}),
     )
     for name, template in TASK_NOTES.items():
         (folder / name).write_text(template, encoding="utf-8")

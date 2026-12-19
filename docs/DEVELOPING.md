@@ -10,6 +10,14 @@ This file is for the development repository only. `CLAUDE.md` loads it next to `
 - Fix kitchen problems in a separate session on a branch: write a test that fails without the fix, then the fix, then run `uv run pytest`, `uv run ruff check .` and `uv run ruff format --check .`, and open a PR for the owner to review. Agent problems are fixed in `AGENTS.md`, `docs/` or a skill instead. A scientific lesson from a task becomes a rule in the skill it belongs to, in the format of `docs/PLAYBOOK.md`.
 - When a fix closes an item, move it to Done in `docs/IMPROVEMENTS.md` with the date and PR, and add its **Eval** line: what a future end-to-end check of the agent and kitchen should verify.
 
+## Research studies (on trial)
+
+The head chef can also lead research, and decides for each request which of three routes it takes: **answer** it, **run it directly** as an ordinary order, or open a **study**. It tells the owner which and why, and the owner can overrule it. Before opening a study, read the `research-study` skill and follow it.
+
+- A study lives in `.kitchen/studies/ID/` (`mk study new`, `freeze` and `show`), and its calculations are ordinary tasks opened with `mk task new TASK --study ID`.
+- The `verifier` checks each study once, at the end, as a fresh subagent. It is the only agent that may recompute or run a check on the head chef's claims, and it never works on an ordinary order.
+- This is on trial until one real study has finished, so the skill and the verifier's brief are in `release/dev-only.txt`. To release them, take them off that list, move the routes above into `.agents/agents/head-chef.md`, and add `mk study` to `docs/COMMANDS.md`.
+
 ## Two repositories
 
 - This repository is the development version. The user version is published from it as `RuihaoQiu/materials-kitchen`, one commit per release.

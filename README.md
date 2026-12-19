@@ -64,7 +64,7 @@ You type every key and password yourself. Running jobs also needs licences for t
 - **Engines:** VASP, CP2K and LAMMPS on an LSF or Slurm cluster, and MACE on CPU ([cluster notes](docs/clusters/GUIDE.md)).
 - **Sources:** Materials Project, AFLOW, COD, ICSD, NOMAD, OpenKIM and others; `mk catalog` lists them.
 - **Models:** MACE, CHGNet, SevenNet and NEP ([remote runtimes](docs/REMOTE-RUNTIMES.md)).
-- **Skills:** 13 guides the chefs read before they work, in [`.agents/skills/`](.agents/skills/).
+- **Skills:** 14 guides the chefs read before they work, in [`.agents/skills/`](.agents/skills/).
 
 ## Status
 
@@ -77,6 +77,7 @@ You type every key and password yourself. Running jobs also needs licences for t
 - [Concepts](docs/CONCEPTS.md): the roles, the brigade and how a task goes.
 - [Commands](docs/COMMANDS.md): every `mk` command.
 - [AGENTS.md](AGENTS.md): the house rules every chef follows.
+- [Research studies](.agents/skills/research-study/SKILL.md) (on trial): how the head chef takes an open question from the literature to a verified answer.
 - [Developing](docs/DEVELOPING.md): how the kitchen is fixed, and how the user version is released.
 - [Testing](docs/TESTING.md): `uv run pytest` and `uv run ruff check .`.
 
