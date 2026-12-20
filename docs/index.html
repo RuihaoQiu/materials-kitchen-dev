@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Materials Kitchen · A materials research lab staffed by AI agents</title>
-<meta name="description" content="You are the PI. A team of AI agents reads the literature, runs DFT, MD and machine-learning-potential calculations on a real cluster, and checks every result.">
+<meta name="description" content="Bring a claim, a result or an open problem. A team of AI agents works on it with you: it reads, runs DFT, MD and machine-learning-potential calculations on a real cluster, and checks every result.">
 <meta property="og:title" content="Materials Kitchen">
 <meta property="og:description" content="A materials research lab staffed by AI agents. You are the PI; the agents plan, compute and check, with every step on record.">
 <meta property="og:image" content="https://ruihaoqiu.github.io/materials-kitchen-dev/images/social-card.png">
@@ -245,15 +245,15 @@
   <div class="wrap">
     <p class="eyebrow">Open source · development version</p>
     <h1>A materials research lab, <em>staffed by AI agents</em>.</h1>
-    <p class="lede">You are the PI. Bring an order or an open question, and a team of agents plans the work, runs DFT, molecular dynamics and machine-learning-potential calculations on a real cluster, and checks every result against the outputs. Every step is on record, and what goes wrong becomes a fix. You hold the budget and the final verdict.</p>
+    <p class="lede">You are the PI. Bring a claim to prove, a result to explain or an open problem, and a team of agents works on it with you. It reads, argues, runs DFT, molecular dynamics and machine-learning-potential calculations on a real cluster, and checks every result against the outputs. Every step is on record, and the final verdict is yours.</p>
     <div class="actions">
       <a class="btn primary" href="https://github.com/RuihaoQiu/materials-kitchen-dev">View on GitHub</a>
       <a class="btn" href="#lab">Meet the team</a>
       <a class="btn" href="kitchen-concept.html">Interactive map</a>
     </div>
     <figure class="demo">
-      <img src="images/team.svg" width="800" height="472" alt="The team at work on a study: you bring a question, the literature agent reads, you agree a target, the data agent sets a test aside, you approve the plan, the ML and DFT agents compute, the verification agent checks, and you give the verdict">
-      <figcaption>How the team takes on an open question. The numbers are real, but they come from separate tasks and trials, not from one study.</figcaption>
+      <img src="images/team.svg" width="800" height="472" alt="The team at work with you: you bring a claim, the lead picks the next move, the experts give their views, the claim becomes a test, the ML and DFT agents compute, you see the evidence, the verification agent checks, and you give the verdict">
+      <figcaption>How the team works on a claim with you. The numbers are real, but they come from separate tasks and trials, not from one study.</figcaption>
     </figure>
     <div class="stats" data-play>
       <div class="stat" data-step><b><span data-count>32</span> of 34</b><span>VASPBench tasks solved on release v0, <a href="#limits">with limits</a></span></div>
@@ -268,28 +268,28 @@
 <section id="lab">
   <div class="wrap">
     <p class="kicker">The lab</p>
-    <h2>You lead it. Seven agents do the research. The kitchen is their toolkit.</h2>
-    <p class="intro">You talk to one agent, the research agent, and it brings in the others. One rule holds throughout: the agents make the scientific choices, and the tools never do.</p>
+    <h2>You bring the problem. Nine agents work on it with you. The kitchen is their toolkit.</h2>
+    <p class="intro">You talk to one agent, the research agent, and it calls in the others. One rule holds throughout: the agents make the scientific choices, and the tools never do.</p>
     <div class="grid g4" data-play>
       <div class="card role owner" data-step>
         <p class="who">You</p>
         <h3>PI</h3>
-        <p>Sets the direction and the compute allowance, judges the result, and merges every change.</p>
+        <p>Brings the problem, works on it with the team, judges the result, and merges every change.</p>
       </div>
       <div class="card role chef" data-step>
         <p class="who">Agent</p>
         <h3>Research</h3>
-        <p>Your point of contact. Splits the work, forms the hypotheses and reviews every result. Never runs a calculation.</p>
+        <p>The lead, and the only one who talks to you. Judges the next move and reviews every result. Never runs a calculation.</p>
       </div>
       <div class="card role chef" data-step>
-        <p class="who">Agent <span class="trial">on trial</span></p>
-        <h3>Literature</h3>
-        <p>Finds and reads papers on one question, and gives the exact place in the source for each claim.</p>
+        <p class="who">Two agents <span class="trial">on trial</span></p>
+        <h3>Literature and Data</h3>
+        <p>One reads papers and gives the exact place for each claim. The other builds test sets and candidates from the databases.</p>
       </div>
       <div class="card role chef" data-step>
-        <p class="who">Agent <span class="trial">on trial</span></p>
-        <h3>Data</h3>
-        <p>Builds test sets and candidate pools from the databases, with a source for every row.</p>
+        <p class="who">Two agents <span class="trial">on trial</span></p>
+        <h3>Theory and Experiment</h3>
+        <p>One explains and estimates. The other knows what has been measured, and what a calculation can fairly be compared with.</p>
       </div>
       <div class="card role chef" data-step>
         <p class="who">Three agents</p>
@@ -299,12 +299,12 @@
       <div class="card role chef" data-step>
         <p class="who">Agent <span class="trial">on trial</span></p>
         <h3>Verification</h3>
-        <p>Checks a finished study once. It had no part in the work, and recomputes the numbers from the raw outputs.</p>
+        <p>Checks the findings once. It had no part in the work, and recomputes the numbers from the raw outputs.</p>
       </div>
       <div class="card role kitchen" data-step>
         <p class="who">The <code>mk</code> tool</p>
         <h3>Kitchen</h3>
-        <p>Fetches data, prepares inputs, submits jobs within your allowance and records every step.</p>
+        <p>Fetches data, prepares inputs, submits jobs and records every step.</p>
       </div>
       <div class="card role builder" data-step>
         <p class="who">An AI on the lab itself</p>
@@ -319,38 +319,39 @@
 <section id="study">
   <div class="wrap">
     <p class="kicker">What you can bring</p>
-    <h2>A question, an order, or a research direction.</h2>
-    <p class="intro">The research agent picks one of three routes and tells you which and why. You can overrule it.</p>
+    <h2>A claim to prove, a result to explain, or an open problem.</h2>
+    <p class="intro">Come as you would to a research group that does computation. Talk to the lead, and the work takes the shape the problem needs. There are no lab experiments here: everything is computed or read.</p>
     <div class="grid g3" data-play>
       <div class="card" data-step>
-        <h3>Answer</h3>
+        <h3>A quick question</h3>
         <p>The literature or common knowledge settles it. You get an answer with sources, and nothing is run.</p>
       </div>
       <div class="card" data-step>
-        <h3>Run directly</h3>
-        <p>You know what you want calculated. It becomes one or more tasks, each with checks written before the run.</p>
+        <h3>A calculation you need</h3>
+        <p>You know what you want calculated. It becomes one or more tasks, within a compute allowance you set.</p>
       </div>
       <div class="card" data-step>
-        <h3>Study <span class="trial">on trial</span></h3>
-        <p>The question is open: predict a property from a structure, or search for a material that has the property.</p>
+        <h3>A research problem <span class="trial">on trial</span></h3>
+        <p>You have a claim, a result or a puzzle. The team works on it with you, as a study.</p>
       </div>
     </div>
-    <h3 class="sub">How a study goes</h3>
+    <h3 class="sub">How a study goes: no fixed steps, one good next move</h3>
+    <p class="intro">After every answer and every result, the lead judges what the problem needs now, and tells you why. You can redirect it at any time.</p>
     <div class="cycle" data-play style="--gap: 250ms">
     <div class="grid loop eight">
-      <div class="step you" data-step><span class="n">01 · you</span><h3>Direction</h3><p>Say what you want to find out, as generally as you like.</p></div>
-      <div class="step" data-step><span class="n">02</span><h3>Read</h3><p>What is known, the published values, and where papers disagree.</p></div>
-      <div class="step you" data-step><span class="n">03 · you</span><h3>Target</h3><p>Choose one target from a few, each with its cost and closest prior work.</p></div>
-      <div class="step" data-step><span class="n">04</span><h3>Baseline</h3><p>Reproduce a published number first, and set the test structures aside.</p></div>
-      <div class="step you" data-step><span class="n">05 · you</span><h3>Plan</h3><p>Approve hypotheses that can fail, and the budget. The plan is then frozen.</p></div>
-      <div class="step" data-step><span class="n">06</span><h3>Rounds</h3><p>A small pilot first, then you decide whether to go on. Then predict, select, compute and learn.</p></div>
-      <div class="step" data-step><span class="n">07</span><h3>Verify</h3><p>An agent with no part in the work checks the findings once.</p></div>
-      <div class="step you" data-step><span class="n">08 · you</span><h3>Verdict</h3><p>Judge the findings and the verification side by side.</p></div>
+      <div class="step you" data-step><span class="n">with you</span><h3>Ask</h3><p>One question, when only you know something that matters.</p></div>
+      <div class="step" data-step><span class="n">move</span><h3>Read</h3><p>What is known, the published values, and where papers disagree.</p></div>
+      <div class="step" data-step><span class="n">move</span><h3>Translate</h3><p>Turn the claim into something a calculation can support or sink.</p></div>
+      <div class="step" data-step><span class="n">move</span><h3>Calculate</h3><p>Save the prediction, tell you the cost, then run it.</p></div>
+      <div class="step" data-step><span class="n">move</span><h3>Consult</h3><p>Experts write their own views, then challenge each other's.</p></div>
+      <div class="step you" data-step><span class="n">with you</span><h3>Rethink</h3><p>When a result surprises everyone, or the question looks wrong.</p></div>
+      <div class="step" data-step><span class="n">to finish</span><h3>Verify</h3><p>An agent with no part in the work checks the findings once.</p></div>
+      <div class="step you" data-step><span class="n">you decide</span><h3>Verdict</h3><p>What is proved, what is only likely, and what computation can't settle.</p></div>
     </div>
     </div>
     <div class="limits trialbox">
       <h3>Studies are on trial</h3>
-      <p>The steps are written and the new agents have each had one trial, but no real study has been run yet. Ordinary orders work today, and everything below comes from them.</p>
+      <p>The instructions are written and the agents have been tried on made-up problems, but no real study has been run yet. Ordinary orders work today, and everything below comes from them.</p>
     </div>
   </div>
 </section>
@@ -671,7 +672,7 @@
       <tbody>
         <tr><td>1. Look around</td><td>nothing more</td><td>browse sources and models, plan tasks, prepare inputs</td></tr>
         <tr><td>2. Fetch data</td><td>your API keys</td><td>fetch structures and reference data, saved with provenance</td></tr>
-        <tr><td>3. Run jobs</td><td>an SSH connection to your cluster</td><td>have agents submit jobs within an allowance you set</td></tr>
+        <tr><td>3. Run jobs</td><td>an SSH connection to your cluster</td><td>have agents submit jobs, within an allowance you set for each order</td></tr>
       </tbody>
     </table>
     </div>
@@ -687,7 +688,7 @@
       <div class="plain">
         <h3>What is not there yet</h3>
         <ul>
-          <li>No real study has finished. The literature, data and verification agents are on trial.</li>
+          <li>No real study has been run. The literature, theory, experiment, data and verification agents are on trial.</li>
           <li>Jobs have run on one LSF cluster. Slurm submission is tested only against a stand-in scheduler.</li>
           <li>The builder is started by hand; there is no automatic eval runner.</li>
           <li>This is the development version. To use the lab rather than develop it, start with the <a href="https://github.com/RuihaoQiu/materials-kitchen">user version</a>, which leaves studies out for now.</li>

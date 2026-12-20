@@ -8,36 +8,41 @@
 
 **[User version](https://github.com/RuihaoQiu/materials-kitchen)** · **[Website](https://ruihaoqiu.github.io/materials-kitchen-dev/)** · [Interactive map](https://ruihaoqiu.github.io/materials-kitchen-dev/kitchen-concept.html) · [Concepts](docs/CONCEPTS.md) · [Benchmark record](docs/evals/vaspbench-v0.md) · [Improvement log](docs/IMPROVEMENTS.md)
 
-Bring an order or an open question. A team of AI agents plans the work, runs DFT, molecular dynamics and machine-learning-potential calculations on your cluster, and checks every result against the outputs. Materials Kitchen (MK) is the toolkit they share: it fetches, prepares, submits and records, and never makes a scientific choice. You set the compute allowance, judge the results and merge every change.
+Bring a claim to prove, a result to explain or an open problem. A team of AI agents works on it with you: it reads, argues, runs DFT, molecular dynamics and machine-learning-potential calculations on your cluster, and checks every result against the outputs. The evidence is computational; there are no lab experiments here. Materials Kitchen (MK) is the toolkit they share: it fetches, prepares, submits and records, and never makes a scientific choice. You steer the work, judge the results and merge every change.
 
-![The team at work on a study: you bring a question, the agents read, set a test aside, compute and verify, and you give the verdict](docs/images/team.svg)
+![The team at work with you: you bring a claim, the lead picks the next move, the experts give their views, the claim becomes a test, the ML and DFT agents compute, you see the evidence, the verification agent checks, and you give the verdict](docs/images/team.svg)
 
-*How the team takes on an open question. The numbers are real, but they come from separate tasks and trials, not from one study.*
+*How the team works on a claim with you. The numbers are real, but they come from separate tasks and trials, not from one study.*
 
 ## The lab
 
 | Role | Who | What it does |
 | --- | --- | --- |
-| **PI** | You | Sets the direction and the compute allowance, and judges the result |
-| **Research agent** | Your point of contact | Splits the work, forms the hypotheses and reviews every result. Never runs a calculation |
+| **PI** | You | Brings the problem, works on it with the team and judges the result |
+| **Research agent** | The lead, and the only one who talks to you | Judges the next move, calls in the others and reviews every result. Never runs a calculation |
 | **DFT, MD and ML agents** | One per field | Choose the method, run the jobs and check them, with a reason and a source for every choice |
 | **Literature agent** (on trial) | For studies | Finds and reads papers, with the exact place in the source for each claim |
+| **Theory agent** (on trial) | For studies | Explains and estimates: what could cause this, how large it should be, and which test tells the causes apart |
+| **Experiment agent** (on trial) | For studies | Reads published experiments, and says which computed quantity can fairly be compared with a measurement |
 | **Data agent** (on trial) | For studies | Builds test sets and candidate pools from the databases, with a source for every row |
-| **Verification agent** (on trial) | For studies | Checks a finished study once, independently, from the raw outputs |
+| **Verification agent** (on trial) | For studies | Checks the findings once, independently, from the raw outputs |
 | **Kitchen** | The `mk` tool | Fetches, prepares, submits and records. Decides nothing scientific |
 | **Builder** | An AI session working on MK itself | Reads what went wrong and proposes the fix as a pull request |
 
-You talk to the research agent, and it picks one of three routes:
-
-- **Answer:** the literature settles it. You get an answer with sources, and nothing is run.
-- **Run directly:** you know what you want calculated. It becomes one or more tasks for the calculation agents.
-- **Study** (on trial): the question is open, such as predicting a property from a structure or searching for a material with that property.
+You talk to the research agent as you would to a colleague. A quick question gets an answer with sources. A calculation you have already decided on is run as an order, within a compute allowance you set. A claim, a result or an open problem becomes a **study** (on trial), which the team works on with you.
 
 ## How a study goes
 
-[![A study: direction, read, target, baseline, plan, rounds, verify, verdict](docs/images/study-loop.png)](https://ruihaoqiu.github.io/materials-kitchen-dev/#study)
+[![A study: you bring a problem, the research agent judges the next move again and again, then the findings are verified and you give the verdict](docs/images/study-loop.png)](https://ruihaoqiu.github.io/materials-kitchen-dev/#study)
 
-You give the direction, then decide four times: the target, the plan with its budget, whether to go on after a small pilot, and the verdict. In between, the agents read, reproduce a published number, and work through rounds of predicting, selecting and computing. The pilot runs the few calculations most likely to prove the idea wrong, and the rest of the budget waits until you have seen it. The approved plan is frozen, and every result is reported, misses included. The full procedure is in the [research-study skill](.agents/skills/research-study/SKILL.md).
+There are no fixed steps. After every answer and every result, the research agent judges what the problem needs now: ask you, read, turn the claim into a computable test, calculate, consult the team, or rethink. It tells you which and why, and you can redirect it.
+
+- **You are a co-researcher.** Your ideas are tested like any other, and the agent has to say when the evidence goes against them or the team is split.
+- **Cost is told, not requested.** You hear what the work might cost, then it goes ahead. If the figure more than doubles, it waits for your answer.
+- **The rules that keep it honest:** each prediction is saved before its test, failures stay on record, and an agent with no part in the work checks the main claims before they are called findings.
+- **The findings say** what the calculations prove, what they only make likely, and what computation cannot settle.
+
+The full procedure is in the [research-study skill](.agents/skills/research-study/SKILL.md).
 
 No real study has been run yet. Everything below comes from ordinary orders.
 
@@ -94,7 +99,7 @@ You type every key and password yourself. Running jobs also needs licences for t
 
 - This is the development version, where the loop runs. The version for users is [RuihaoQiu/materials-kitchen](https://github.com/RuihaoQiu/materials-kitchen); to use MK rather than develop it, start there.
 - Jobs have run on one LSF cluster. Slurm submission is tested only against a stand-in scheduler; no real Slurm job has run yet.
-- No real study has finished; the literature, data and verification agents are on trial.
+- No real study has been run. The literature, theory, experiment, data and verification agents are on trial.
 - The builder is started by hand; there is no automatic eval runner yet.
 
 ## More
