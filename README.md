@@ -37,7 +37,7 @@ You talk to the research agent, and it picks one of three routes:
 
 [![A study: direction, read, target, baseline, plan, rounds, verify, verdict](docs/images/study-loop.png)](https://ruihaoqiu.github.io/materials-kitchen-dev/#study)
 
-You give the direction, then decide three times: the target, the plan with its budget, and the verdict. In between, the agents read, reproduce a published number, and work through rounds of predicting, selecting and computing. The approved plan is frozen, and every result is reported, misses included. The full procedure is in the [research-study skill](.agents/skills/research-study/SKILL.md).
+You give the direction, then decide four times: the target, the plan with its budget, whether to go on after a small pilot, and the verdict. In between, the agents read, reproduce a published number, and work through rounds of predicting, selecting and computing. The pilot runs the few calculations most likely to prove the idea wrong, and the rest of the budget waits until you have seen it. The approved plan is frozen, and every result is reported, misses included. The full procedure is in the [research-study skill](.agents/skills/research-study/SKILL.md).
 
 No real study has been run yet. Everything below comes from ordinary orders.
 

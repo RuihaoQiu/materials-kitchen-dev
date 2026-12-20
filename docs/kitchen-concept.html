@@ -271,7 +271,7 @@
   <p class="sub">For an open question, such as predicting a property from a structure or finding a material with a property. On trial: the steps are written and no real study has finished yet.</p>
   <div class="loop-wrap">
     <div class="loop">
-      <svg viewBox="0 0 1120 205" role="img" aria-label="A study: direction, read, target, baseline, plan, rounds, verify, verdict; the PI gives the direction and decides the target, the plan and the verdict; rounds repeat until the stopping rule">
+      <svg viewBox="0 0 1120 205" role="img" aria-label="A study: direction, read, target, baseline, plan, rounds, verify, verdict; the PI gives the direction and decides the target, the plan, whether to go on after the pilot, and the verdict; rounds repeat until the stopping rule">
         <defs>
           <marker id="ahs" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="arrowhead" d="M0,0 L10,5 L0,10 z"/></marker>
           <marker id="ahsr" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="arrowhead rerun" d="M0,0 L10,5 L0,10 z"/></marker>
@@ -288,12 +288,12 @@
         <path class="arrow" marker-end="url(#ahs)" d="M552,125 L567,125"/>
         <g class="station you"><rect x="570" y="86" width="122" height="76" rx="12"/><text class="sym" x="631" y="117" text-anchor="middle">checklist</text><text x="631" y="137" text-anchor="middle">Plan</text><text class="small" x="631" y="153" text-anchor="middle">you approve it</text></g>
         <path class="arrow" marker-end="url(#ahs)" d="M694,125 L709,125"/>
-        <g class="station"><rect x="712" y="86" width="122" height="76" rx="12"/><text class="sym" x="773" y="117" text-anchor="middle">autorenew</text><text x="773" y="137" text-anchor="middle">Rounds</text><text class="small" x="773" y="153" text-anchor="middle">predict · compute</text></g>
+        <g class="station"><rect x="712" y="86" width="122" height="76" rx="12"/><text class="sym" x="773" y="117" text-anchor="middle">autorenew</text><text x="773" y="137" text-anchor="middle">Rounds</text><text class="small" x="773" y="153" text-anchor="middle">pilot first</text></g>
         <path class="arrow" marker-end="url(#ahs)" d="M836,125 L851,125"/>
         <g class="station"><rect x="854" y="86" width="122" height="76" rx="12"/><text class="sym" x="915" y="117" text-anchor="middle">fact_check</text><text x="915" y="137" text-anchor="middle">Verify</text><text class="small" x="915" y="153" text-anchor="middle">verification agent</text></g>
         <path class="arrow" marker-end="url(#ahs)" d="M978,125 L993,125"/>
         <g class="station you"><rect x="996" y="86" width="122" height="76" rx="12"/><text class="sym" x="1057" y="117" text-anchor="middle">gavel</text><text x="1057" y="137" text-anchor="middle">Verdict</text><text class="small" x="1057" y="153" text-anchor="middle">you decide</text></g>
-        <text class="center-title" x="560" y="194" text-anchor="middle">You decide the target, the plan and the verdict · every result is reported, misses included</text>
+        <text class="center-title" x="560" y="194" text-anchor="middle">You decide the target, the plan, whether to go on after the pilot, and the verdict · misses are reported too</text>
       </svg>
     </div>
   </div>
@@ -608,7 +608,7 @@
           ["report.md", "outcome for the PI, ending with kitchen feedback", "agent", "ok"]] },
         { h: "In every study", items: [
           ["literature.md, target.md", "what is known, and what we agreed to aim for", "on trial", "info"],
-          ["plan.md", "hypotheses, budget and stopping rule; a copy is kept when you approve", "on trial", "info"],
+          ["plan.md", "hypotheses, pilot, budget and stopping rule; a copy is kept when you approve", "on trial", "info"],
           ["register.md", "every hypothesis and candidate, failures included", "on trial", "info"]] },
         { h: "Storage", items: [
           [".kitchen/", "ignored by git and not backed up", "at risk", "wait"]] }
