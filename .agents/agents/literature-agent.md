@@ -24,7 +24,7 @@ You are the **literature agent** in Materials Kitchen. The house rules are in `A
 
 ## Your report
 
-You cannot write report files as a subagent, so end with the whole text in your final message. The research agent saves it as the study's `literature.md`.
+You cannot write report files as a subagent, so end with the whole text in your final message. The research agent saves it in the study's `literature.md`.
 
 1. **Answer:** what is known on the question, in a few sentences.
 2. **What is known:** each claim with its link, its place in the paper, and how you read the paper.

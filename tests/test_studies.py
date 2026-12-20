@@ -8,18 +8,21 @@ import pytest
 from materials_kitchen import cli, storage, studies, tasks
 
 STUDY = "gap-search"
-NOTES = ("literature.md", "target.md", "plan.md", "register.md", "findings.md", "verification.md")
+NOTES = ("study.md", "literature.md", "register.md", "findings.md", "verification.md")
+PREDICTION = "predictions/copper-soft.md"
 
 
 @pytest.fixture
 def root(storage_root: Path) -> Path:
     root = storage.ensure_layout()
-    studies.create_study(root, STUDY, direction="find wide-gap oxides")
+    folder = studies.create_study(root, STUDY, direction="find wide-gap oxides")
+    (folder / PREDICTION).parent.mkdir()
+    (folder / PREDICTION).write_text("copper comes out at least 10% too soft\n")
     return root
 
 
-def plan(root: Path) -> Path:
-    return studies.study_folder(root, STUDY) / "plan.md"
+def prediction(root: Path) -> Path:
+    return studies.study_folder(root, STUDY) / PREDICTION
 
 
 def frozen(root: Path) -> list[tuple[str, bool]]:
@@ -47,35 +50,35 @@ def test_unsafe_study_ids_are_rejected(storage_root: Path, study_id: str) -> Non
 
 
 def test_a_frozen_file_that_was_not_touched_shows_as_unchanged(root: Path) -> None:
-    studies.freeze(root, STUDY, [plan(root)])
-    assert frozen(root) == [("plan.md", True)]
+    studies.freeze(root, STUDY, [prediction(root)])
+    assert frozen(root) == [(PREDICTION, True)]
 
 
 def test_a_frozen_file_edited_later_shows_as_changed(root: Path) -> None:
-    studies.freeze(root, STUDY, [plan(root)])
-    plan(root).write_text("a hypothesis rewritten after the results\n")
-    assert frozen(root) == [("plan.md", False)]
+    studies.freeze(root, STUDY, [prediction(root)])
+    prediction(root).write_text("a prediction rewritten after the results\n")
+    assert frozen(root) == [(PREDICTION, False)]
 
 
 def test_each_freeze_keeps_the_text_as_it_was(root: Path) -> None:
     for text in ("first\n", "amended\n"):
-        plan(root).write_text(text)
-        studies.freeze(root, STUDY, [plan(root)])
-    plan(root).write_text("edited without asking\n")
+        prediction(root).write_text(text)
+        studies.freeze(root, STUDY, [prediction(root)])
+    prediction(root).write_text("edited without asking\n")
     copies = [Path(f["copy"]) for f in studies.summary(root, STUDY)["frozen"]]
     assert [copy.read_text() for copy in copies] == ["first\n", "amended\n"]
 
 
-def test_an_amended_plan_frozen_again_keeps_the_first_freeze_on_record(root: Path) -> None:
-    studies.freeze(root, STUDY, [plan(root)])
-    plan(root).write_text("amended with the PI's yes\n")
-    studies.freeze(root, STUDY, [plan(root)])
-    assert frozen(root) == [("plan.md", False), ("plan.md", True)]
+def test_an_amended_prediction_frozen_again_keeps_the_first_freeze_on_record(root: Path) -> None:
+    studies.freeze(root, STUDY, [prediction(root)])
+    prediction(root).write_text("amended before the test\n")
+    studies.freeze(root, STUDY, [prediction(root)])
+    assert frozen(root) == [(PREDICTION, False), (PREDICTION, True)]
 
 
 def test_a_bare_file_name_is_read_from_the_study(root: Path) -> None:
-    studies.freeze(root, STUDY, [Path("target.md")])
-    assert frozen(root) == [("target.md", True)]
+    studies.freeze(root, STUDY, [Path("study.md")])
+    assert frozen(root) == [("study.md", True)]
 
 
 def test_a_file_outside_the_study_cannot_be_frozen(root: Path, tmp_path: Path) -> None:
@@ -107,7 +110,7 @@ def test_the_command_line_opens_freezes_and_shows_a_study(
 ) -> None:
     cli.main(["study", "new", STUDY, "--direction", "find wide-gap oxides"])
     cli.main(["task", "new", "baseline", "--study", STUDY])
-    cli.main(["study", "freeze", STUDY, str(storage_root / "studies" / STUDY / "plan.md")])
+    cli.main(["study", "freeze", STUDY, str(storage_root / "studies" / STUDY / "study.md")])
     capsys.readouterr()
     cli.main(["study", "show", STUDY])
     shown = json.loads(capsys.readouterr().out)

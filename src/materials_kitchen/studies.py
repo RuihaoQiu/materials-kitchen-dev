@@ -18,71 +18,54 @@ FREEZE = "freeze"
 FROZEN_COPIES = "frozen"
 # Note templates give structure only; every entry in them is the agent's to write.
 STUDY_NOTES = {
-    "literature.md": """# Literature review
+    "study.md": """# The study now
 
-## What is known
-<!-- Each claim from a paper: the link, its place in the paper, and how the paper was read
-(full text, sections or abstract only). -->
+<!-- The shared page: about one page, updated after every move. History goes in register.md. -->
 
-## Where papers disagree
+## The question
+<!-- As it stands now, in the PI's words. -->
 
-## What is open
+## Working together
+<!-- One line: what the PI knows well, what is new to them, when they want to hear from us. -->
 
-## Searches run
+## Explanations
+<!-- For each: whose idea it is, the evidence for and against with its source, and how well
+supported it is. One is always the dull explanation: no effect, or an artefact of the method or
+the sample. -->
 
-## Papers I could not read
+## Not known yet
+
+## Waiting for
+<!-- Jobs running, or an answer or experiment from the PI. -->
+
+## Next move
+<!-- What, and why this rather than something else. -->
+
+## Cost told to the PI
+<!-- The date, the figure and its basis. Add a line when it changes. -->
 """,
-    "target.md": """# Target
+    "literature.md": """# Literature
 
-## What we agreed
-<!-- In the PI's words, with the date: the property, the materials, what counts as success. -->
-
-## Closest prior work
-
-## Targets considered and dropped
-""",
-    "plan.md": """# Plan
-
-## Baseline
-<!-- The published value to reproduce first, its source, and how close counts as reproduced. -->
-
-## Test structures set aside
-
-## Hypotheses
-<!-- For each: the reasoning and papers behind it, the prediction with numbers, and the result
-that would prove it wrong. One is always the dull explanation: no effect, or an artefact of
-the method. -->
-
-## Model, candidates and selection
-
-## Pilot
-<!-- The few calculations most likely to prove the favourite hypothesis wrong, their share of
-the budget, and which result would stop the study, change the plan or let it go on. -->
-
-## Budget, and the shares for the pilot and for verification
-
-## When to stop
-
-## Approved by the PI
-<!-- The PI's words and the date. Freeze this file then. -->
+<!-- One section per question, with its date: the literature agent's review, unchanged. -->
 """,
     "register.md": """# Register
 
-Every hypothesis and every candidate computed, including failures. Add rows; never rewrite or
-remove one. A change of mind is a new row.
+Every explanation, prediction, candidate and observation, and every change of question or mind,
+including failures. Add rows; never rewrite or remove one.
 
-| Date | Hypothesis or candidate | Status | Evidence (task, attempt, value) | Why |
+| Date | What | Status | Evidence (task, attempt, value, or source) | Why |
 | --- | --- | --- | --- | --- |
 """,
     "findings.md": """# Findings
 
-## Each hypothesis
-<!-- Supported, refuted or can't tell, with the task and value it rests on. -->
+## Each explanation
+<!-- Supported, refuted or can't tell, with the task and value or the source it rests on. -->
 
-## Candidates
+## Candidates, and how good the model was
+<!-- For a search: the error on the test structures, the error on selected candidates, and the
+hit rate. -->
 
-## How good the model was
-<!-- The error on the test structures, the error on selected candidates, and the hit rate. -->
+## Where the team still disagrees
 
 ## Not checked
 """,
