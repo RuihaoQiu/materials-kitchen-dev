@@ -12,5 +12,6 @@ docs/kitchen-concept.html
 docs/.nojekyll
 docs/images/social-card.png
 docs/images/improvement-loop.png
+docs/images/study-loop.png
 release/
 tests/test_release.py

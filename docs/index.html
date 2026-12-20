@@ -3,10 +3,10 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Materials Kitchen · AI agents for materials simulation that improve from their own mistakes</title>
-<meta name="description" content="AI agents that plan, run and check DFT, MD and machine-learning-potential calculations on a real cluster, with a loop that turns what went wrong into fixes.">
+<title>Materials Kitchen · A materials research lab staffed by AI agents</title>
+<meta name="description" content="You are the PI. A team of AI agents reads the literature, runs DFT, MD and machine-learning-potential calculations on a real cluster, and checks every result.">
 <meta property="og:title" content="Materials Kitchen">
-<meta property="og:description" content="AI agents that run materials simulations on a real cluster, and a loop that improves them from their own mistakes.">
+<meta property="og:description" content="A materials research lab staffed by AI agents. You are the PI; the agents plan, compute and check, with every step on record.">
 <meta property="og:image" content="https://ruihaoqiu.github.io/materials-kitchen-dev/images/social-card.png">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
@@ -95,6 +95,13 @@
   .step h3 { font-size: 17px; margin: 4px 0; }
   .step p { margin: 0; font-size: 14px; color: var(--muted); line-height: 1.45; }
   .again { margin: 16px 0 0; text-align: center; color: var(--green); font-size: 15px; }
+  .trial { display: inline-block; font: 600 11px/1.5 var(--sans); letter-spacing: 0; text-transform: none; color: var(--brown); background: var(--brown-soft); border-radius: 6px; padding: 1px 7px; vertical-align: 2px; }
+  .more { margin: 22px 0 0; }
+  h3.sub { margin: 44px 0 16px; font-size: 22px; }
+  .loop.eight { grid-template-columns: repeat(4, 1fr); }
+  .step.you { border-color: var(--green-fill); background: var(--green-soft); }
+  .trialbox { margin-top: 20px; }
+  .trialbox p { margin: 0; font-size: 16px; }
   ul.honest { margin: 28px 0 0; padding: 0; list-style: none; display: grid; grid-template-columns: repeat(2, 1fr); gap: 10px 28px; }
   ul.honest li { padding-left: 22px; position: relative; color: var(--muted); font-size: 16px; }
   ul.honest li::before { content: ""; position: absolute; left: 0; top: 0.62em; width: 9px; height: 9px; border-radius: 50%; background: var(--green-fill); }
@@ -202,7 +209,7 @@
 
   @media (max-width: 860px) {
     nav a:not(.brand):not(.gh) { display: none; }
-    .g3, .g4, .loop, .score, .two, ul.honest { grid-template-columns: 1fr 1fr; }
+    .g3, .g4, .loop, .loop.eight, .score, .two, ul.honest { grid-template-columns: 1fr 1fr; }
     .stats { grid-template-columns: 1fr 1fr; }
     .stat:nth-child(3) { border-left: 0; }
     .stat:nth-child(n+3) { border-top: 1px solid var(--line); }
@@ -211,7 +218,7 @@
     .trace dd { border-top: 0; padding-top: 8px; }
   }
   @media (max-width: 560px) {
-    .g3, .g4, .loop, .score, .two, ul.honest { grid-template-columns: 1fr; }
+    .g3, .g4, .loop, .loop.eight, .score, .two, ul.honest { grid-template-columns: 1fr; }
     header.hero { padding-top: 56px; }
     .rule dl { grid-template-columns: 1fr; gap: 2px; }
     .rule dd { margin-bottom: 8px; }
@@ -223,6 +230,8 @@
 <nav>
   <div class="wrap">
     <a class="brand" href="#top">Materials Kitchen</a>
+    <a href="#lab">The lab</a>
+    <a href="#study">A study</a>
     <a href="#loop">The loop</a>
     <a href="#example">Example</a>
     <a href="#results">Results</a>
@@ -234,11 +243,11 @@
 <header class="hero" id="top">
   <div class="wrap">
     <p class="eyebrow">Open source · development version</p>
-    <h1>AI agents that run materials simulations, and <em>improve from their own mistakes</em>.</h1>
-    <p class="lede">Materials Kitchen is a workspace where AI agents plan, run and check DFT, molecular dynamics and machine-learning-potential calculations on a real cluster. Every step is recorded and every result is checked against the outputs. What goes wrong becomes a fix to the tools or a rule for the agents. You hold the budget and the merge button.</p>
+    <h1>A materials research lab, <em>staffed by AI agents</em>.</h1>
+    <p class="lede">You are the PI. Bring an order or an open question, and a team of agents plans the work, runs DFT, molecular dynamics and machine-learning-potential calculations on a real cluster, and checks every result against the outputs. Every step is on record, and what goes wrong becomes a fix. You hold the budget and the final verdict.</p>
     <div class="actions">
       <a class="btn primary" href="https://github.com/RuihaoQiu/materials-kitchen-dev">View on GitHub</a>
-      <a class="btn" href="#example">See one order, start to finish</a>
+      <a class="btn" href="#lab">Meet the team</a>
       <a class="btn" href="kitchen-concept.html">Interactive map</a>
     </div>
     <figure class="demo">
@@ -247,13 +256,103 @@
     </figure>
     <div class="stats" data-play>
       <div class="stat" data-step><b><span data-count>32</span> of 34</b><span>VASPBench tasks solved on release v0, <a href="#limits">with limits</a></span></div>
-      <div class="stat" data-step><b><span data-count>45</span></b><span>tasks run and recorded on a real cluster</span></div>
-      <div class="stat" data-step><b><span data-count>56</span></b><span>pull requests merged, each approved by the PI</span></div>
-      <div class="stat" data-step><b><span data-count>13</span></b><span>skills the agents read before they work</span></div>
+      <div class="stat" data-step><b><span data-count>50</span></b><span>tasks on record, 46 of them with jobs on a real cluster</span></div>
+      <div class="stat" data-step><b><span data-count>84</span></b><span>pull requests merged, each approved by the PI</span></div>
+      <div class="stat" data-step><b><span data-count>14</span></b><span>skills the agents read before they work</span></div>
     </div>
-    <p class="asof">Counts as of 11 December 2026, eight days after the first commit.</p>
+    <p class="asof">Counts as of 20 December 2026, 17 days after the first commit.</p>
   </div>
 </header>
+
+<section id="lab">
+  <div class="wrap">
+    <p class="kicker">The lab</p>
+    <h2>You lead it. Seven agents do the research. The kitchen is their toolkit.</h2>
+    <p class="intro">You talk to one agent, the research agent, and it brings in the others. One rule holds throughout: the agents make the scientific choices, and the tools never do.</p>
+    <div class="grid g4" data-play>
+      <div class="card role owner" data-step>
+        <p class="who">You</p>
+        <h3>PI</h3>
+        <p>Sets the direction and the compute allowance, judges the result, and merges every change.</p>
+      </div>
+      <div class="card role chef" data-step>
+        <p class="who">Agent</p>
+        <h3>Research</h3>
+        <p>Your point of contact. Splits the work, forms the hypotheses and reviews every result. Never runs a calculation.</p>
+      </div>
+      <div class="card role chef" data-step>
+        <p class="who">Agent <span class="trial">on trial</span></p>
+        <h3>Literature</h3>
+        <p>Finds and reads papers on one question, and gives the exact place in the source for each claim.</p>
+      </div>
+      <div class="card role chef" data-step>
+        <p class="who">Agent <span class="trial">on trial</span></p>
+        <h3>Data</h3>
+        <p>Builds test sets and candidate pools from the databases, with a source for every row.</p>
+      </div>
+      <div class="card role chef" data-step>
+        <p class="who">Three agents</p>
+        <h3>DFT, MD and ML</h3>
+        <p>Choose the method, prepare the inputs, run the jobs and check them, each in its own field. Every choice has a written reason.</p>
+      </div>
+      <div class="card role chef" data-step>
+        <p class="who">Agent <span class="trial">on trial</span></p>
+        <h3>Verification</h3>
+        <p>Checks a finished study once. It had no part in the work, and recomputes the numbers from the raw outputs.</p>
+      </div>
+      <div class="card role kitchen" data-step>
+        <p class="who">The <code>mk</code> tool</p>
+        <h3>Kitchen</h3>
+        <p>Fetches data, prepares inputs, submits jobs within your allowance and records every step.</p>
+      </div>
+      <div class="card role builder" data-step>
+        <p class="who">An AI on the lab itself</p>
+        <h3>Builder</h3>
+        <p>Reads what went wrong and fixes the kitchen or the agents' instructions, as pull requests.</p>
+      </div>
+    </div>
+    <p class="more"><a href="kitchen-concept.html">Open the interactive map</a> to see what each one reads, writes and may not do.</p>
+  </div>
+</section>
+
+<section id="study">
+  <div class="wrap">
+    <p class="kicker">What you can bring</p>
+    <h2>A question, an order, or a research direction.</h2>
+    <p class="intro">The research agent picks one of three routes and tells you which and why. You can overrule it.</p>
+    <div class="grid g3" data-play>
+      <div class="card" data-step>
+        <h3>Answer</h3>
+        <p>The literature or common knowledge settles it. You get an answer with sources, and nothing is run.</p>
+      </div>
+      <div class="card" data-step>
+        <h3>Run directly</h3>
+        <p>You know what you want calculated. It becomes one or more tasks, each with checks written before the run.</p>
+      </div>
+      <div class="card" data-step>
+        <h3>Study <span class="trial">on trial</span></h3>
+        <p>The question is open: predict a property from a structure, or search for a material that has the property.</p>
+      </div>
+    </div>
+    <h3 class="sub">How a study goes</h3>
+    <div class="cycle" data-play style="--gap: 250ms">
+    <div class="grid loop eight">
+      <div class="step you" data-step><span class="n">01 · you</span><h3>Direction</h3><p>Say what you want to find out, as generally as you like.</p></div>
+      <div class="step" data-step><span class="n">02</span><h3>Read</h3><p>What is known, the published values, and where papers disagree.</p></div>
+      <div class="step you" data-step><span class="n">03 · you</span><h3>Target</h3><p>Choose one target from a few, each with its cost and closest prior work.</p></div>
+      <div class="step" data-step><span class="n">04</span><h3>Baseline</h3><p>Reproduce a published number first, and set the test structures aside.</p></div>
+      <div class="step you" data-step><span class="n">05 · you</span><h3>Plan</h3><p>Approve hypotheses that can fail, and the budget. The plan is then frozen.</p></div>
+      <div class="step" data-step><span class="n">06</span><h3>Rounds</h3><p>Predict, select, compute and learn, until the stopping rule.</p></div>
+      <div class="step" data-step><span class="n">07</span><h3>Verify</h3><p>An agent with no part in the work checks the findings once.</p></div>
+      <div class="step you" data-step><span class="n">08 · you</span><h3>Verdict</h3><p>Judge the findings and the verification side by side.</p></div>
+    </div>
+    </div>
+    <div class="limits trialbox">
+      <h3>Studies are on trial</h3>
+      <p>The steps are written and the new agents have each had one trial, but no real study has been run yet. Ordinary orders work today, and everything below comes from them.</p>
+    </div>
+  </div>
+</section>
 
 <section id="why">
   <div class="wrap">
@@ -274,37 +373,7 @@
       <div class="card" data-step>
         <h3>A report is only a claim</h3>
         <p>Without a record of what was fetched, run and read, nobody can check an agent's report afterwards.</p>
-        <p class="seen">Here: 1,461 logged steps across 45 tasks, each with checksums of the files it touched.</p>
-      </div>
-    </div>
-  </div>
-</section>
-
-<section id="roles">
-  <div class="wrap">
-    <p class="kicker">Who does what</p>
-    <h2>Four roles, with one rule: the tools never decide the science.</h2>
-    <p class="intro">It works like a small research lab. You are the PI, the agents do the research, and the kitchen is the toolkit they share.</p>
-    <div class="grid g4" data-play>
-      <div class="card role owner" data-step>
-        <p class="who">You</p>
-        <h3>PI</h3>
-        <p>Sets the goal and the compute allowance, and merges every change.</p>
-      </div>
-      <div class="card role chef" data-step>
-        <p class="who">AI agents</p>
-        <h3>Agents</h3>
-        <p>A research agent splits the order and reviews results. DFT, MD and ML agents make every scientific choice and write down why. Literature, data and verification agents join for open research questions, on trial.</p>
-      </div>
-      <div class="card role kitchen" data-step>
-        <p class="who">The <code>mk</code> tool</p>
-        <h3>Kitchen</h3>
-        <p>Fetches data, prepares inputs, submits approved jobs and records every step. Decides nothing scientific.</p>
-      </div>
-      <div class="card role builder" data-step>
-        <p class="who">An AI on the project itself</p>
-        <h3>Builder</h3>
-        <p>Proposes test rounds, reads what went wrong, and fixes the kitchen or the agents' instructions as pull requests.</p>
+        <p class="seen">Here: 1,737 logged steps across 50 tasks, each with checksums of the files it touched.</p>
       </div>
     </div>
   </div>
@@ -590,7 +659,7 @@
     <p class="kicker">Get started</p>
     <h2>Clone it, open it in Claude Code, and say "set up the kitchen".</h2>
     <p class="intro">You need <a href="https://docs.astral.sh/uv/">uv</a> and <a href="https://claude.com/claude-code">Claude Code</a>, or another agent that reads <code>AGENTS.md</code>. The research agent takes you as far as you want to go.</p>
-<pre data-play style="--gap: 300ms"><span class="ln" data-step>git clone https://github.com/RuihaoQiu/materials-kitchen-dev.git</span><span class="ln" data-step>cd materials-kitchen</span><span class="ln" data-step>uv sync --locked --all-extras</span><span class="ln" data-step>claude   <span class="dim"># or open the folder in the Claude desktop app</span></span></pre>
+<pre data-play style="--gap: 300ms"><span class="ln" data-step>git clone https://github.com/RuihaoQiu/materials-kitchen-dev.git</span><span class="ln" data-step>cd materials-kitchen-dev</span><span class="ln" data-step>uv sync --locked --all-extras</span><span class="ln" data-step>claude   <span class="dim"># or open the folder in the Claude desktop app</span></span></pre>
     <div class="scroll">
     <table class="levels">
       <thead><tr><th>Level</th><th>You add</th><th>You can</th></tr></thead>
@@ -613,9 +682,10 @@
       <div class="plain">
         <h3>What is not there yet</h3>
         <ul>
-          <li>Job submission works on LSF clusters only; Slurm can list but not submit.</li>
+          <li>No real study has finished. The literature, data and verification agents are on trial.</li>
+          <li>Jobs have run on one LSF cluster. Slurm submission is tested only against a stand-in scheduler.</li>
           <li>The builder is started by hand; there is no automatic eval runner.</li>
-          <li>This is the development version. A simpler version for users will be cut from it later.</li>
+          <li>This is the development version. To use the lab rather than develop it, start with the <a href="https://github.com/RuihaoQiu/materials-kitchen">user version</a>, which leaves studies out for now.</li>
         </ul>
       </div>
     </div>
