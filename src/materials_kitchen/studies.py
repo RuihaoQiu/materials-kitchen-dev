@@ -55,7 +55,11 @@ the method. -->
 
 ## Model, candidates and selection
 
-## Budget, and the share kept for verification
+## Pilot
+<!-- The few calculations most likely to prove the favourite hypothesis wrong, their share of
+the budget, and which result would stop the study, change the plan or let it go on. -->
+
+## Budget, and the shares for the pilot and for verification
 
 ## When to stop
 

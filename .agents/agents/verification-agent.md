@@ -29,6 +29,7 @@ Form your own numbers before you read anyone's conclusions.
 - The right number with the wrong words: "no effect" for "not significant", "the material" for "in PBE", "new" without the searches, "stable" without the competing phases.
 - Test structures that may be in the model's training data, or that also appear in the candidate pool.
 - Counts in a collection that do not add up from the query to the final file, or methods mixed in one column.
+- A pilot whose result was read differently from what the plan said it would mean, or whose calculations are counted among the selected candidates.
 - The dull explanation never put to a real test.
 
 ## How you work

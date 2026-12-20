@@ -28,7 +28,7 @@ Tell the PI which route you chose and why, in a line. They can overrule it.
 
 ## Stages
 
-The PI decides three times: the target (stage 3), the hypotheses with the plan and budget (stage 5), and the verdict (stage 8). Between those, carry on without asking, but come back early when something happens that the plan did not foresee.
+The PI decides four times: the target (stage 3), the hypotheses with the plan and budget (stage 5), whether to go on after the pilot (stage 6), and the verdict (stage 8). Between those, carry on without asking, but come back early when something happens that the plan did not foresee.
 
 1. **Open it.** `uv run mk study new ID --direction "the PI's words"` makes the folder with its notes. Open every task of the study with `mk task new TASK --study ID`, so its cost and its result are counted. `uv run mk study show ID` lists them, failures included.
 2. **Read** before narrowing anything. Start `literature-agent` on the direction, or several at once on separate questions, and save what it returns as `literature.md`, unchanged.
@@ -40,12 +40,18 @@ The PI decides three times: the target (stage 3), the hypotheses with the plan a
 5. **Hypotheses and plan**, in `plan.md`.
    - Each hypothesis has its reasoning and papers, a prediction with numbers, and the result that would prove it wrong. One is always the dull explanation: no effect, or an artefact of the method.
    - State the model, the candidate pool `data-agent` is to build (or has built) and its limits, the selection rule, the stopping rule, and the budget with a share kept for verification.
+   - Plan a **pilot**: the few calculations most likely to prove the favourite hypothesis wrong, for about a tenth of the budget. Write down now which result would stop the study, which would change the plan and which would let it go on.
+   - Ask the PI for the plan, and for the pilot's share of the budget only. Say what the rest would cost and that you will ask for it after the pilot.
    - When the PI approves, quote them and run `uv run mk study freeze ID plan.md target.md test-set.md`. A later change needs the PI's yes, a dated note in the plan and a new freeze.
-6. **Loop**, until the stopping rule says so.
-   - **Predict:** `ml-agent` scores the candidates with the model.
-   - **Select:** by the frozen rule, take some of the best, some where the model is least sure, and a few rejected ones at random. Give the favourite hypothesis the test most likely to sink it.
-   - **Compute:** `dft-agent` runs those, with the settings of the baseline.
-   - **Learn:** add a row to `register.md` for every candidate and every change in a hypothesis. Show the PI the plot that carries the result.
+6. **Pilot, then loop.**
+   - **Run the pilot**, then stop and show the PI its result against what the plan said it would mean, what it cost, a new estimate for the rest, and your recommendation: stop, change the plan, or go on. Nothing more runs until they release the rest of the budget; add a row to `register.md` with their words.
+   - Recommend stopping only when the result is clear. A weak or mixed pilot is too small to settle anything, so say that instead. A study stopped here still gets its `findings.md` and a verdict: what was asked, what the pilot showed, and what it could not show.
+   - Keep the pilot's calculations in the register, but count them apart from the candidates the selection rule picks, because they were chosen to fail.
+   - Then repeat these four steps until the stopping rule says so:
+     - **Predict:** `ml-agent` scores the candidates with the model.
+     - **Select:** by the frozen rule, take some of the best, some where the model is least sure, and a few rejected ones at random. Give the favourite hypothesis the test most likely to sink it.
+     - **Compute:** `dft-agent` runs those, with the settings of the baseline.
+     - **Learn:** add a row to `register.md` for every candidate and every change in a hypothesis. Show the PI the plot that carries the result.
 7. **Verify once.** Write `findings.md`, then start `verification-agent` as a fresh subagent (below).
 8. **Verdict.** Bring the PI the findings and the verification side by side, including where they disagree. Do not edit the findings to satisfy the verification agent and verify again: correct what is wrong, say what you corrected, and let the PI judge.
 
