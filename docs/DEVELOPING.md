@@ -1,6 +1,6 @@
 # Developing the kitchen
 
-This file is for the development repository only. `CLAUDE.md` loads it next to `AGENTS.md`. The release script leaves it out of the user version, along with the other paths in `release/dev-only.txt`. Where it adds to a house rule, follow both.
+This file is for the development repository only. `CLAUDE.md` loads it next to `AGENTS.md`. The release script leaves it out of the user version, along with the other paths in `release/dev-only.txt`. Where it adds to a house rule, follow both; where it says it replaces one, follow this file.
 
 ## Improving the kitchen
 
@@ -10,15 +10,26 @@ This file is for the development repository only. `CLAUDE.md` loads it next to `
 - Fix kitchen problems in a separate session on a branch: write a test that fails without the fix, then the fix, then run `uv run pytest`, `uv run ruff check .` and `uv run ruff format --check .`, and open a PR for the PI to review. Agent problems are fixed in `AGENTS.md`, `docs/` or a skill instead. A scientific lesson from a task becomes a rule in the skill it belongs to, in the format of `docs/PLAYBOOK.md`.
 - When a fix closes an item, move it to Done in `docs/IMPROVEMENTS.md` with the date and PR, and add its **Eval** line: what a future end-to-end check of the agent and kitchen should verify.
 
-## Research studies (on trial)
+## Research with the PI (on trial)
 
-The research agent can also lead research, and decides for each request which of three routes it takes: **answer** it, **run it directly** as an ordinary order, or open a **study**. It tells the PI which and why, and the PI can overrule it. Before opening a study, read the `research-study` skill and follow it.
+The PI can also walk in with a research problem instead of an order. The research agent then leads a team that works on it with them. It has no fixed steps: after every exchange it judges the next move (ask, read, calculate, turn the claim into a computable test, consult the team, rethink, conclude) and says which and why. When a message brings a claim, a measured result or an open problem to prove, explain or test, or picks up an earlier study, read the `research-study` skill before answering and follow it.
 
+- The PI is a co-researcher, and only the research agent speaks to them.
+- They come for computational evidence. There are no lab experiments here, and the team does not ask the PI for any; what is already measured or published is evidence.
+- The `literature-agent`, `theory-agent`, `experiment-agent` and `data-agent` work only on research like this, as subagents of the research agent. Calculations go to `dft-agent`, `md-agent` and `ml-agent` as usual; for advice only, they open no task and write no files, and answer the research agent in a short text.
+- The `verification-agent` checks a study's findings once, at the end, as a fresh subagent. It is the only agent that may recompute or run a check on the research agent's claims, and it never works on an ordinary order.
 - A study lives in `.kitchen/studies/ID/` (`mk study new`, `freeze` and `show`), and its calculations are ordinary tasks opened with `mk task new TASK --study ID`.
-- The `literature-agent` reads papers and the `data-agent` builds test sets and candidate pools, both as subagents of the research agent and only for studies.
-- The `verification-agent` checks each study once, at the end, as a fresh subagent. It is the only agent that may recompute or run a check on the research agent's claims, and it never works on an ordinary order.
 - Several studies can run at once: one session each, and that session is the study's research agent. `mk study` keeps their records apart.
-- This is on trial until one real study has finished, so the skill and these three briefs are in `release/dev-only.txt`. To release them, take them off that list, move the routes above into `.agents/agents/research-agent.md`, and add `mk study` to `docs/COMMANDS.md`.
+
+**Cost in a study.** The PI decided on 2026-12-20: "no need to ask for budget, just tell him how much it might cost". For tasks opened with `--study` this replaces, in `AGENTS.md` and the briefs, the rules that a job needs an agreed budget or an allowance in the PI's words, that a job without one waits for approval, and that only the PI sets or widens it. Calculation agents accept the research agent's figure there. A PI who asks for something to be proved, explained or tested by computation has asked for the calculations it needs. Instead:
+
+- **Tell, then go.** Before the first job, the research agent tells the PI what the study might cost (core-hours, jobs, time and the basis, with verification included), writes it in `study.md`, and goes ahead.
+- **That figure is the limit** for the whole study. Keep the part for verification aside until the end. The research agent gives each task a share, with the queues and the cores and wall time per job. The agent writes in its `plan.md`: "Study ID, told to the PI on DATE: N core-hours in total; this task's share: M", and submits within it. A job outside the share goes back to the research agent, which may move shares within the total. Count what finished and failed jobs used, and the full wall time of those waiting or running.
+- **If it will cost more,** the research agent tells the PI the new figure and why before any more jobs are submitted, and goes on. If the new figure is more than double the last one the PI replied to (any message of theirs after they were told it counts; if there was none, the first figure), it waits for their answer, and gives the agents their words with the new share. A job already running may finish within its wall time.
+- **The PI's word holds.** A limit or a stop from them always counts, and nothing runs if they asked only to think or plan.
+- Ordinary orders keep the allowance rules in `AGENTS.md`.
+
+This is on trial until one real study has finished, so the skill and the five briefs are in `release/dev-only.txt`. To release them, take them off that list, move the rules above into `AGENTS.md` and `.agents/agents/research-agent.md`, and add `mk study` to `docs/COMMANDS.md`.
 
 ## Two repositories
 
