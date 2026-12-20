@@ -36,7 +36,7 @@ the sample. -->
 ## Not known yet
 
 ## Waiting for
-<!-- Jobs running, or an answer or experiment from the PI. -->
+<!-- Jobs running, or an answer from the PI. -->
 
 ## Next move
 <!-- What, and why this rather than something else. -->
@@ -66,6 +66,8 @@ including failures. Add rows; never rewrite or remove one.
 hit rate. -->
 
 ## Where the team still disagrees
+
+## What computation cannot show here
 
 ## Not checked
 """,
