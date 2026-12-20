@@ -1,7 +1,7 @@
-"""Read the structure the chef names, from a file or a saved source bundle, with its origin.
+"""Read the structure the agent names, from a file or a saved source bundle, with its origin.
 
 MK only reads what is there: a bundle's structure is taken exactly as the source returned it.
-Choosing a cell, a setting or a record is the chef's job.
+Choosing a cell, a setting or a record is the agent's job.
 """
 
 import hashlib
@@ -56,10 +56,10 @@ def bundle_link(provenance: dict[str, Any]) -> dict[str, str]:
 
 
 def derivation(bundles: list[Path], records: list[str]) -> list[dict[str, Any]]:
-    """Link files the chef wrote to the saved bundles, and named MP records, they came from.
+    """Link files the agent wrote to the saved bundles, and named MP records, they came from.
 
     Each bundle is checked against its provenance and each record against the bundles holding
-    it; the files themselves are not read, so the link is the chef's claim, checked for sources.
+    it; the files themselves are not read, so the link is the agent's claim, checked for sources.
     """
     if records and not bundles:
         raise ValueError("--record names records of the bundles given with --derived-from")

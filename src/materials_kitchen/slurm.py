@@ -1,6 +1,6 @@
-"""Slurm's side of cooking: what a job script asks for, its partitions, states and use.
+"""Slurm's side of running jobs: what a job script asks for, its partitions, states and use.
 
-MK reads what Slurm says and makes no choice; the chef writes the script.
+MK reads what Slurm says and makes no choice; the agent writes the script.
 """
 
 import math

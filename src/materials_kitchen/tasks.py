@@ -1,6 +1,6 @@
-"""Tasks as recipes: numbered attempts and an append-only ledger of every kitchen action.
+"""Tasks: numbered attempts and an append-only ledger of every kitchen action.
 
-The kitchen records facts here (what ran, on which files, with which checksums). The chef's
+The kitchen records facts here (what ran, on which files, with which checksums). The agent's
 reasoning belongs in the task's notes and in each attempt's change and reason.
 """
 
@@ -21,7 +21,7 @@ STUDIES = "studies"
 ATTEMPTS = "attempts"
 ATTEMPT_RECORD = "attempt.json"
 ATTEMPT_FOLDERS = ("inputs", "outputs")
-# Note templates give structure only; every entry in them is the chef's to write.
+# Note templates give structure only; every entry in them is the agent's to write.
 TASK_NOTES = {
     "plan.md": """# Plan
 
@@ -47,7 +47,7 @@ task) or "unverified" for a value recalled from memory.
 ## Checked, and not checked
 
 ## Kitchen feedback
-<!-- Anything missing, awkward or broken in MK. The owner can send it to MK's maintainers. -->
+<!-- Anything missing, awkward or broken in MK. The PI can send it to MK's maintainers. -->
 """,
 }
 EMPTY_BUDGET = dict.fromkeys(("cpu_hours", "gpu_hours", "wall_hours", "cost", "currency"))
@@ -82,7 +82,7 @@ def create_task(root: Path, task_id: str, goal: str = "", study: str | None = No
 
 
 def drop_task(root: Path, task_id: str, reason: str) -> dict[str, Any]:
-    """Record that the owner stopped the task, and why; its record and files stay as they are."""
+    """Record that the PI stopped the task, and why; its record and files stay as they are."""
     if not reason.strip():
         raise ValueError("say why the task is dropped with --reason")
     return record(root, task_id, None, DROP, arguments={"reason": reason})
@@ -99,7 +99,7 @@ def dropped(entries: list[dict[str, Any]]) -> dict[str, Any] | None:
 def create_attempt(
     root: Path, task_id: str, *, change: str, reason: str, derived_from: int | None = None
 ) -> int:
-    """Start a recook: a new attempt derived from an earlier one, with its change and reason."""
+    """Start a rerun: a new attempt derived from an earlier one, with its change and reason."""
     if not change.strip() or not reason.strip():
         raise ValueError("a new attempt needs both --change and --reason")
     parent = resolve_attempt(root, task_id, derived_from)
@@ -244,7 +244,7 @@ def ledger_entries(root: Path, task_id: str) -> list[dict[str, Any]]:
 
 
 def summary(root: Path, task_id: str) -> dict[str, Any]:
-    """What the chef needs to decide the next step: the goal and each attempt's history."""
+    """What the agent needs to decide the next step: the goal and each attempt's history."""
     folder = task_folder(root, task_id)
     entries = ledger_entries(root, task_id)
     attempts = []

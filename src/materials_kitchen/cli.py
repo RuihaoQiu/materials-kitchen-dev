@@ -505,7 +505,7 @@ def build_parser() -> argparse.ArgumentParser:
 def _add_cooking_parsers(commands: argparse._SubParsersAction) -> None:
     submit = commands.add_parser(
         "submit",
-        help="send an attempt to the cluster and run its job script (owner sets the allowance)",
+        help="send an attempt to the cluster and run its job script (PI sets the allowance)",
     )
     submit.add_argument("task")
     submit.add_argument("script", type=Path, help="job script inside the attempt's inputs")
@@ -544,7 +544,7 @@ def _add_cooking_parsers(commands: argparse._SubParsersAction) -> None:
     potcar_info.add_argument("potcar_set", help="library set, e.g. potpaw_PBE")
     potcar_info.add_argument("elements", nargs="+", help="POTCAR names, e.g. Si O_h")
     tool_run = commands.add_parser(
-        "tool-run", help="run a helper tool the owner listed (vaspkit) on task files, on record"
+        "tool-run", help="run a helper tool the PI listed (vaspkit) on task files, on record"
     )
     tool_run.add_argument("task")
     tool_run.add_argument("tool", help="a tool listed as REMOTE_TOOL_<NAME>, e.g. vaspkit")
@@ -605,7 +605,7 @@ def _add_study_parsers(commands: argparse._SubParsersAction) -> None:
     ).add_subparsers(dest="study_command", required=True)
     new = study_commands.add_parser("new", help="create a study folder with its notes")
     new.add_argument("id")
-    new.add_argument("--direction", required=True, help="what the owner asked, in their words")
+    new.add_argument("--direction", required=True, help="what the PI asked, in their words")
     new.set_defaults(handler=handle_study_new)
     freeze = study_commands.add_parser(
         "freeze", help="keep a copy and checksum of study files, so a later edit shows"
@@ -638,15 +638,15 @@ def _add_task_parsers(commands: argparse._SubParsersAction) -> None:
     show.add_argument("id")
     show.set_defaults(handler=handle_task_show)
     drop = task_commands.add_parser(
-        "drop", help="mark a task the owner stopped, with the reason; nothing is deleted"
+        "drop", help="mark a task the PI stopped, with the reason; nothing is deleted"
     )
     drop.add_argument("id")
-    drop.add_argument("--reason", required=True, help="why the owner stopped it")
+    drop.add_argument("--reason", required=True, help="why the PI stopped it")
     drop.set_defaults(handler=handle_task_drop)
     attempt_commands = commands.add_parser(
-        "attempt", help="recook, record files, estimates, results and verdicts of attempts"
+        "attempt", help="rerun, record files, estimates, results and verdicts of attempts"
     ).add_subparsers(dest="attempt_command", required=True)
-    attempt = attempt_commands.add_parser("new", help="recook: derive a new attempt")
+    attempt = attempt_commands.add_parser("new", help="rerun: derive a new attempt")
     attempt.add_argument("task")
     attempt.add_argument("--change", required=True, help="what differs from the parent attempt")
     attempt.add_argument("--reason", required=True, help="why the change was made")

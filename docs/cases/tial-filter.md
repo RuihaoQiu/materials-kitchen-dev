@@ -1,12 +1,12 @@
 # Ti–Al: an ML filter checked by DFT (2026-12-12)
 
-A chain of two tasks: the ML chef screened Ti–Al structures with a universal machine-learning potential (`tial-mace-screen`), and the DFT chef checked the best of them with PBE (`tial-dft-confirm`). The head chef briefed both, passed on the owner's words, and reviewed both results. Task records are in the kitchen's ignored storage; this page keeps the numbers.
+A chain of two tasks: the ML agent screened Ti–Al structures with a universal machine-learning potential (`tial-mace-screen`), and the DFT agent checked the best of them with PBE (`tial-dft-confirm`). The research agent briefed both, passed on the PI's words, and reviewed both results. Task records are in the kitchen's ignored storage; this page keeps the numbers.
 
 ## Order and allowance
 
-- **Order:** screen Ti–Al with a machine-learning potential, confirm the best candidates with DFT, and compare with experiment. The owner chose the system and approved MACE as the filter ("Yes, plan it").
-- **Allowance** ("Yes, approve it"): queue `v3-64` only; at most 12 cores and 2 h per job; one job per chef at a time. ML chef: at most 4 jobs and 22 core-h. DFT chef: at most 5 jobs and 45 core-h, stopping to ask if the re-priced total passed 40.
-- **Mid-way change:** "If this is just for demo, I think we wont need very strict rules." The DFT chef loosened its static limits from ±3 kB and 0.02 eV/Å to ±10 kB and 0.1 eV/Å, dropped one re-relaxation, and computed the three controls as single statics at their MACE geometry (upper bounds).
+- **Order:** screen Ti–Al with a machine-learning potential, confirm the best candidates with DFT, and compare with experiment. The PI chose the system and approved MACE as the filter ("Yes, plan it").
+- **Allowance** ("Yes, approve it"): queue `v3-64` only; at most 12 cores and 2 h per job; one job per agent at a time. ML agent: at most 4 jobs and 22 core-h. DFT agent: at most 5 jobs and 45 core-h, stopping to ask if the re-priced total passed 40.
+- **Mid-way change:** "If this is just for demo, I think we wont need very strict rules." The DFT agent loosened its static limits from ±3 kB and 0.02 eV/Å to ±10 kB and 0.1 eV/Å, dropped one re-relaxation, and computed the three controls as single statics at their MACE geometry (upper bounds).
 
 ## ML screen (`tial-mace-screen`)
 
@@ -76,8 +76,8 @@ Calorimetry from the Rzyman, Moser and Gachon monograph, converted from kJ per m
 
 ## Review
 
-- The head chef rebuilt the PBE hull from the DFT chef's energies and got the same vertices and distances, and recomputed the error figures and the core-hours from the recorded job usage.
-- **Finding:** the window was calibrated against MP's formation energies, which are 21–44 meV/atom more negative than this PBE for the same phases. The ML chef attributes this to MP's mixed GGA/GGA+U/r2SCAN scheme; that cause is not checked. MACE tracks MP more closely than PBE. Against PBE the known-phase RMS is 38.3 meV/atom and the rule gives W = 100. The ML chef redid the selection with W = 100: the same 12 candidates, and the same verdict.
+- The research agent rebuilt the PBE hull from the DFT agent's energies and got the same vertices and distances, and recomputed the error figures and the core-hours from the recorded job usage.
+- **Finding:** the window was calibrated against MP's formation energies, which are 21–44 meV/atom more negative than this PBE for the same phases. The ML agent attributes this to MP's mixed GGA/GGA+U/r2SCAN scheme; that cause is not checked. MACE tracks MP more closely than PBE. Against PBE the known-phase RMS is 38.3 meV/atom and the rule gives W = 100. The ML agent redid the selection with W = 100: the same 12 candidates, and the same verdict.
 - **Geometry vs energy:** MACE single points on the PBE-relaxed cells give almost the same error (candidates 130.5 meV/atom vs 133.0 at the MACE geometries). The failure is in MACE's energies for these orderings.
 - **Not shown:** anything about other models, fine-tuned models or other alloy systems. About 750 unselected structures never saw DFT, so recall over the whole pool is not established.
 

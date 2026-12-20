@@ -38,7 +38,7 @@ cp .env.example .env
 | `VASP_EXECUTABLE`, `CP2K_EXECUTABLE`, `LAMMPS_EXECUTABLE`, `GPUMD_EXECUTABLE` | Engine command names for this host's inventory |
 | `REMOTE_VASP_EXECUTABLE` (and `REMOTE_` for each engine above) | Engine command names on the cluster |
 | `REMOTE_VASP_MODULE` (and `REMOTE_CP2K_MODULE`, ...) | Module to load before looking for that engine on the cluster, e.g. `vasp/6.3.0_amd` |
-| `REMOTE_TOOL_<NAME>` | Absolute path of a helper tool on the cluster that a chef may start with `mk tool-run TASK <name>`, e.g. `REMOTE_TOOL_VASPKIT`. A tool with no setting is refused |
+| `REMOTE_TOOL_<NAME>` | Absolute path of a helper tool on the cluster that an agent may start with `mk tool-run TASK <name>`, e.g. `REMOTE_TOOL_VASPKIT`. A tool with no setting is refused |
 | `MATERIALS_SCHEDULER` | `slurm` (default) or `lsf`; `submit`, `cancel`, `queues` and `preview` need it set |
 
 Keep credentials out of URLs, command arguments, reports and commits.
@@ -47,14 +47,14 @@ Keep credentials out of URLs, command arguments, reports and commits.
 
 Model weights and scientific execution stay on remote servers; see [remote runtime organization](REMOTE-RUNTIMES.md). The [cluster guide](clusters/GUIDE.md) says how MK uses a cluster; its access, queues, builds, runtimes and models go in the ignored local note next to the guide, which the `kitchen-setup` skill writes.
 
-| Component | What MK does | What the chef supplies |
+| Component | What MK does | What the agent supplies |
 | --- | --- | --- |
 | VASP | Structure/input scaffold, POTCAR assembly from `POTCAR.spec` on the cluster, output-marker inspection | INCAR, KPOINTS, the POTCAR set, the job script |
 | CP2K | Coordinate/input scaffold, output-marker inspection | Basis and potential choice, input, job script |
 | LAMMPS | Data/input scaffold, output-marker inspection | Potential, units, atom style, input, job script |
 | GPUMD | Structure/input scaffold, thermo-row inspection | A GPU build, NEP model and species order |
 | ML | Model repository metadata and selection plans | Runtime and checkpoint on the cluster, the script that runs them |
-| LSF over SSH | `queues`, `preview`, `submit`, `status`, `collect`, `cancel`; read-only `remote-inventory` and `scheduler` | The queue and time, chosen by the owner for each job |
-| Slurm over SSH | `queues`, `preview`, `submit`, `status`, `collect`, `cancel`; read-only `remote-inventory` and `scheduler`. Job state and use come from `sacct`, so the cluster needs Slurm accounting | The partition and time, chosen by the owner for each job. Tested against a stand-in scheduler only |
+| LSF over SSH | `queues`, `preview`, `submit`, `status`, `collect`, `cancel`; read-only `remote-inventory` and `scheduler` | The queue and time, chosen by the PI for each job |
+| Slurm over SSH | `queues`, `preview`, `submit`, `status`, `collect`, `cancel`; read-only `remote-inventory` and `scheduler`. Job state and use come from `sacct`, so the cluster needs Slurm accounting | The partition and time, chosen by the PI for each job. Tested against a stand-in scheduler only |
 
-SSH runs in batch mode with strict host-key verification. `mk submit` and `mk cancel` run within the compute allowance the owner sets in chat; a job outside it needs the owner's approval.
+SSH runs in batch mode with strict host-key verification. `mk submit` and `mk cancel` run within the compute allowance the PI sets in chat; a job outside it needs the PI's approval.

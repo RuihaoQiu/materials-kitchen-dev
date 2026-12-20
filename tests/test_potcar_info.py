@@ -1,4 +1,4 @@
-"""A chef reads a library POTCAR's TITEL and ENMAX on record, and nothing else of it."""
+"""An agent reads a library POTCAR's TITEL and ENMAX on record, and nothing else of it."""
 
 import json
 import os

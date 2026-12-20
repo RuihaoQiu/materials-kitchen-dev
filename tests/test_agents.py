@@ -1,4 +1,4 @@
-"""Chef briefs load as Claude Code agents: a bad name or a missing skill is silently ignored."""
+"""Agent briefs load as Claude Code agents: a bad name or a missing skill is silently ignored."""
 
 import re
 from pathlib import Path
@@ -30,8 +30,8 @@ def frontmatter(brief: Path) -> dict[str, str | list[str]]:
     return fields
 
 
-def test_the_brigade_has_its_head_chef_and_station_chefs() -> None:
-    assert {"dft-chef", "head-chef", "md-chef", "ml-chef"} <= {brief.stem for brief in BRIEFS}
+def test_the_team_has_its_research_and_calculation_agents() -> None:
+    assert {"dft-agent", "research-agent", "md-agent", "ml-agent"} <= {brief.stem for brief in BRIEFS}
 
 
 @pytest.mark.parametrize("brief", BRIEFS, ids=lambda brief: brief.stem)

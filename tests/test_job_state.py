@@ -1,4 +1,4 @@
-"""A job's state is a field of its own, a chef can wait for it to end, and previews show use."""
+"""A job's state is a field of its own, an agent can wait for it to end, and previews show use."""
 
 import subprocess
 from unittest.mock import patch

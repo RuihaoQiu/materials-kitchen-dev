@@ -60,7 +60,7 @@ def test_records_the_command_and_a_checksum_of_its_output(submitted) -> None:
     )
 
 
-def test_returns_the_output_to_the_chef(submitted) -> None:
+def test_returns_the_output_to_the_agent(submitted) -> None:
     assert read(submitted, ["grep", "TOTEN", "vasp/OUTCAR"])["output"] == OUTPUT
 
 

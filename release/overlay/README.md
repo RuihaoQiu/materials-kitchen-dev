@@ -18,11 +18,11 @@ Materials Kitchen (MK) is a workspace where AI agents run DFT, molecular dynamic
 
 | Role | Who | Decides |
 | --- | --- | --- |
-| **Owner** | You | The question, the compute allowance, and whether a result is good enough |
-| **Chefs** | AI agents: a head chef, and DFT, MD and ML chefs | Every scientific choice, each with a reason and a source |
+| **PI** | You | The question, the compute allowance, and whether a result is good enough |
+| **Agents** | AI agents: a research agent, and DFT, MD and ML agents | Every scientific choice, each with a reason and a source |
 | **Kitchen** | The `mk` tool | Nothing scientific. It fetches, prepares, submits and records |
 
-The head chef is the agent you talk to. It splits your order into tasks and hands each one to a station chef. It also reviews every result against the outputs before telling you it is done. See [concepts](docs/CONCEPTS.md) for how a task goes.
+The research agent is the agent you talk to. It splits your order into tasks and hands each one to a calculation agent. It also reviews every result against the outputs before telling you it is done. See [concepts](docs/CONCEPTS.md) for how a task goes.
 
 ## Get started
 
@@ -35,25 +35,25 @@ uv sync --locked --all-extras
 claude   # or open the folder in the Claude desktop app
 ```
 
-Then say **"set up the kitchen"**. The head chef takes you as far as you want:
+Then say **"set up the kitchen"**. The research agent takes you as far as you want:
 
 | Level | You add | You can |
 | --- | --- | --- |
 | 1. Look around | nothing more | browse sources and models, plan tasks, prepare inputs |
 | 2. Fetch data | your API keys in `.env` | fetch structures and reference data, saved with their source |
-| 3. Run jobs | an SSH connection to your cluster | have chefs submit jobs within an allowance you set |
+| 3. Run jobs | an SSH connection to your cluster | have agents submit jobs within an allowance you set |
 
 You type every key and password yourself. Running jobs also needs licences for the engines you use, such as VASP. To set things up by hand, see [install and configure](docs/CONFIGURATION.md).
 
 ## Give an order
 
-Ask the head chef the way you would ask a colleague:
+Ask the research agent the way you would ask a colleague:
 
 - "What is the PBE lattice constant and bulk modulus of aluminium? Use VASP."
 - "Relax the Ni(111) surface and give me its surface energy."
 - "Check whether MACE-MP gets the Ti–Al formation energies right, then screen these structures with it."
 
-For an order that needs jobs, the head chef asks you for an allowance: which queues, how many cores and how much time per job, and how many jobs and core-hours per task. It shows the free capacity and its own estimate first. The chefs then submit within that allowance without asking again. Anything outside it waits for your yes.
+For an order that needs jobs, the research agent asks you for an allowance: which queues, how many cores and how much time per job, and how many jobs and core-hours per task. It shows the free capacity and its own estimate first. The agents then submit within that allowance without asking again. Anything outside it waits for your yes.
 
 ## What a task leaves behind
 
@@ -66,7 +66,7 @@ Each task has a folder under `.kitchen/tasks/`:
 | `attempts/N/` | Each attempt's inputs and collected outputs, and what changed from the one before |
 | `ledger.jsonl` | Every command, with checksums of the files it read and wrote |
 | `report.md` | What the results show, what was checked and what was not |
-| `review.md` | The head chef's check of the report against the outputs |
+| `review.md` | The research agent's check of the report against the outputs |
 
 `uv run mk task list` lists the tasks with their verdict and cost. A later task can use an earlier one's measured cost as the basis of its estimate.
 
@@ -75,20 +75,20 @@ Each task has a folder under `.kitchen/tasks/`:
 - **Engines:** VASP, CP2K and LAMMPS on an LSF or Slurm cluster, and MACE on CPU ([cluster guide](docs/clusters/GUIDE.md)).
 - **Sources:** Materials Project, AFLOW, COD, ICSD, NOMAD, OpenKIM and others; `uv run mk catalog` lists them.
 - **Models:** MACE, CHGNet, SevenNet and NEP ([remote runtimes](docs/REMOTE-RUNTIMES.md)).
-- **Skills:** 13 guides the chefs read before they work, in [`.agents/skills/`](.agents/skills/). Some end with rules learned from earlier tasks ([playbook](docs/PLAYBOOK.md)).
+- **Skills:** 13 guides the agents read before they work, in [`.agents/skills/`](.agents/skills/). Some end with rules learned from earlier tasks ([playbook](docs/PLAYBOOK.md)).
 
 ## Limits
 
 - The agents run in Claude Code. Other agents that read `AGENTS.md` may work, but are untested.
 - Jobs have run on one LSF cluster. Slurm submission is tested only against a stand-in scheduler.
-- The kitchen checks formats, records facts and enforces your allowance. It does not check the science: that is the chefs' and the head chef's job, and yours.
+- The kitchen checks formats, records facts and enforces your allowance. It does not check the science: that is the agents' and the research agent's job, and yours.
 - The agents can be wrong. Every choice in `decisions.md` has a source you can check, and each report says what was and was not checked.
 
 ## More
 
-- [Concepts](docs/CONCEPTS.md): the roles, the brigade and how a task goes.
+- [Concepts](docs/CONCEPTS.md): the roles, the team and how a task goes.
 - [Commands](docs/COMMANDS.md): every `mk` command.
-- [AGENTS.md](AGENTS.md): the house rules every chef follows.
+- [AGENTS.md](AGENTS.md): the house rules every agent follows.
 - [A worked example](docs/cases/tial-filter.md): an ML potential screens 1013 Ti–Al structures and DFT checks the best of them.
 
 MIT licence; see [LICENSE](LICENSE) and the [third-party notices](docs/THIRD_PARTY_NOTICES.md).

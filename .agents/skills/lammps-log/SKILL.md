@@ -1,6 +1,6 @@
 ---
 name: lammps-log
-description: Search a LAMMPS log.lammps with grep, tail and awk to find whether the run finished, how each minimize and run ended, the last thermo line of each run, averages and drift of any thermo column, neighbor-list and lost-atom problems, and speed. Use when tasting a LAMMPS run, on the remote server or on a collected copy.
+description: Search a LAMMPS log.lammps with grep, tail and awk to find whether the run finished, how each minimize and run ended, the last thermo line of each run, averages and drift of any thermo column, neighbor-list and lost-atom problems, and speed. Use when checking a LAMMPS run, on the remote server or on a collected copy.
 ---
 
 # Reading a LAMMPS log
@@ -77,7 +77,7 @@ grep -E "^Performance|Total wall time" log.lammps
 
 ## Judging and recording
 
-These lines are evidence. Whether the system is equilibrated and the sampling long enough is your decision as the chef. For each conclusion, write in the task's `decisions.md`:
+These lines are evidence. Whether the system is equilibrated and the sampling long enough is your decision as the agent. For each conclusion, write in the task's `decisions.md`:
 
 - the host and path of the log
 - the exact command you ran (with `mk remote-read`, the ledger holds it and a checksum of its output)
@@ -85,7 +85,7 @@ These lines are evidence. Whether the system is equilibrated and the sampling lo
 
 Choose the equilibration window from the output, not in advance. Have the input write thermo lines (and any `fix ave/time` file) from the first step of the run, then set `from` where the column you average (`Volume`, `Lx`, `PotEng`) stops drifting, and say in `decisions.md` which lines showed it.
 
-For example: "Temp over steps 10000–20000 averages 298.8 K with a spread of 7.5 K and no trend, so the sampling window is accepted." Then recook with `mk attempt new --change ... --reason ...` if it is not.
+For example: "Temp over steps 10000–20000 averages 298.8 K with a spread of 7.5 K and no trend, so the sampling window is accepted." Then rerun with `mk attempt new --change ... --reason ...` if it is not.
 
 The scheduler's own report (for LSF, `Successfully completed` in the job's `.out`) only says the process exited normally. Read the job's `.err` file too: MPI and module problems appear there, not in the log.
 

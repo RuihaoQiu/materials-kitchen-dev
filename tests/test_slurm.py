@@ -1,4 +1,4 @@
-"""Cooking on a Slurm cluster: the job request, submit, state, use, cancel and partitions."""
+"""Running on a Slurm cluster: the job request, submit, state, use, cancel and partitions."""
 
 import os
 import subprocess

@@ -7,11 +7,12 @@ from typing import Any
 from materials_kitchen import cooking, task_view, tasks
 
 OUTCOME_NOTE_LIMIT = 300
-CHEF_LINE = re.compile(r"\AChef: *(\S+)")
+# Tasks from before 2026-12-20 name their agent on a "Chef:" line.
+AGENT_LINE = re.compile(r"\A(?:Agent|Chef): *(\S+)")
 
 
 def task_rows(root: Path, task_ids: list[str]) -> list[dict[str, Any]]:
-    """The named tasks, or every task: chef, stage, latest verdict and cost, latest work first."""
+    """The named tasks, or every task: agent, stage, latest verdict and cost, latest work first."""
     for task_id in task_ids:
         tasks.task_folder(root, task_id)  # an unknown ID raises
     shown = task_view.task_list(root)
@@ -25,7 +26,7 @@ def _row(root: Path, shown: dict[str, Any]) -> dict[str, Any]:
     return {
         "task": task_id,
         "goal": shown["goal"],
-        "chef": _chef(tasks.task_folder(root, task_id) / "plan.md"),
+        "agent": _agent(tasks.task_folder(root, task_id) / "plan.md"),
         "stage": shown["stage"],
         "outcome": _latest_outcome(history),
         "jobs": sum("submit" in attempt["actions"] for attempt in history),
@@ -35,8 +36,8 @@ def _row(root: Path, shown: dict[str, Any]) -> dict[str, Any]:
     }
 
 
-def _chef(plan: Path) -> str | None:
-    named = CHEF_LINE.match(plan.read_text(encoding="utf-8")) if plan.is_file() else None
+def _agent(plan: Path) -> str | None:
+    named = AGENT_LINE.match(plan.read_text(encoding="utf-8")) if plan.is_file() else None
     return named[1] if named else None
 
 

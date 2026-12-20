@@ -1,4 +1,4 @@
-"""A recook can take a parent's output where it lies on the cluster, without the round trip."""
+"""A rerun can take a parent's output where it lies on the cluster, without the round trip."""
 
 import json
 import os
@@ -38,7 +38,7 @@ class FinishedCluster(FakeCluster):
 
 @pytest.fixture
 def child(kitchen) -> Path:  # noqa: F811
-    """Attempt 1 submitted; attempt 2 recooked from it, taking its CHGCAR on the cluster."""
+    """Attempt 1 submitted; attempt 2 rerun from it, taking its CHGCAR on the cluster."""
     root, inputs = kitchen
     submit(kitchen)
     attempts.recook(root, TASK, change="bands", reason="fixture", remote_uses=(USE,))

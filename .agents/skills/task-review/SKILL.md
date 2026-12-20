@@ -1,11 +1,11 @@
 ---
-name: taster-review
-description: Review a Materials Kitchen task when the owner asks, or as the head chef checking a finished task - its record, plan, decisions, inputs, outputs and report - against the house rules, the procedure and output skills and the science, and write review.md with a verdict and findings that each name who should act. Use for a review of a plan or inputs before a run, or of results after one.
+name: task-review
+description: Review a Materials Kitchen task when the PI asks, or as the research agent checking a finished task - its record, plan, decisions, inputs, outputs and report - against the house rules, the procedure and output skills and the science, and write review.md with a verdict and findings that each name who should act. Use for a review of a plan or inputs before a run, or of results after one.
 ---
 
 # Reviewing a task
 
-A review answers one question for the owner: can this task go ahead (before a run), or do its results hold (after one)? Work through the sections below in order, skipping what does not apply to the stage, then write `review.md`. Only the owner's request, or the head chef's check of a finished task, starts a review.
+A review answers one question for the PI: can this task go ahead (before a run), or do its results hold (after one)? Work through the sections below in order, skipping what does not apply to the stage, then write `review.md`. Only the PI's request, or the research agent's check of a finished task, starts a review.
 
 ## 0. Scope
 
@@ -40,16 +40,16 @@ EOF
 ```
 
 - The structure traces to a saved source (a `prepare` from the bundle, or `--derived-from`), and the record used is the one the plan names. A bundle's `requested_ids_not_returned` means a requested material did not come back at all; the report should say so. MP's AlphaID form (`mp-aaaaaaft` for `mp-149`) is the same material and is not listed there.
-- Each attempt after the first was made with `mk attempt new --change --reason`, and its change matches what `mk attempt compare TASK PARENT N` shows differs. A mismatch the chef fixed later shows as a `correct` entry in the ledger.
+- Each attempt after the first was made with `mk attempt new --change --reason`, and its change matches what `mk attempt compare TASK PARENT N` shows differs. A mismatch the agent fixed later shows as a `correct` entry in the ledger.
 - An input taken with `--use-remote` (a CHGCAR, a WAVECAR) never appears in the local inputs: its source attempt, output and SHA-256 are under `remote_inputs` in that attempt's `submit` entry (with `origin_attempt` when the source had itself taken the file remotely), and the source attempt's job had ended (its outcome or usage is recorded).
 - A line from an output still on the cluster that `decisions.md` or `report.md` relies on has a `remote-read` entry in the ledger for the command that produced it; read it again with `mk remote-read` and compare the output's SHA-256 if the line decides a criterion.
 - Each finished attempt has an `outcome` whose verdict and note agree with the outputs and the plan's criteria, and a `usage` entry if the job ran on the cluster.
 
 ## 2. The plan
 
-- `plan.md` starts with `Chef: NAME`, states the question and the observable, and has acceptance criteria with numbers.
+- `plan.md` starts with `Agent: NAME`, states the question and the observable, and has acceptance criteria with numbers.
 - The criteria were written before the run: a `record` of `plan.md` comes before the first `submit` in the ledger. If `plan.md` was recorded again after the run, compare the criteria; ones added after the results were seen do not count as acceptance.
-- The engine, the system and the budget are ones the owner chose. A missing allowance, or a job outside it that the owner did not approve, is a finding.
+- The engine, the system and the budget are ones the PI chose. A missing allowance, or a job outside it that the PI did not approve, is a finding.
 
 ## 3. The decisions
 
@@ -59,7 +59,7 @@ EOF
 
 ## 4. The procedure skills
 
-Walk the checklist of each procedure skill that applies against the inputs, and cite its section in the finding: `structure-check` for every structure, `vasp-relaxation`, `vasp-static` or `vasp-bands` for the matching VASP calculation, `equation-of-state` for an E(V) fit, `mlip-choice` for a pretrained potential, and any other procedure skill whose description matches the task. After a failed run, check that the recook followed `vasp-errors` (or the matching engine's guidance): one change, with its reason.
+Walk the checklist of each procedure skill that applies against the inputs, and cite its section in the finding: `structure-check` for every structure, `vasp-relaxation`, `vasp-static` or `vasp-bands` for the matching VASP calculation, `equation-of-state` for an E(V) fit, `mlip-choice` for a pretrained potential, and any other procedure skill whose description matches the task. After a failed run, check that the rerun followed `vasp-errors` (or the matching engine's guidance): one change, with its reason.
 
 ## 5. The outputs (after a run)
 
@@ -92,14 +92,14 @@ For each rule whose "Applies when" fits this task, look for what its "Check" lin
 - **not followed:** the check is missing. This is also a finding, unless `decisions.md` gives a reason that holds.
 - **wrong:** following it gave a worse result, or this task's evidence contradicts it. This is also a finding.
 
-A task can be older than a rule. The attempt's `attempt.json` names the commit it was made with (`kitchen`), and `git show COMMIT:.agents/skills/SKILL/SKILL.md` shows what the chef could read. Mark a rule added later **too new**; it is not a finding.
+A task can be older than a rule. The attempt's `attempt.json` names the commit it was made with (`kitchen`), and `git show COMMIT:.agents/skills/SKILL/SKILL.md` shows what the agent could read. Mark a rule added later **too new**; it is not a finding.
 
 ## Write review.md
 
 Write it in the task folder, in this shape, then record it with `mk attempt record TASK PATH`:
 
 ```markdown
-Reviewer: head chef (review of CHEF's attempt N, before the run | after the run), DATE
+Reviewer: research agent (review of AGENT's attempt N, before the run | after the run), DATE
 
 # Review: TASK, attempt N
 
@@ -113,7 +113,7 @@ Two or three sentences on why, naming the findings that decide it.
 
 ## Findings, most consequential first
 
-### 1. What is wrong, in a few words (who acts: CHEF or owner)
+### 1. What is wrong, in a few words (who acts: AGENT or PI)
 
 - The evidence, with file and line (`INCAR:13`, `decisions.md:21`) or the command and output line.
 - The consequence for the result.
@@ -134,18 +134,18 @@ Two or three sentences on why, naming the findings that decide it.
 ## Kitchen feedback
 ```
 
-For each finding, say whether it is a demonstrated flaw or a detail the record leaves open, and mark any behaviour you recall rather than checked as "unverified". A finding the owner must decide (scope, cost, an extra run) names the owner, not a chef.
+For each finding, say whether it is a demonstrated flaw or a detail the record leaves open, and mark any behaviour you recall rather than checked as "unverified". A finding the PI must decide (scope, cost, an extra run) names the PI, not an agent.
 
 The cause says where a fix belongs. Choose one:
 
-- **brief:** the order, the house rules or the chef's brief left it open or said it wrongly.
+- **brief:** the order, the house rules or the agent's brief left it open or said it wrongly.
 - **skill:** the guidance for this work is missing or wrong.
 - **kitchen:** MK's code.
 - **cluster:** the queue, the build or the storage.
-- **agent:** the guidance was there and the chef, or an earlier review, did not follow it.
+- **agent:** the guidance was there and the agent, or an earlier review, did not follow it.
 
-Under **Rules**, write "None applies" if none does. Under **Proposed rules**, give at most two, each with the six fields of `docs/PLAYBOOK.md`, and only for a lesson another task could meet again; "None" is a good answer. It becomes a rule only when the owner adds it to the skill.
+Under **Rules**, write "None applies" if none does. Under **Proposed rules**, give at most two, each with the six fields of `docs/PLAYBOOK.md`, and only for a lesson another task could meet again; "None" is a good answer. It becomes a rule only when the PI adds it to the skill.
 
-Under **Kitchen feedback**, list anything in MK that got in the way, not scientific findings. The owner can send it to MK's maintainers.
+Under **Kitchen feedback**, list anything in MK that got in the way, not scientific findings. The PI can send it to MK's maintainers.
 
 Draws on the [AtomisticSkills peer-review skill](https://github.com/learningmatter-mit/AtomisticSkills/blob/0aee5ec716616344a5420af74a6c43cf92fdc9ce/skills/general-peer-review/SKILL.md) (MIT), rewritten for MK's tasks and records.

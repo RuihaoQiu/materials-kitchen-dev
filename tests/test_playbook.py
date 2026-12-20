@@ -11,7 +11,7 @@ RULES_SECTION = re.compile(r"^## Rules from experience\n(.*?)(?=^## |\Z)", re.MU
 RULE = re.compile(r"^### (.+?)\n(.*?)(?=^### |\Z)", re.MULTILINE | re.DOTALL)
 FIELD = re.compile(r"^- \*\*(.+?):\*\* (.+)$", re.MULTILINE)
 FIELD_NAMES = ["Applies when", "Do", "Why", "Check", "Evidence", "Origin"]
-ORIGIN = re.compile(r"benchmark \(.+\)|owner's work|literature")
+ORIGIN = re.compile(r"benchmark \(.+\)|PI's work|literature")
 
 
 def playbook_rules() -> list[tuple[str, str, dict[str, str]]]:

@@ -1,4 +1,4 @@
-"""Files the chef derives from saved bundles (a scan, a series, one file of many structures)."""
+"""Files the agent derives from saved bundles (a scan, a series, one file of many structures)."""
 
 import hashlib
 import json
@@ -53,7 +53,7 @@ def save_nist(capsys: pytest.CaptureFixture) -> str:
 
 def write_structures(root: Path) -> Path:
     path = tasks.attempt_folder(root, TASK, 1) / "inputs" / "structures.extxyz"
-    path.write_text("frames written by the chef's script\n")
+    path.write_text("frames written by the agent's script\n")
     return path
 
 

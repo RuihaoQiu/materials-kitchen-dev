@@ -1,4 +1,4 @@
-"""Recooking: a new attempt starts from its parent's inputs, and attempts can be compared."""
+"""Reruns: a new attempt starts from its parent's inputs, and attempts can be compared."""
 
 import json
 from pathlib import Path

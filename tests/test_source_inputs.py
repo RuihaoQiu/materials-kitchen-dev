@@ -156,7 +156,7 @@ def test_preparing_again_names_the_option_that_replaces_the_structure(root: Path
     assert "--replace" in usage_error(capsys, "prepare", "vasp", bundle, "--task", TASK)
 
 
-def test_replace_rewrites_the_structure_and_keeps_the_chefs_files(root: Path, capsys) -> None:
+def test_replace_rewrites_the_structure_and_keeps_the_agents_files(root: Path, capsys) -> None:
     bundle = save_uploaded_cif(root, capsys)
     run(capsys, "prepare", "vasp", bundle, "--task", TASK)
     incar = inputs(root) / "vasp" / "INCAR"

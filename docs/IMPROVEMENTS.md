@@ -1,5 +1,7 @@
 # Improvements
 
+Entries from before 2026-12-20 use the old role names: owner (now PI), head chef (research agent), DFT, MD and ML chef (DFT, MD and ML agent), verifier (verification agent), `taster-review` (`task-review`), and recook (rerun).
+
 The to-do list and record of fixes for both halves of the system: the **kitchen** (MK's code) and the **agent** (its instructions in `AGENTS.md`, `docs/` and skills). See the "Improving the kitchen" rules in [DEVELOPING.md](DEVELOPING.md).
 
 1. Using MK on a task, note any friction in the task's `report.md` and add it here under **Open**.

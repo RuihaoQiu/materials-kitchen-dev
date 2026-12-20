@@ -72,7 +72,7 @@ def test_collecting_other_files_records_no_usage(kitchen) -> None:  # noqa: F811
     assert usage_entries(root) == []
 
 
-# The chef's verdict on an attempt
+# The agent's verdict on an attempt
 
 
 @pytest.fixture

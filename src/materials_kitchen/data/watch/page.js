@@ -32,7 +32,7 @@ const ACTIONS = {
   attempt: "Started the attempt",
   source: "Saved data from a source",
   prepare: "Prepared input from a structure",
-  record: "Recorded a file the chef wrote",
+  record: "Recorded a file the agent wrote",
   add: "Added a saved file",
   "copy-inputs": "Copied the earlier attempt's input",
   "use-output": "Put a collected output in place",
@@ -193,7 +193,7 @@ function files(view, attempt, kind) {
 const line = (...children) => el("p", {}, children);
 const soft = (text) => el("p", { class: "soft" }, text);
 
-// The queues the chef could choose from when it last previewed the job, its choice marked.
+// The queues the agent could choose from when it last previewed the job, its choice marked.
 function queueTable(preview) {
   const head = ["Queue", "Free cores", "Idle nodes", "Waiting jobs", "Longest run"];
   const rows = preview.queues.map((row) => {
@@ -400,7 +400,7 @@ function showList(rows) {
   main.replaceChildren(
     el("h1", {}, "Tasks"),
     ...(rows.length ? groups.map(group)
-      : [soft("No tasks yet. Ask the head chef for a calculation, and it appears here.")]));
+      : [soft("No tasks yet. Ask the research agent for a calculation, and it appears here.")]));
 }
 
 async function ask(path) {

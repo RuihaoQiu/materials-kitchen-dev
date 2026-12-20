@@ -15,7 +15,7 @@ TEXT_LIMIT_BYTES = 64 * 1024
 API_SETTING = "_"
 SCRIPTS = "scripts"
 FILE_KINDS = ("inputs", "outputs", SCRIPTS)
-# Licensed VASP data: shown nowhere, even on the owner's own computer.
+# Licensed VASP data: shown nowhere, even on the PI's own computer.
 LICENSED_NAMES = ("POTCAR",)
 PREPARING = ("source", "prepare", "record", "add", "copy-inputs", "use-output", "use-remote")
 # The last of these on an attempt's record decides its stage.
@@ -164,7 +164,7 @@ def _expected_end(estimate: dict[str, Any] | None, status: dict[str, Any] | None
 
 
 def _add_inherited_sources(shown: list[dict[str, Any]]) -> None:
-    """Give a recook its parent's sources too. A parent always has the lower number."""
+    """Give a rerun its parent's sources too. A parent always has the lower number."""
     sources: dict[int, list[dict[str, Any]]] = {}
     for attempt in shown:
         attempt["sources"] = sources.get(attempt["derived_from"], []) + attempt["sources"]
@@ -221,7 +221,7 @@ def _problems(shown: list[dict[str, Any]]) -> list[dict[str, Any]]:
 
 
 def _problem(attempt: dict[str, Any]) -> str | None:
-    """Why an attempt went wrong: the chef's verdict, or the job's end until there is one."""
+    """Why an attempt went wrong: the agent's verdict, or the job's end until there is one."""
     if attempt["outcome"]:
         return attempt["outcome"]["note"] if attempt["outcome"]["verdict"] == FAILED else None
     state = attempt["status"] and attempt["status"]["state"]
@@ -236,6 +236,6 @@ def _notes(folder: Path) -> list[str]:
 
 
 def _is_written(folder: Path, name: str) -> bool:
-    """Whether the chef has written the note; a new task holds its empty template."""
+    """Whether the agent has written the note; a new task holds its empty template."""
     path = folder / name
     return path.is_file() and path.read_text(encoding="utf-8") != tasks.TASK_NOTES[name]

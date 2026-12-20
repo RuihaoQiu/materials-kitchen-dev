@@ -1,6 +1,6 @@
 ---
 name: vasp-outcar
-description: Search a VASP OUTCAR with grep, tail and awk to find whether the run finished, how its electronic and ionic loops ended, and its last energies, forces, stress and magnetization. Use when tasting a VASP run, on the remote server or on a collected copy.
+description: Search a VASP OUTCAR with grep, tail and awk to find whether the run finished, how its electronic and ionic loops ended, and its last energies, forces, stress and magnetization. Use when checking a VASP run, on the remote server or on a collected copy.
 ---
 
 # Reading a VASP OUTCAR
@@ -107,13 +107,13 @@ grep -E "Elapsed time|Total CPU time" OUTCAR
 
 ## Judging and recording
 
-These lines are evidence. Whether the run is converged, and what to change next, is your decision as the chef. For each conclusion, write in the task's `decisions.md`:
+These lines are evidence. Whether the run is converged, and what to change next, is your decision as the agent. For each conclusion, write in the task's `decisions.md`:
 
 - the host and path of the OUTCAR
 - the exact command you ran (with `mk remote-read`, the ledger holds it and a checksum of its output)
 - the lines you relied on
 
-For example: "Ionic step 12 used all 60 electronic steps and VASP printed `EDIFF was not reached`, so attempt 3 raises NELM and changes ALGO." Then recook with `mk attempt new --change ... --reason ...`.
+For example: "Ionic step 12 used all 60 electronic steps and VASP printed `EDIFF was not reached`, so attempt 3 raises NELM and changes ALGO." Then rerun with `mk attempt new --change ... --reason ...`.
 
 A read outside `mk remote-read` (an `awk` over SSH) leaves no record but `decisions.md`.
 

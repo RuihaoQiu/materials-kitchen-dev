@@ -1,4 +1,4 @@
-"""Tasks as recipes: attempts, lineage and an append-only ledger of kitchen actions."""
+"""Tasks: attempts, lineage and an append-only ledger of kitchen actions."""
 
 import hashlib
 import json
