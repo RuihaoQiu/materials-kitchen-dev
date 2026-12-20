@@ -9,8 +9,8 @@ For the research agent. A study is a chain of kitchen tasks with a literature re
 
 | Agent | Give it | It returns |
 | --- | --- | --- |
-| `literature-agent` | One question, the materials, and how many papers | The review, each claim with its source sentence |
-| `data-agent` | What the collection is for, its limits and any rule you decided | A test set or candidate pool, with a source for every row |
+| `literature-agent` | One question, the materials, and how many papers | The review, each claim with its place in the source |
+| `data-agent` | What the collection is for, its size and limits, the selection rule, and who gets a material that both the test set and the pool want | A test set or candidate pool, with a source for every row |
 | `dft-agent`, `md-agent`, `ml-agent` | A task, as for any order | Calculations, with a report |
 | `verification-agent` | Only the study ID, the allowance and where to stop | An independent check of the finished study |
 
@@ -31,7 +31,7 @@ Tell the PI which route you chose and why, in a line. They can overrule it.
 The PI decides three times: the target (stage 3), the hypotheses with the plan and budget (stage 5), and the verdict (stage 8). Between those, carry on without asking, but come back early when something happens that the plan did not foresee.
 
 1. **Open it.** `uv run mk study new ID --direction "the PI's words"` makes the folder with its notes. Open every task of the study with `mk task new TASK --study ID`, so its cost and its result are counted. `uv run mk study show ID` lists them, failures included.
-2. **Read** before narrowing anything. Start `literature-agent` on the direction, or several at once on separate questions, and save what it returns as `review.md`, unchanged.
+2. **Read** before narrowing anything. Start `literature-agent` on the direction, or several at once on separate questions, and save what it returns as `literature.md`, unchanged.
    - Then read the three to five papers it names for you, in full. A summary is not enough for the papers the study rests on; note under the review where you read one differently.
    - Tell the PI which papers nobody could open; they can put PDFs in the uploads folder.
    - Grep the earlier tasks too. An odd result of our own is a good source of questions.

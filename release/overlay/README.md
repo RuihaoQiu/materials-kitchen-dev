@@ -22,7 +22,7 @@ Materials Kitchen (MK) is a workspace where AI agents run DFT, molecular dynamic
 | **Agents** | AI agents: a research agent, and DFT, MD and ML agents | Every scientific choice, each with a reason and a source |
 | **Kitchen** | The `mk` tool | Nothing scientific. It fetches, prepares, submits and records |
 
-The research agent is the agent you talk to. It splits your order into tasks and hands each one to a calculation agent. It also reviews every result against the outputs before telling you it is done. See [concepts](docs/CONCEPTS.md) for how a task goes.
+You talk to the research agent. It splits your order into tasks and hands each one to a calculation agent. It also reviews every result against the outputs before telling you it is done. See [concepts](docs/CONCEPTS.md) for how a task goes.
 
 ## Get started
 
@@ -81,7 +81,7 @@ Each task has a folder under `.kitchen/tasks/`:
 
 - The agents run in Claude Code. Other agents that read `AGENTS.md` may work, but are untested.
 - Jobs have run on one LSF cluster. Slurm submission is tested only against a stand-in scheduler.
-- The kitchen checks formats, records facts and enforces your allowance. It does not check the science: that is the agents' and the research agent's job, and yours.
+- The kitchen checks formats, records facts and enforces your allowance. It does not check the science: that is the agents' job, and yours.
 - The agents can be wrong. Every choice in `decisions.md` has a source you can check, and each report says what was and was not checked.
 
 ## More

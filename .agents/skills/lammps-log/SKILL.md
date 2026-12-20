@@ -77,7 +77,7 @@ grep -E "^Performance|Total wall time" log.lammps
 
 ## Judging and recording
 
-These lines are evidence. Whether the system is equilibrated and the sampling long enough is your decision as the agent. For each conclusion, write in the task's `decisions.md`:
+These lines are evidence. Whether the system is equilibrated and the sampling long enough is your decision. For each conclusion, write in the task's `decisions.md`:
 
 - the host and path of the log
 - the exact command you ran (with `mk remote-read`, the ledger holds it and a checksum of its output)

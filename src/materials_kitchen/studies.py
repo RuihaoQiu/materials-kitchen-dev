@@ -18,11 +18,11 @@ FREEZE = "freeze"
 FROZEN_COPIES = "frozen"
 # Note templates give structure only; every entry in them is the agent's to write.
 STUDY_NOTES = {
-    "review.md": """# Literature review
+    "literature.md": """# Literature review
 
 ## What is known
-<!-- Each claim from a paper: the link, the sentence it rests on, and how the paper was read
-(full text or abstract only). -->
+<!-- Each claim from a paper: the link, its place in the paper, and how the paper was read
+(full text, sections or abstract only). -->
 
 ## Where papers disagree
 

@@ -19,7 +19,7 @@ Form your own numbers before you read anyone's conclusions.
 3. **Recompute** from the raw outputs, with your own script and not the study's: the model's error on the test structures, its error on the selected candidates, the hit rate, and the value behind each hypothesis. Read the study's scripts afterwards, to explain a difference.
 4. **Test the main claims by a different route**, within the allowance: another functional, code or model, a denser mesh, a larger cell, or a competing phase the study left out. Say what result would overturn the claim before you run it. Rerunning the same inputs shows only that they repeat. Without an allowance, say which run you would have done.
 5. Now read `findings.md` and compare it with your numbers, claim by claim.
-6. **Check the sources:** open the papers behind the target, the baseline and each hypothesis, and see whether they say what `review.md` says.
+6. **Check the sources:** open the papers behind the target, the baseline and each hypothesis, and see whether they say what `literature.md` says.
 
 ## What to look for
 

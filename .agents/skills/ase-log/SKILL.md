@@ -52,7 +52,7 @@ The logs cannot tell you which model, which versions, or whether the run converg
 
 ## Judging and recording
 
-These lines are evidence. Whether the run converged and the result holds is your decision as the agent. For each conclusion, write in the task's `decisions.md` the host and path of the log, the exact command you ran and the lines you relied on. Then rerun with `mk attempt new --change ... --reason ...` if needed.
+These lines are evidence. Whether the run converged and the result holds is your decision. For each conclusion, write in the task's `decisions.md` the host and path of the log, the exact command you ran and the lines you relied on. Then rerun with `mk attempt new --change ... --reason ...` if needed.
 
 ## Rules from experience
 

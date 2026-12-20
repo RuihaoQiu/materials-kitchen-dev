@@ -8,7 +8,7 @@ import pytest
 from materials_kitchen import cli, storage, studies, tasks
 
 STUDY = "gap-search"
-NOTES = ("review.md", "target.md", "plan.md", "register.md", "findings.md", "verification.md")
+NOTES = ("literature.md", "target.md", "plan.md", "register.md", "findings.md", "verification.md")
 
 
 @pytest.fixture

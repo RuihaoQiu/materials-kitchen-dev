@@ -107,7 +107,7 @@ grep -E "Elapsed time|Total CPU time" OUTCAR
 
 ## Judging and recording
 
-These lines are evidence. Whether the run is converged, and what to change next, is your decision as the agent. For each conclusion, write in the task's `decisions.md`:
+These lines are evidence. Whether the run is converged, and what to change next, is your decision. For each conclusion, write in the task's `decisions.md`:
 
 - the host and path of the OUTCAR
 - the exact command you ran (with `mk remote-read`, the ledger holds it and a checksum of its output)
