@@ -167,6 +167,7 @@
 
   .demo { margin: 44px 0 0; }
   .demo img { display: block; width: 100%; height: auto; }
+  .demo.small { max-width: 600px; margin: 0 0 40px; }
   .demo figcaption { font-size: 14px; color: var(--muted); margin: 10px 2px 0; }
 
   .bars { display: grid; grid-template-columns: max-content 1fr; gap: 8px 14px; align-items: center; max-width: 640px; margin-top: 18px; font-size: 15px; }
@@ -251,8 +252,8 @@
       <a class="btn" href="kitchen-concept.html">Interactive map</a>
     </div>
     <figure class="demo">
-      <img src="images/live-steps.svg" width="800" height="412" alt="How a task runs, step by step: plan, structure, input, resources, run, results and analysis, with the real numbers of an aluminium calculation">
-      <figcaption>Drawn from the record of a real task, the lattice constant and bulk modulus of aluminium. <code>mk watch</code> shows these steps live for every task.</figcaption>
+      <img src="images/team.svg" width="800" height="472" alt="The team at work on a study: you bring a question, the literature agent reads, you agree a target, the data agent sets a test aside, you approve the plan, the ML and DFT agents compute, the verification agent checks, and you give the verdict">
+      <figcaption>How the team takes on an open question. The numbers are real, but they come from separate tasks and trials, not from one study.</figcaption>
     </figure>
     <div class="stats" data-play>
       <div class="stat" data-step><b><span data-count>32</span> of 34</b><span>VASPBench tasks solved on release v0, <a href="#limits">with limits</a></span></div>
@@ -409,6 +410,10 @@
     <p class="kicker">A worked example</p>
     <h2>One order, start to finish.</h2>
     <p class="intro">A real task from the third test round, <code>al-eos-mace</code>. It shows a sound run with an unwelcome answer, and what the project changed because of it.</p>
+    <figure class="demo small">
+      <img src="images/live-steps.svg" width="800" height="412" alt="How a task runs, step by step: plan, structure, input, resources, run, results and analysis, with the real numbers of an aluminium calculation">
+      <figcaption>The seven steps of one calculation, drawn from the DFT task this order builds on. <code>mk watch</code> shows these steps live for every task.</figcaption>
+    </figure>
     <dl class="trace">
       <dt class="o" data-play data-step>Order</dt>
       <dd data-play data-step>
