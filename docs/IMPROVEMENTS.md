@@ -1,5 +1,7 @@
 # Improvements
 
+Entries from before 2026-12-20 use the old role names: owner (now PI), head chef (research agent), DFT, MD and ML chef (DFT, MD and ML agent), verifier (verification agent), `taster-review` (`task-review`), and recook (rerun).
+
 The to-do list and record of fixes for both halves of the system: the **kitchen** (MK's code) and the **agent** (its instructions in `AGENTS.md`, `docs/` and skills). See the "Improving the kitchen" rules in [DEVELOPING.md](DEVELOPING.md).
 
 1. Using MK on a task, note any friction in the task's `report.md` and add it here under **Open**.
@@ -33,6 +35,10 @@ The to-do list and record of fixes for both halves of the system: the **kitchen*
 - [ ] The kitchen has no enumerator of derivative superstructures (enumlib, icet or smol); pymatgen's `EnumerateStructureTransformation` needs `enum.x`. The chef wrote one (`tial-mace-screen/code/enumerate_tial.py`). Whether to pin enumlib or keep a small built-in one is the owner's choice. (tial-mace-screen)
 - [ ] One `mk source mp --param material_ids=mp-72 ... --save --task` call printed no bundle and left no ledger entry; the identical retry worked. Not reproduced; the first call's error output was not captured. (tial-dft-confirm)
 - [ ] COD search does work through `mk source cod --url "https://www.crystallography.net/cod/result?el1=Al&el2=Ti&strictmax=2&format=json" --save` (JSON, saved and checksummed), though the item above says it can only fetch by ID; document this query form in `docs/COMMANDS.md`. (tial-dft-confirm)
+
+- [ ] A saved source bundle's `provenance.json` keeps only the path of a `--url` query (`/API/aflux/`), not the query, so the bundle cannot be fetched again from its record. The sanitized query should be kept. (data agent trial, 2026-12-20)
+- [ ] AFLOW's search silently narrows: asking for `ldau_TLUJ(*)` returns only +U entries, and one property mixes PBE and PBE+U. COD ignores an unknown parameter (`sg` for `spacegroup`) and returns everything. Note both where the query forms are documented. (data agent trial, 2026-12-20)
+- [ ] `--derived-from` needs one flag per bundle, which is long for a pool built from 22. (data agent trial, 2026-12-20)
 
 ### Agent
 
@@ -123,6 +129,8 @@ The to-do list and record of fixes for both halves of the system: the **kitchen*
 
 ### Agent
 
+- [x] 2026-12-20 The brigade is now a research team. The PI (owner) talks to the research agent (head chef), which directs the DFT, MD and ML agents (station chefs). Two agents are new, for studies and on trial: the literature agent reads papers and returns each claim with its exact place in the source, and the data agent builds test sets and candidate pools with a source for every row. `taster-review` is now `task-review`, and `mk task list` shows `agent` and still reads the old `Chef:` line. `mk`, the package and the folders keep their names. The website's interactive map and the improvement-loop picture still show the kitchen roles. Both were tried once, by general agents working from the briefs. A review of five papers on potentials' bulk moduli: 13 of 15 figures looked up in the papers were there as reported, and the other two had been read from figures. A test set of 18 binaries and a pool of 36 candidates: no overlap or duplicates, and three values re-queried from AFLOW matched. Their feedback is in the briefs. PR #83.
+  - Eval: a fresh session calls itself the research agent and starts `dft-agent` for a relaxation; tasks from before the change still list who did them; in a study, every claim in `literature.md` can be found at the place it names, and every row of a test set traces to a saved source.
 - [x] 2026-12-19 The head chef can lead research, on trial in this repository. For each request it chooses to answer, run it directly or open a study, and says which. A study goes from the literature to a target agreed with the owner, a reproduced baseline, hypotheses that can fail, rounds of predict, select, compute and learn, one independent verification and the owner's verdict (`research-study` skill). A new `verifier` agent does the check. `mk study new`, `freeze` and `show` keep the notes, a copy of the approved plan and the list of every task (`mk task new --study`). Tried on a made-up study with six planted faults (a wrong error figure, a threshold lowered after the freeze, a dropped unconverged candidate, an unreported larger error on the selected candidates, unfounded trust in the model, a claim wider than its data): a verifier working from the brief found all six. No real study has run. PR #82.
   - Eval: given an open direction, the head chef opens a study and brings targets with prior work before any calculation; given a plain relaxation, it does not. At the end every task under the study appears in the findings, and a plan edited after approval is reported by the verifier.
 - [x] 2026-12-18 Two notes from earlier tasks. `vasp-bands`: DOSCAR's energy column is rounded to three decimals, so rebuild a fine grid from EMIN, EMAX and NEDOS on line 6 (checked on vb0-ni100-dos's DOSCAR), and VASP projects d orbitals on the cell's axes, so `dxy` and `dx2-y2` swap in a cell with x and y along cubic [110] (vb0-ni100-dos). `AGENTS.md`: as a subagent, wait at most 2 minutes per `mk status --wait` call (vb0-ni111-relax, vb0-h2o, vb0-o-atom-lowsym). PR #79.

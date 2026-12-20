@@ -4,7 +4,7 @@ Some skills in `.agents/skills/` adapt material from other projects. Their licen
 
 ## AtomisticSkills
 
-<https://github.com/learningmatter-mit/AtomisticSkills>, adapted in parts of `general-property-units`, `mlip-choice`, `equation-of-state` and `taster-review`.
+<https://github.com/learningmatter-mit/AtomisticSkills>, adapted in parts of `general-property-units`, `mlip-choice`, `equation-of-state` and `task-review`.
 
 ```
 MIT License

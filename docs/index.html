@@ -248,7 +248,7 @@
     <div class="stats" data-play>
       <div class="stat" data-step><b><span data-count>32</span> of 34</b><span>VASPBench tasks solved on release v0, <a href="#limits">with limits</a></span></div>
       <div class="stat" data-step><b><span data-count>45</span></b><span>tasks run and recorded on a real cluster</span></div>
-      <div class="stat" data-step><b><span data-count>56</span></b><span>pull requests merged, each approved by the owner</span></div>
+      <div class="stat" data-step><b><span data-count>56</span></b><span>pull requests merged, each approved by the PI</span></div>
       <div class="stat" data-step><b><span data-count>13</span></b><span>skills the agents read before they work</span></div>
     </div>
     <p class="asof">Counts as of 11 December 2026, eight days after the first commit.</p>
@@ -284,17 +284,17 @@
   <div class="wrap">
     <p class="kicker">Who does what</p>
     <h2>Four roles, with one rule: the tools never decide the science.</h2>
-    <p class="intro">The project is called a kitchen because the split is the same as in one. The owner orders, the chefs cook, and the kitchen is the equipment.</p>
+    <p class="intro">It works like a small research lab. You are the PI, the agents do the research, and the kitchen is the toolkit they share.</p>
     <div class="grid g4" data-play>
       <div class="card role owner" data-step>
         <p class="who">You</p>
-        <h3>Owner</h3>
+        <h3>PI</h3>
         <p>Sets the goal and the compute allowance, and merges every change.</p>
       </div>
       <div class="card role chef" data-step>
         <p class="who">AI agents</p>
-        <h3>Chefs</h3>
-        <p>A head chef splits the order and reviews results. DFT, MD and ML chefs make every scientific choice and write down why.</p>
+        <h3>Agents</h3>
+        <p>A research agent splits the order and reviews results. DFT, MD and ML agents make every scientific choice and write down why.</p>
       </div>
       <div class="card role kitchen" data-step>
         <p class="who">The <code>mk</code> tool</p>
@@ -304,7 +304,7 @@
       <div class="card role builder" data-step>
         <p class="who">An AI on the project itself</p>
         <h3>Builder</h3>
-        <p>Proposes test rounds, reads what went wrong, and fixes the kitchen or the chefs' instructions as pull requests.</p>
+        <p>Proposes test rounds, reads what went wrong, and fixes the kitchen or the agents' instructions as pull requests.</p>
       </div>
     </div>
   </div>
@@ -318,9 +318,9 @@
     <div class="cycle" data-play style="--gap: 350ms">
     <div class="grid loop">
       <div class="step" data-step><span class="n">01</span><h3>Propose</h3><p>The builder writes test cases, each with its checks, before anything runs.</p></div>
-      <div class="step" data-step><span class="n">02</span><h3>Run</h3><p>Chefs plan, prepare, submit within the allowance and taste the results.</p></div>
+      <div class="step" data-step><span class="n">02</span><h3>Run</h3><p>Agents plan, prepare, submit within the allowance and check the results.</p></div>
       <div class="step" data-step><span class="n">03</span><h3>Record</h3><p>The kitchen logs every fetch, input, job and read, with checksums.</p></div>
-      <div class="step" data-step><span class="n">04</span><h3>Review</h3><p>The head chef checks each report against the outputs and names who must act.</p></div>
+      <div class="step" data-step><span class="n">04</span><h3>Review</h3><p>The research agent checks each report against the outputs and names who must act.</p></div>
       <div class="step" data-step><span class="n">05</span><h3>Fix</h3><p>Tool problems become code with a failing test first. Agent problems become rules.</p></div>
       <div class="step" data-step><span class="n">06</span><h3>Merge</h3><p>You review and merge. Each fix says what a later round should see.</p></div>
     </div>
@@ -344,18 +344,18 @@
       <dt class="o" data-play data-step>Order</dt>
       <dd data-play data-step>
         <blockquote>"The same for Al with MACE-MP, compared with case 2."</blockquote>
-        <p style="margin-top:10px">Case 2 was the DFT chef's equation of state of aluminium with PBE. The owner approved 4 core-hours for the round; this task's share was 1.0.</p>
+        <p style="margin-top:10px">Case 2 was the DFT agent's equation of state of aluminium with PBE. The PI approved 4 core-hours for the round; this task's share was 1.0.</p>
       </dd>
       <dt class="c" data-play data-step>Plan</dt>
       <dd data-play data-step>
-        <p>The ML chef wrote its acceptance criteria before preparing any input:</p>
+        <p>The ML agent wrote its acceptance criteria before preparing any input:</p>
         <ul>
           <li>the job finishes, and the model checkpoint's checksum is verified when it loads;</li>
           <li>the nine volumes are the same as in the PBE scan, to 10⁻⁶ Å³ per atom;</li>
           <li>the energy minimum sits inside the scan, and two equation-of-state forms agree within 0.5 GPa.</li>
         </ul>
       </dd>
-      <dt class="k" data-play data-step>Cook</dt>
+      <dt class="k" data-play data-step>Run</dt>
       <dd data-play data-step>
         <p>One job on the cluster, using 0.052 of the 1.0 core-hours. The ledger holds 12 entries: prepare, submit, a read on the cluster, collect, the scheduler's usage and the outcome, each with checksums.</p>
       </dd>
@@ -375,11 +375,11 @@
           <span>PBE</span><span class="track"><i style="--v: 77.8; --c: var(--green-fill)"></i><b>77.8 GPa</b></span>
           <span>MACE-MP-0b3</span><span class="track"><i style="--v: 58.4; --c: var(--brown-fill)"></i><b>58.4 GPa</b></span>
         </div>
-        <p style="margin-top:10px">The chef's report: the lattice constant is usable with a known bias, and the model is a quarter too soft.</p>
+        <p style="margin-top:10px">The agent's report: the lattice constant is usable with a known bias, and the model is a quarter too soft.</p>
       </dd>
       <dt class="c" data-play data-step>Review</dt>
       <dd data-play data-step>
-        <p>The head chef refitted the collected energies itself and got the same numbers. It raised two findings, neither about the result:</p>
+        <p>The research agent refitted the collected energies itself and got the same numbers. It raised two findings, neither about the result:</p>
         <ul>
           <li>the PBE reference file was read from another task without being logged;</li>
           <li>the run was recorded as "passed", which reads oddly for a model that misses by a quarter.</li>
@@ -387,7 +387,7 @@
       </dd>
       <dt class="b" data-play data-step>Fix</dt>
       <dd data-play data-step>
-        <p>Three changes, merged by the owner:</p>
+        <p>Three changes, merged by the PI:</p>
         <ul>
           <li><strong>Kitchen:</strong> a file read from another task can now be logged with its checksum (<a href="https://github.com/RuihaoQiu/materials-kitchen-dev/pull/47">#47</a>).</li>
           <li><strong>House rule:</strong> a sound run that shows a method missing is "passed", with the finding in its note (<a href="https://github.com/RuihaoQiu/materials-kitchen-dev/pull/48">#48</a>).</li>
@@ -400,9 +400,9 @@
 
 <section id="example-tial">
   <div class="wrap">
-    <p class="kicker">A second example, two chefs</p>
+    <p class="kicker">A second example, two agents</p>
     <h2>Can a machine-learning model pick candidates for DFT?</h2>
-    <p class="intro">A chain of two tasks on titanium–aluminium alloys, <code>tial-mace-screen</code> and <code>tial-dft-confirm</code>. A universal ML potential screens a thousand structures, the DFT chef checks the best of them, and the head chef reviews both. The answer was no, and the kitchen showed it plainly.</p>
+    <p class="intro">A chain of two tasks on titanium–aluminium alloys, <code>tial-mace-screen</code> and <code>tial-dft-confirm</code>. A universal ML potential screens a thousand structures, the DFT agent checks the best of them, and the research agent reviews both. The answer was no, and the kitchen showed it plainly.</p>
     <div class="score" data-play>
       <div class="card" data-step><b><span data-count>1013</span></b><span>structures relaxed with MACE</span></div>
       <div class="card" data-step><b><span data-count>27</span></b><span>sent to DFT</span></div>
@@ -412,12 +412,12 @@
     <dl class="trace">
       <dt class="o" data-play data-step>Order</dt>
       <dd data-play data-step>
-        <p>Screen Ti–Al with a machine-learning potential, confirm the best candidates with DFT, and compare with experiment. The owner chose the system and approved MACE as the filter.</p>
-        <p>The allowance, approved with <q>Yes, approve it</q>: queue <code>v3-64</code> only, at most 12 cores and 2 hours per job, one job per chef at a time; the ML chef at most 4 jobs and 22 core-hours, the DFT chef at most 5 jobs and 45, stopping to ask above 40.</p>
+        <p>Screen Ti–Al with a machine-learning potential, confirm the best candidates with DFT, and compare with experiment. The PI chose the system and approved MACE as the filter.</p>
+        <p>The allowance, approved with <q>Yes, approve it</q>: queue <code>v3-64</code> only, at most 12 cores and 2 hours per job, one job per agent at a time; the ML agent at most 4 jobs and 22 core-hours, the DFT agent at most 5 jobs and 45, stopping to ask above 40.</p>
       </dd>
       <dt class="c" data-play data-step>Plan</dt>
       <dd data-play data-step>
-        <p>Before any DFT, the ML chef fixed how the filter would be judged and how candidates would be picked:</p>
+        <p>Before any DFT, the ML agent fixed how the filter would be judged and how candidates would be picked:</p>
         <ul>
           <li>every phase on the DFT hull must lie inside MACE's selection window (recall);</li>
           <li>MACE's ranking of hull distances must correlate with DFT's: Spearman 0.7 or more works, below 0.5 fails;</li>
@@ -426,11 +426,11 @@
       </dd>
       <dt class="k" data-play data-step>Screen</dt>
       <dd data-play data-step>
-        <p>The ML chef enumerated 987 ordered cells on fcc, hcp and bcc lattices, added 26 Materials Project structures, and relaxed all 1013 with MACE-MP-0b3 on the cluster: 3 jobs, 3.2 core-hours. It handed 27 structures to the DFT chef: the 12 candidates, the 3 controls, 9 known phases and 3 elements.</p>
+        <p>The ML agent enumerated 987 ordered cells on fcc, hcp and bcc lattices, added 26 Materials Project structures, and relaxed all 1013 with MACE-MP-0b3 on the cluster: 3 jobs, 3.2 core-hours. It handed 27 structures to the DFT agent: the 12 candidates, the 3 controls, 9 known phases and 3 elements.</p>
       </dd>
       <dt class="k" data-play data-step>Confirm</dt>
       <dd data-play data-step>
-        <p>The DFT chef ran PBE in 4 jobs, 36.3 core-hours. Its convergence job found the fcc Al reference still drifting by 3.4 meV/atom at the planned k-mesh, so the reference got a mesh of its own before the production runs. Halfway, the owner relaxed the acceptance limits: <q>If this is just for demo, I think we wont need very strict rules</q>. The chef dropped one re-run and computed the controls unrelaxed, as upper bounds.</p>
+        <p>The DFT agent ran PBE in 4 jobs, 36.3 core-hours. Its convergence job found the fcc Al reference still drifting by 3.4 meV/atom at the planned k-mesh, so the reference got a mesh of its own before the production runs. Halfway, the PI relaxed the acceptance limits: <q>If this is just for demo, I think we wont need very strict rules</q>. The agent dropped one re-run and computed the controls unrelaxed, as upper bounds.</p>
       </dd>
       <dt class="c" data-play data-step>Result</dt>
       <dd data-play data-step>
@@ -495,18 +495,18 @@
       </dd>
       <dt class="c" data-play data-step>Review</dt>
       <dd data-play data-step>
-        <p>The head chef rebuilt the PBE hull from the DFT chef's energies and got the same phases and distances, and recomputed the error figures and the core-hours. It raised one finding that mattered:</p>
+        <p>The research agent rebuilt the PBE hull from the DFT agent's energies and got the same phases and distances, and recomputed the error figures and the core-hours. It raised one finding that mattered:</p>
         <ul>
-          <li>the ML chef had sized the selection window from MACE's agreement with Materials Project, whose formation energies run 21–44 meV/atom more negative than PBE here. Against PBE the window would have been 100 meV/atom, not 51.</li>
+          <li>the ML agent had sized the selection window from MACE's agreement with Materials Project, whose formation energies run 21–44 meV/atom more negative than PBE here. Against PBE the window would have been 100 meV/atom, not 51.</li>
         </ul>
-        <p>The ML chef redid the selection with the wider window: the same 12 candidates, and the same verdict. Single points on the PBE geometries showed the error is in MACE's energies, not in where it relaxed the structures.</p>
+        <p>The ML agent redid the selection with the wider window: the same 12 candidates, and the same verdict. Single points on the PBE geometries showed the error is in MACE's energies, not in where it relaxed the structures.</p>
       </dd>
       <dt class="b" data-play data-step>Next</dt>
       <dd data-play data-step>
         <p>Not yet made:</p>
         <ul>
           <li><strong>Skill:</strong> calibrate an ML filter against the same DFT that will confirm it, not against Materials Project's formation energies.</li>
-          <li><strong>Kitchen:</strong> the chefs logged what got in their way, among them no structure enumerator and a Materials Project connector that reads only the mixed-scheme energies.</li>
+          <li><strong>Kitchen:</strong> the agents logged what got in their way, among them no structure enumerator and a Materials Project connector that reads only the mixed-scheme energies.</li>
         </ul>
         <p>The <a href="https://github.com/RuihaoQiu/materials-kitchen-dev/blob/main/docs/cases/tial-filter.md">full write-up</a> has every number.</p>
       </dd>
@@ -518,7 +518,7 @@
   <div class="wrap">
     <p class="kicker">Results</p>
     <h2>All 34 VASPBench tasks, run on release v0.</h2>
-    <p class="intro">VASPBench is the benchmark of the AutoDFT paper (<a href="https://arxiv.org/abs/2605.26179">arXiv 2605.26179</a>): 34 VASP tasks, from relaxations to spin-orbit coupling and core-level spectra. Each went to a DFT chef with only the task text and a structure file.</p>
+    <p class="intro">VASPBench is the benchmark of the AutoDFT paper (<a href="https://arxiv.org/abs/2605.26179">arXiv 2605.26179</a>): 34 VASP tasks, from relaxations to spin-orbit coupling and core-level spectra. Each went to a DFT agent with only the task text and a structure file.</p>
     <div class="score" data-play>
       <div class="card big" data-step><b><span data-count>32</span> of 34</b><span>solved; the other 2 partly solved</span></div>
       <div class="card" data-step><b><span data-count>69</span></b><span>jobs on the cluster</span></div>
@@ -546,8 +546,8 @@
       <div class="plain">
         <h3>How a task counts as solved</h3>
         <ul>
-          <li>The chef wrote acceptance criteria before the run and recorded "passed" against them.</li>
-          <li>The head chef checked the outputs and agreed.</li>
+          <li>The agent wrote acceptance criteria before the run and recorded "passed" against them.</li>
+          <li>The research agent checked the outputs and agreed.</li>
           <li>"Partly solved" counts as not solved. Both such tasks had a sound calculation that missed a criterion the order depends on: the easy axis of NiO, and a diamond spectrum that still moved with cell size.</li>
         </ul>
       </div>
@@ -589,7 +589,7 @@
   <div class="wrap">
     <p class="kicker">Get started</p>
     <h2>Clone it, open it in Claude Code, and say "set up the kitchen".</h2>
-    <p class="intro">You need <a href="https://docs.astral.sh/uv/">uv</a> and <a href="https://claude.com/claude-code">Claude Code</a>, or another agent that reads <code>AGENTS.md</code>. The head chef takes you as far as you want to go.</p>
+    <p class="intro">You need <a href="https://docs.astral.sh/uv/">uv</a> and <a href="https://claude.com/claude-code">Claude Code</a>, or another agent that reads <code>AGENTS.md</code>. The research agent takes you as far as you want to go.</p>
 <pre data-play style="--gap: 300ms"><span class="ln" data-step>git clone https://github.com/RuihaoQiu/materials-kitchen-dev.git</span><span class="ln" data-step>cd materials-kitchen</span><span class="ln" data-step>uv sync --locked --all-extras</span><span class="ln" data-step>claude   <span class="dim"># or open the folder in the Claude desktop app</span></span></pre>
     <div class="scroll">
     <table class="levels">
@@ -597,7 +597,7 @@
       <tbody>
         <tr><td>1. Look around</td><td>nothing more</td><td>browse sources and models, plan tasks, prepare inputs</td></tr>
         <tr><td>2. Fetch data</td><td>your API keys</td><td>fetch structures and reference data, saved with provenance</td></tr>
-        <tr><td>3. Run jobs</td><td>an SSH connection to your cluster</td><td>have chefs submit jobs within an allowance you set</td></tr>
+        <tr><td>3. Run jobs</td><td>an SSH connection to your cluster</td><td>have agents submit jobs within an allowance you set</td></tr>
       </tbody>
     </table>
     </div>

@@ -1,4 +1,4 @@
-"""A chef's estimate is on record before the job runs, and the job's progress is kept beside it."""
+"""An agent's estimate is on record before the job runs, and the job's progress is kept beside it."""
 
 import json
 import subprocess
@@ -16,7 +16,7 @@ COUNT_RUNS = "grep -rch --include=OUTCAR 'General timing' vasp"
 
 
 class CountingCluster(QueueCluster):
-    """Answers the chef's progress command with fixed output while the job is in `state`."""
+    """Answers the agent's progress command with fixed output while the job is in `state`."""
 
     def __init__(self, state: str, output: str) -> None:
         super().__init__(state)
@@ -116,7 +116,7 @@ def test_a_job_that_ended_badly_is_a_problem(submitted) -> None:  # noqa: F811
     assert [(p["attempt"], "EXIT" in p["text"]) for p in problems] == [(1, True)]
 
 
-def test_a_job_the_chef_cancelled_is_not_a_problem(submitted) -> None:  # noqa: F811
+def test_a_job_the_agent_cancelled_is_not_a_problem(submitted) -> None:  # noqa: F811
     tasks.record(submitted, TASK, 1, "cancel")
     status(submitted, QueueCluster("EXIT"))
     assert task_view.view(submitted, TASK)["problems"] == []
@@ -147,7 +147,7 @@ def test_a_preview_warns_when_the_job_may_outlast_its_wall_time(kitchen) -> None
 
 
 def test_a_record_is_replaced_whole(tmp_path: Path) -> None:
-    # The live page reads records while chefs write them.
+    # The live page reads records while agents write them.
     path = tmp_path / "record.json"
     storage.write_json(path, {"state": "PEND"})
     with path.open(encoding="utf-8") as reader:

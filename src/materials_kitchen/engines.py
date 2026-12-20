@@ -56,7 +56,7 @@ def prepare(engine, atoms, output, *, source=None, replace=False):
         filename, format_name, template, content = INPUTS[engine]
     output.mkdir(parents=True, exist_ok=replace)
     structure = atoms.copy()
-    # Velocities (a CONTCAR's last block) are not structure; a recook keeps them with --use.
+    # Velocities (a CONTCAR's last block) are not structure; a rerun keeps them with --use.
     structure.set_momenta(None)
     write(output / filename, structure, format=format_name, **WRITE_OPTIONS.get(format_name, {}))
     if template:

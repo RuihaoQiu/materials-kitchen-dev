@@ -173,7 +173,7 @@ def record_check_outputs(tmp_path_factory: pytest.TempPathFactory) -> str:
     (inputs / "KPOINTS").write_bytes(b"Monkhorst-Pack\n")
     (inputs / "POSCAR").write_bytes(b"Si\n")
     names = {".kitchen": kitchen, " TASK ": " demo ", ".agents/skills": SKILLS}
-    return run_skill_commands("taster-review", names)
+    return run_skill_commands("task-review", names)
 
 
 @pytest.mark.parametrize(

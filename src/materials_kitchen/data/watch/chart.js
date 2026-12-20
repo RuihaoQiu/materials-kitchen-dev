@@ -1,7 +1,7 @@
 "use strict";
 
 // Draws one plot of a result: up to three series of [x, y] points, as dots or as a line.
-// Names and labels come from the chef's file, so they are only ever set as text.
+// Names and labels come from the agent's file, so they are only ever set as text.
 
 const SVG = "http://www.w3.org/2000/svg";
 const PLOT_HEIGHT = 260;

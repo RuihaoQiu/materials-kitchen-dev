@@ -1,4 +1,4 @@
-"""A chef's result on record: key numbers, checks against limits, plots and how they were made."""
+"""An agent's result on record: key numbers, checks against limits, plots and how they were made."""
 
 import copy
 import json
@@ -66,7 +66,7 @@ def test_a_saved_result_is_shown_with_its_attempt(root: Path, capsys) -> None:
     assert task_view.view(root, TASK)["attempts"][0]["result"] == RESULT
 
 
-def test_a_saved_result_stays_as_it_was_when_the_chefs_file_changes(root: Path, capsys) -> None:
+def test_a_saved_result_stays_as_it_was_when_the_agents_file_changes(root: Path, capsys) -> None:
     save(root, json.dumps(RESULT))
     (tasks.task_folder(root, TASK) / "code" / "result.json").write_text("{}")
     assert task_view.view(root, TASK)["attempts"][0]["result"] == RESULT

@@ -12,7 +12,7 @@ The local MACE-MP-0 Small checkpoint was removed after this decision. Its ignore
 | Mac, in ignored `.kitchen/` | Tasks (plan, decisions, report, ledger), saved source bundles, model metadata and selection plans, small collected outputs |
 | Cluster, under `MATERIALS_REMOTE_ROOT` | Licensed libraries, model weights, runtimes and runs |
 
-MK runs on the Mac and drives the cluster over SSH, so the cluster holds no copy of MK's code. The root is a folder the owner chooses, often in their home, set in `.env` ([cluster notes](clusters/GUIDE.md)):
+MK runs on the Mac and drives the cluster over SSH, so the cluster holds no copy of MK's code. The root is a folder the PI chooses, often in their home, set in `.env` ([cluster notes](clusters/GUIDE.md)):
 
 ```text
 <MATERIALS_REMOTE_ROOT>/
@@ -23,7 +23,7 @@ MK runs on the Mac and drives the cluster over SSH, so the cluster holds no copy
   runs/<task>/attempt-N/              # inputs, job script, outputs, logs
 ```
 
-Today MK uses `library/potcars` (the `vasp-potcar` source counts POTCARs there over SSH when `VASP_PP_PATH` is unset). `models/`, `runtimes/` and `runs/` exist but nothing writes to them yet: downloads, runtime installation, job submission and inference still need implementing and verifying, each with the owner's approval.
+Today MK uses `library/potcars` (the `vasp-potcar` source counts POTCARs there over SSH when `VASP_PP_PATH` is unset). `models/`, `runtimes/` and `runs/` exist but nothing writes to them yet: downloads, runtime installation, job submission and inference still need implementing and verifying, each with the PI's approval.
 
 Checkpoint folders are versioned, checksum-identified and treated as read-only after verification. Runtimes and run outputs never live inside them. Git keeps setup specifications and adapter code; weights, environments, datasets and results stay out of Git.
 

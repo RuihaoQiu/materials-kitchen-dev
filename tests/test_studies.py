@@ -8,7 +8,7 @@ import pytest
 from materials_kitchen import cli, storage, studies, tasks
 
 STUDY = "gap-search"
-NOTES = ("review.md", "target.md", "plan.md", "register.md", "findings.md", "verification.md")
+NOTES = ("literature.md", "target.md", "plan.md", "register.md", "findings.md", "verification.md")
 
 
 @pytest.fixture
@@ -68,7 +68,7 @@ def test_each_freeze_keeps_the_text_as_it_was(root: Path) -> None:
 
 def test_an_amended_plan_frozen_again_keeps_the_first_freeze_on_record(root: Path) -> None:
     studies.freeze(root, STUDY, [plan(root)])
-    plan(root).write_text("amended with the owner's yes\n")
+    plan(root).write_text("amended with the PI's yes\n")
     studies.freeze(root, STUDY, [plan(root)])
     assert frozen(root) == [("plan.md", False), ("plan.md", True)]
 

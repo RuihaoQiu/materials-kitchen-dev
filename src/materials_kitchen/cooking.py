@@ -1,6 +1,6 @@
 """Cooking on the cluster: submit an attempt, watch it, read or collect its outputs, or cancel it.
 
-The chef writes the job script and chooses every setting in it; the owner decides, job by job,
+The agent writes the job script and chooses every setting in it; the PI decides, job by job,
 which queue and how much time to spend, after seeing what is free (`queues`, `preview`). The
 kitchen reads the request from the script, moves files, and records each step in the ledger.
 """
@@ -150,7 +150,7 @@ def _keep_status(root: Path, task_id: str, attempt: int, checked: dict[str, Any]
 
 
 def _count_progress(root: Path, task_id: str, attempt: int) -> int | None:
-    """Run the progress command the chef saved with the estimate, if there is one."""
+    """Run the progress command the agent saved with the estimate, if there is one."""
     estimate = estimates.latest_estimate(root, task_id, attempt)
     if not estimate or not estimate["progress"]:
         return None
@@ -383,7 +383,7 @@ def queues() -> list[dict[str, Any]]:
 def preview(root: Path, task_id: str, attempt: int, script: Path) -> dict[str, Any]:
     """What a job script asks for, next to what its queue has free now. Sends nothing.
 
-    Every queue's free capacity goes into the ledger, as what the chef could choose from, and
+    Every queue's free capacity goes into the ledger, as what the agent could choose from, and
     every VASP input VASP could not read is a warning.
     """
     script = _job_script(root, task_id, attempt, script)

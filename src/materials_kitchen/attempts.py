@@ -1,7 +1,7 @@
-"""Recooking: start an attempt from its parent, correct an attempt's description, compare two.
+"""Reruns: start an attempt from its parent, correct an attempt's description, compare two.
 
 Every copy is logged with the checksums of both ends, so the ledger links a new attempt's
-inputs to the parent files they came from. What to change is the chef's call.
+inputs to the parent files they came from. What to change is the agent's call.
 """
 
 import difflib
@@ -78,7 +78,7 @@ def correct(
 def record_outcome(
     root: Path, task_id: str, attempt: int, verdict: str, note: str
 ) -> dict[str, Any]:
-    """Keep the chef's verdict on an attempt against its acceptance criteria, with the reason."""
+    """Keep the agent's verdict on an attempt against its acceptance criteria, with the reason."""
     if verdict not in VERDICTS:
         raise ValueError(f"the verdict is one of {', '.join(VERDICTS)}")
     if not note.strip():

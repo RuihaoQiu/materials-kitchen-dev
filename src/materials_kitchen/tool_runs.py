@@ -1,9 +1,9 @@
 """Helper tools on the cluster (vaspkit and the like): one run in a folder of its own, on record.
 
-The owner lists each tool a chef may start as `REMOTE_TOOL_<NAME>=/absolute/path`. A run copies
+The PI lists each tool an agent may start as `REMOTE_TOOL_<NAME>=/absolute/path`. A run copies
 the chosen task files into a new folder under `runs/TASK/tools/`, gives the tool its input lines
 on stdin, deletes any POTCAR it wrote (keeping only the TITEL lines), and brings every other new
-or changed file back into the task's `code/tool-runs/` folder. The chef chooses what to run.
+or changed file back into the task's `code/tool-runs/` folder. The agent chooses what to run.
 """
 
 import hashlib
@@ -65,7 +65,7 @@ def _tool_path(tool: str) -> str:
     setting = TOOL_SETTING.format(tool.upper())
     path = config.setting(setting)
     if not path:
-        raise ValueError(f"{tool} is not a listed tool; the owner sets {setting} to its path")
+        raise ValueError(f"{tool} is not a listed tool; the PI sets {setting} to its path")
     if not path.startswith("/") or ".." in path.split("/"):
         raise ValueError(f"{setting} must be an absolute path")
     return compute.plain_name(path, "tool path")

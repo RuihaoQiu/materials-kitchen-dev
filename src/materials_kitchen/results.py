@@ -1,6 +1,6 @@
-"""A chef's result in a form the live page can show: numbers, checks, plots and the method.
+"""An agent's result in a form the live page can show: numbers, checks, plots and the method.
 
-The chef's analysis writes the file and decides what passes; the kitchen checks only its form.
+The agent's analysis writes the file and decides what passes; the kitchen checks only its form.
 """
 
 import json
@@ -19,7 +19,7 @@ Check = Callable[[Any, str], None]
 
 
 def record_result(root: Path, task_id: str, attempt: int, path: Path) -> dict[str, Any]:
-    """Check the chef's result file and keep a copy with the attempt; a later one replaces it."""
+    """Check the agent's result file and keep a copy with the attempt; a later one replaces it."""
     source = tasks.task_files(root, task_id, [path])[0]
     if source.stat().st_size > LIMIT_BYTES:
         raise ValueError(f"{source.name} is over {LIMIT_BYTES} bytes; plot fewer points")
@@ -39,7 +39,7 @@ def saved_result(root: Path, task_id: str, attempt: int) -> dict[str, Any] | Non
 
 
 def _script_paths(root: Path, task_id: str, result: dict[str, Any]) -> list[Path]:
-    # The page finds a script by its path from the task's folder, wherever the chef ran from.
+    # The page finds a script by its path from the task's folder, wherever the agent ran from.
     return [tasks.task_folder(root, task_id) / name for name in result["scripts"]]
 
 

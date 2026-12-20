@@ -1,6 +1,6 @@
-"""What the chef expects of a job before it runs, and how far the job has come.
+"""What the agent expects of a job before it runs, and how far the job has come.
 
-The chef makes the estimate and chooses how to count progress; the kitchen keeps both.
+The agent makes the estimate and chooses how to count progress; the kitchen keeps both.
 """
 
 import json

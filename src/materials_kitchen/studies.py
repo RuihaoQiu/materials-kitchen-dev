@@ -1,7 +1,7 @@
 """Studies: the folder for a piece of research and the tasks run under it.
 
 The kitchen records facts here: which files were frozen, whether they have changed since, and
-which tasks belong to the study. The research itself is the chef's, in the notes.
+which tasks belong to the study. The research itself is the agent's, in the notes.
 """
 
 import hashlib
@@ -16,13 +16,13 @@ STUDY_RECORD = "study.json"
 LEDGER = "ledger.jsonl"
 FREEZE = "freeze"
 FROZEN_COPIES = "frozen"
-# Note templates give structure only; every entry in them is the chef's to write.
+# Note templates give structure only; every entry in them is the agent's to write.
 STUDY_NOTES = {
-    "review.md": """# Literature review
+    "literature.md": """# Literature review
 
 ## What is known
-<!-- Each claim from a paper: the link, the sentence it rests on, and how the paper was read
-(full text or abstract only). -->
+<!-- Each claim from a paper: the link, its place in the paper, and how the paper was read
+(full text, sections or abstract only). -->
 
 ## Where papers disagree
 
@@ -35,7 +35,7 @@ STUDY_NOTES = {
     "target.md": """# Target
 
 ## What we agreed
-<!-- In the owner's words, with the date: the property, the materials, what counts as success. -->
+<!-- In the PI's words, with the date: the property, the materials, what counts as success. -->
 
 ## Closest prior work
 
@@ -59,8 +59,8 @@ the method. -->
 
 ## When to stop
 
-## Approved by the owner
-<!-- The owner's words and the date. Freeze this file then. -->
+## Approved by the PI
+<!-- The PI's words and the date. Freeze this file then. -->
 """,
     "register.md": """# Register
 
@@ -84,7 +84,7 @@ remove one. A change of mind is a new row.
 """,
     "verification.md": """# Verification
 
-<!-- Written from the verifier's report, unchanged. -->
+<!-- Written from the verification agent's report, unchanged. -->
 """,
 }
 

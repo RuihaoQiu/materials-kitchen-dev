@@ -1,4 +1,4 @@
-"""One row of facts per task: chef, stage, latest verdict and cost."""
+"""One row of facts per task: agent, stage, latest verdict and cost."""
 
 import json
 from pathlib import Path
@@ -43,11 +43,12 @@ def test_the_cost_is_summed_and_jobs_without_a_report_are_counted(root: Path) ->
     assert (shown["jobs"], shown["core_hours_used"], shown["jobs_without_usage"]) == (2, 1.5, 1)
 
 
-def test_the_chef_is_the_one_named_in_the_plan(root: Path) -> None:
-    before = row(root)["chef"]
+@pytest.mark.parametrize("line", ["Agent: dft-agent", "Chef: dft-agent"])
+def test_the_agent_is_the_one_named_in_the_plan(root: Path, line: str) -> None:
+    before = row(root)["agent"]
     plan = tasks.task_folder(root, TASK) / "plan.md"
-    plan.write_text("Chef: dft-chef\n\n# Plan\n", encoding="utf-8")
-    assert (before, row(root)["chef"]) == (None, "dft-chef")
+    plan.write_text(f"{line}\n\n# Plan\n", encoding="utf-8")
+    assert (before, row(root)["agent"]) == (None, "dft-agent")
 
 
 def test_the_command_lists_every_task_and_says_where_they_are(

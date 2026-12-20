@@ -18,7 +18,7 @@ REASON_LIMIT = 500
 # ssh exits with 255 when it cannot connect, so the remote command never ran.
 SSH_FAILED = 255
 READ_TIMEOUT = 15
-# A shared master connection with as many sessions open as the server allows (many chefs at
+# A shared master connection with as many sessions open as the server allows (many agents at
 # once) refuses the next one; ssh then reports "Permission denied". The command never ran, so
 # it is safe to try again after a pause.
 SESSION_REFUSED = "Session open refused by peer"
@@ -26,7 +26,7 @@ SESSION_RETRIES = 3
 SESSION_RETRY_SECONDS = 20
 SESSIONS_FULL = (
     f"the cluster refused a new session on the shared SSH connection {SESSION_RETRIES + 1} times "
-    "(too many open at once, as when many chefs work together); this is not a failed login, so "
+    "(too many open at once, as when many agents work together); this is not a failed login, so "
     "try again in a minute"
 )
 SCHEDULERS = {
