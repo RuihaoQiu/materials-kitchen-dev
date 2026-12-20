@@ -31,7 +31,9 @@ def frontmatter(brief: Path) -> dict[str, str | list[str]]:
 
 
 def test_the_team_has_its_research_and_calculation_agents() -> None:
-    assert {"dft-agent", "research-agent", "md-agent", "ml-agent"} <= {brief.stem for brief in BRIEFS}
+    assert {"dft-agent", "research-agent", "md-agent", "ml-agent"} <= {
+        brief.stem for brief in BRIEFS
+    }
 
 
 @pytest.mark.parametrize("brief", BRIEFS, ids=lambda brief: brief.stem)
