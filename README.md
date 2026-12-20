@@ -10,6 +10,10 @@
 
 Bring an order or an open question. A team of AI agents plans the work, runs DFT, molecular dynamics and machine-learning-potential calculations on your cluster, and checks every result against the outputs. Materials Kitchen (MK) is the toolkit they share: it fetches, prepares, submits and records, and never makes a scientific choice. You set the compute allowance, judge the results and merge every change.
 
+![The team at work on a study: you bring a question, the agents read, set a test aside, compute and verify, and you give the verdict](docs/images/team.svg)
+
+*How the team takes on an open question. The numbers are real, but they come from separate tasks and trials, not from one study.*
+
 ## The lab
 
 | Role | Who | What it does |
@@ -37,9 +41,9 @@ You give the direction, then decide three times: the target, the plan with its b
 
 No real study has been run yet. Everything below comes from ordinary orders.
 
-## Follow every step
+## Follow every calculation
 
-![How a task runs: plan, structure, input, resources, run, results, analysis](docs/images/live-steps.svg)
+<img src="docs/images/live-steps.svg" width="560" alt="How a task runs: plan, structure, input, resources, run, results, analysis">
 
 This animation is drawn with the recorded numbers of a real task, the lattice constant and bulk modulus of aluminium. While the agents work, `uv run mk watch` shows the same seven steps for every task on a [live page](docs/COMMANDS.md#watch-a-task) in your browser.
 
