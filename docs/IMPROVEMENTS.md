@@ -17,7 +17,7 @@ The to-do list and record of fixes for both halves of the system: the **kitchen*
 - [ ] CP2K and GPUMD outputs (including NEP training's `loss.out`) have no skill like `vasp-outcar`. Write one when a task first produces a real output, and test its commands against that output.
 - [ ] `source_report.py` is more complicated than its job needs.
 - [ ] `models.py` has its own HTTP downloader instead of using the bounded one in `sources/http.py`.
-- [ ] COD didn't respond (ReadTimeout), and the COD connector can only fetch a CIF by ID, not search by formula. (batio3-tetragonal-relax)
+- [ ] COD didn't respond (ReadTimeout), and the COD connector can only fetch a CIF by ID, not search by formula. (batio3-tetragonal-relax) It failed again, three times, with an SSL error or a timeout, and MK has no fallback for a measured structure: the task took one from a paper instead. (batio3-polarization)
 - [ ] `mk prepare vasp` rewrites the POSCAR in Cartesian coordinates and leaves an `INCAR.template` next to the chef's INCAR; the template is noise once INCAR exists. (si-lattice-pbe)
 - [ ] `mk prepare lammps` writes `in.lammps.template` next to the chef's own input. (cu-eam-md) The VASP template is also copied to the cluster though nothing uses it (al-eos-pbe). Whether `prepare` should write templates at all is a design choice for the owner.
 - [ ] The NIST connector saves IPR pages as raw HTML; the computed reference properties (a0, E_coh, Cij) needed for acceptance criteria can only be pulled out by ad-hoc parsing. (cu-eam-md) Listing an entry's data files (such as `mdsolid.*.csv`, MD lattice and elastic constants against temperature) would be enough: the connector already saves them well once their URLs are known. (al-thermal-eam)
@@ -39,6 +39,12 @@ The to-do list and record of fixes for both halves of the system: the **kitchen*
 - [ ] A saved source bundle's `provenance.json` keeps only the path of a `--url` query (`/API/aflux/`), not the query, so the bundle cannot be fetched again from its record. The sanitized query should be kept. (data agent trial, 2026-12-20)
 - [ ] AFLOW's search silently narrows: asking for `ldau_TLUJ(*)` returns only +U entries, and one property mixes PBE and PBE+U. COD ignores an unknown parameter (`sg` for `spacegroup`) and returns everything. Note both where the query forms are documented. (data agent trial, 2026-12-20)
 - [ ] `--derived-from` needs one flag per bundle, which is long for a pool built from 22. (data agent trial, 2026-12-20)
+- [ ] Nothing lists the distinct VASP warnings of a run when its outputs are collected. `PSMAXN for non-local potential too small` was in the logs of 21 of 50 runs from attempt 1 on, and was reported only after attempt 3. A summary in `mk collect` should read `vasp.log` as well as the OUTCAR: `LRF_COMMUTATOR internal error` was only in `vasp.log`. (batio3-polarization)
+- [ ] No connector saves a paper as a source (from arXiv, for example), so a structure quoted in one has no saved bundle to link to. `mk source uploads` may do for a file already downloaded, up to 2 MiB; not tried. (batio3-polarization)
+- [ ] `mk attempt record --derived-from` applies to every path in the call, and a wrong link cannot be corrected: `mk attempt correct` changes only an attempt's change and reason. All of attempt 2's inputs are recorded as made from one Materials Project bundle, which is true of one of them. (batio3-polarization)
+- [ ] There is no recorded way to inspect an engine build (its binary, or the source beside it): `mk remote-read` stays inside the run folder, so the agent used plain `ssh`. (batio3-polarization)
+- [ ] `mk preview` cannot check a job script before its attempt exists, so a later attempt's script cannot be checked while it is being planned. (batio3-polarization)
+- [ ] `mk status --wait` once returned `failed` with `TimeoutExpired` while the job was running normally; the next call worked. Failed reads during a wait are asked again since PR #51, so this was probably the last poll of the wait, which still reports `failed` with `ended: false`. Not reproduced. (batio3-polarization)
 
 ### Agent
 
@@ -46,6 +52,24 @@ The to-do list and record of fixes for both halves of the system: the **kitchen*
 - [ ] Held-out runs were not isolated: all subagents save long command output to one folder, the cluster note lists settings of earlier tasks, and web searches return held-out text in their summaries. A hidden test needs separate sessions, a clean cluster note and blocked domains, including the VASP wiki mirror `cms.mpi.univie.ac.at`. (vb0-o-atom, vb0-h2o, vb0-ni-monolayer-soc)
 - [ ] VASPBench chefs asked for skills on isolated atoms and molecules, slabs, magnetic anisotropy, dielectric response, core-level spectra and ab initio MD. These are benchmark topics, so writing them now would fit v1 to the benchmark. Write one when work outside VASPBench needs it.
 - [ ] The cluster's local note (`docs/clusters/qiming.local.md`) doesn't say which CPU each queue has, and LSF's host-model label can't tell (it reports `Intel_E5` for the EPYC 9654 node). Needed to match builds to queues. (cu-eam-md)
+- [ ] No VASP skill explains the `PSMAXN for non-local potential too small` warning or says to list the hardest potential first when ENCUT is far above the ENMAX of the first one. A VASP administrator gives that advice (vasp.at forum, p=8524); the task listed Ba_sv, the softest, first and did not test the other order. (batio3-polarization)
+- [ ] There is no skill for Berry-phase polarization in VASP. It should cover the sign and units of `p[ion]` and `p[elc]` (VASP 6.3.0 differed from the VASP wiki example), `DIPOL`, the polarization quantum, a single k-point string slipping to another branch, the reference cell, and testing the parser on a real output. (batio3-polarization)
+- [ ] The research agent and its `dft-agent` shared one scratch folder. Nothing went wrong, but one could overwrite the other's files. (batio3-polarization)
+- [ ] Proposed rule for `vasp-outcar`: list every distinct VASP warning before accepting a run. (batio3-polarization, `review.md`)
+  - Applies when: any VASP run is checked, above all one with ENCUT well above the ENMAX of the first potential.
+  - Do: collect all lines with `WARNING` or `internal error` from `vasp.log`, count the distinct ones, and say in `decisions.md` what each means for the result.
+  - Why: a search for one expected warning misses the others.
+  - Check: `decisions.md` lists the distinct messages of each attempt.
+  - Evidence: VASP 6.3.0 printed PSMAXN in 21 of 50 runs, and it was reported only after the third attempt.
+  - Origin: PI's work.
+  - Note: the skill's present `grep` for `WARNING` in the OUTCAR does find PSMAXN, but not `LRF_COMMUTATOR internal error`, and the skill does not mention `vasp.log`.
+- [ ] Proposed rule for the polarization skill, once written: test the sign of the Berry-phase dipole on a known displacement. (batio3-polarization, `review.md`)
+  - Applies when: a polarization is taken from `p[ion]` and `p[elc]` in an OUTCAR.
+  - Do: compare the change in `p[ion]` between two points on the path with the sum of ionic charge times displacement, before choosing the sign.
+  - Why: the sign convention cannot be assumed, and a test on made-up data shares the author's mistake.
+  - Check: `decisions.md` shows the two numbers side by side.
+  - Evidence: in VASP 6.3.0, `p[ion]` changed by -0.12713 e Å from L = 0 to 0.25, equal to the sum, so both terms are in +|e|. The plan had the opposite sign, and the review before the run missed it.
+  - Origin: PI's work.
 
 ## Done
 
