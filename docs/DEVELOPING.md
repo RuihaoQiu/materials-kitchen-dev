@@ -16,7 +16,7 @@ The PI can also walk in with a research problem instead of an order. The researc
 
 - The PI is a co-researcher, and only the research agent speaks to them.
 - They come for computational evidence. There are no lab experiments here, and the team does not ask the PI for any; what is already measured or published is evidence.
-- The `literature-agent`, `theory-agent`, `experiment-agent` and `data-agent` work only on research like this, as subagents of the research agent. Calculations go to `dft-agent`, `md-agent` and `ml-agent` as usual; for advice only, they open no task and write no files, and answer the research agent in a short text.
+- The `literature-agent`, `theory-agent`, `experiment-agent` and `data-agent` work only on research like this, as subagents of the research agent. The literature agent runs on Sonnet to keep its long reading cheap; the PI decided on 2026-12-26 that the others stay on Opus. Calculations go to `dft-agent`, `md-agent` and `ml-agent` as usual; for advice only, they open no task and write no files, and answer the research agent in a short text.
 - The `verification-agent` checks a study's findings once, at the end, as a fresh subagent. It is the only agent that may recompute or run a check on the research agent's claims, and it never works on an ordinary order.
 - A study lives in `.alab/studies/ID/` (`alab study new`, `freeze` and `show`), and its calculations are ordinary tasks opened with `alab task new TASK --study ID`.
 - Several studies can run at once: one session each, and that session is the study's research agent. `alab study` keeps their records apart.

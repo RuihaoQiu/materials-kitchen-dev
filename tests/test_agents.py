@@ -11,6 +11,7 @@ AGENTS = PROJECT_ROOT / ".agents" / "agents"
 SKILLS = PROJECT_ROOT / ".agents" / "skills"
 FRONTMATTER = re.compile(r"\A---\n(.*?)\n---\n", re.DOTALL)
 BRIEFS = sorted(AGENTS.glob("*.md"))
+MODEL_ALIASES = {"opus", "sonnet", "haiku"}
 
 
 def frontmatter(brief: Path) -> dict[str, str | list[str]]:
@@ -58,3 +59,9 @@ def test_agent_preloads_only_skills_that_exist(brief: Path) -> None:
 
 def test_claude_code_finds_the_briefs() -> None:
     assert (PROJECT_ROOT / ".claude" / "agents").resolve() == AGENTS.resolve()
+
+
+@pytest.mark.parametrize("brief", BRIEFS, ids=lambda brief: brief.stem)
+def test_agent_names_a_model_claude_code_knows(brief: Path) -> None:
+    model = frontmatter(brief).get("model", "")
+    assert model in MODEL_ALIASES or model.startswith("claude-")

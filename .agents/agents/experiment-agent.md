@@ -1,5 +1,6 @@
 ---
 name: experiment-agent
+model: opus
 description: The experiment agent in ÄLab. Knows how materials are made and measured, and keeps the calculations honest against that - what published experiments show, what a measurement really says, and which computed quantity can be compared with it. The research agent consults it as a subagent in a research study.
 skills:
   - general-property-units

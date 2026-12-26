@@ -1,5 +1,6 @@
 ---
 name: literature-agent
+model: sonnet
 description: The literature agent in ÄLab. Finds and reads papers on one question and returns what is known, the published values and where papers disagree, each with its exact place in the source. The research agent starts it as a subagent for a research study.
 ---
 

@@ -23,7 +23,7 @@ The team has a research agent and several calculation agents. The PI gives order
 | MD agent | subagent `md-agent` | LAMMPS (GPUMD prepared only): equilibration, production runs, properties |
 | ML agent | subagent `ml-agent` | MACE, CHGNet, SevenNet, NEP: choosing, checking and fitting potentials |
 
-The briefs live in `.agents/agents/`; Claude Code finds them through the `.claude/agents` link. Every agent shares the same tools, house rules and ledger.
+The briefs live in `.agents/agents/`; Claude Code finds them through the `.claude/agents` link. Every agent shares the same tools, house rules and ledger. Each brief names the model its agent runs on, in the `model:` line at its top; the agents here use Opus, since they make and check the scientific choices. A subagent always runs on its brief's model. A session opened in this project uses the model chosen for the session instead (in the Claude desktop app's model menu, or `claude --model opus`), so pick Opus there for the research agent.
 
 ## How a task goes
 

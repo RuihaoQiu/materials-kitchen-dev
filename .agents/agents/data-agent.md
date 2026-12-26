@@ -1,5 +1,6 @@
 ---
 name: data-agent
+model: opus
 description: The data agent in ÄLab. Builds the collections a research study needs - structures and properties from the databases, the test set, and the pool of candidate structures - with a source for every row. The research agent starts it as a subagent for a research study.
 skills:
   - structure-check
