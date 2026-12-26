@@ -67,7 +67,8 @@
   .btn.primary { background: var(--green); color: var(--on-green); border-color: var(--green); }
   .stats { display: grid; grid-template-columns: repeat(4, 1fr); gap: 0; margin-top: 40px; border: 1px solid var(--line); border-radius: 12px; background: var(--panel); overflow: hidden; }
   .stat { padding: 20px 22px; border-left: 1px solid var(--line); }
-  .stat:first-child { border-left: 0; }
+  .stat:nth-child(4n+1) { border-left: 0; }
+  .stat:nth-child(n+5) { border-top: 1px solid var(--line); }
   .stat b { display: block; font: 600 32px/1.1 var(--sans); letter-spacing: -0.02em; color: var(--green); }
   .stat > span { font-size: 14px; color: var(--muted); }
   .asof { font-size: 13px; color: var(--muted); margin: 10px 2px 0; }
@@ -212,7 +213,7 @@
     nav a:not(.brand):not(.gh) { display: none; }
     .g3, .g4, .loop, .loop.eight, .score, .two, ul.honest { grid-template-columns: 1fr 1fr; }
     .stats { grid-template-columns: 1fr 1fr; }
-    .stat:nth-child(3) { border-left: 0; }
+    .stat:nth-child(odd) { border-left: 0; }
     .stat:nth-child(n+3) { border-top: 1px solid var(--line); }
     .trace { grid-template-columns: 1fr; }
     .trace dt { padding-bottom: 0; }
@@ -257,11 +258,15 @@
     </figure>
     <div class="stats" data-play>
       <div class="stat" data-step><b><span data-count>32</span> of 34</b><span>VASPBench tasks solved on release v0, <a href="#limits">with limits</a></span></div>
-      <div class="stat" data-step><b><span data-count>50</span></b><span>tasks on record, 46 of them with jobs on a real cluster</span></div>
-      <div class="stat" data-step><b><span data-count>84</span></b><span>pull requests merged, each approved by the PI</span></div>
+      <div class="stat" data-step><b><span data-count>52</span></b><span>tasks on record, 48 of them with jobs on a real cluster</span></div>
+      <div class="stat" data-step><b><span data-count>93</span></b><span>pull requests merged, each approved by the PI</span></div>
       <div class="stat" data-step><b><span data-count>14</span></b><span>skills the agents read before they work</span></div>
+      <div class="stat" data-step><b><span data-count>27</span></b><span>commands in the <code>alab</code> toolkit the agents work through</span></div>
+      <div class="stat" data-step><b><span data-count>4</span></b><span>simulation engines: VASP, CP2K, LAMMPS and GPUMD</span></div>
+      <div class="stat" data-step><b><span data-count>4</span></b><span>families of ML potentials: MACE, CHGNet, SevenNet and NEP</span></div>
+      <div class="stat" data-step><b><span data-count>11</span></b><span>databases and archives the agents can fetch from; ICSD needs your licence</span></div>
     </div>
-    <p class="asof">Counts as of 20 December 2026, 17 days after the first commit.</p>
+    <p class="asof">Counts as of 26 December 2026, 23 days after the first commit.</p>
   </div>
 </header>
 
@@ -375,7 +380,7 @@
       <div class="card" data-step>
         <h3>A report is only a claim</h3>
         <p>Without a record of what was fetched, run and read, nobody can check an agent's report afterwards.</p>
-        <p class="seen">Here: 1,737 logged steps across 50 tasks, each with checksums of the files it touched.</p>
+        <p class="seen">Here: 1,861 logged steps across 52 tasks, each with checksums of the files it touched.</p>
       </div>
     </div>
   </div>
