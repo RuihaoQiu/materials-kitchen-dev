@@ -10,20 +10,26 @@ const STAGES = {
   analysing: "Reading the results",
   cancelled: "Job cancelled",
   judged: "Judged, report not written",
-  finished: "Finished",
+  reviewing: "Waiting for the review",
+  finished: "Reviewed and finished",
   dropped: "Dropped",
 };
 // How far along the steps each stage is: the index of the step being worked on.
 const STEP_OF_STAGE = {
-  planning: 0, preparing: 2, waiting: 4, running: 4, cancelled: 4, ended: 5, analysing: 5,
-  judged: 7, finished: 7,
+  planning: 1, preparing: 3, waiting: 5, running: 5, cancelled: 5, ended: 6, analysing: 6,
+  judged: 7, reviewing: 8, finished: 9,
 };
+// Who has the task at each stage, when it is not the agent named in its plan.
+const HOLDER_OF_STAGE = { waiting: "cluster", running: "cluster", reviewing: "research-agent" };
+// Who does each step, by the colour of their part on the website.
+const ROLES = { pi: "pi", cluster: "tools", agent: "agent", "research-agent": "agent" };
 // The task list in groups, in this order; each stage belongs to one. Closed groups start folded.
 const GROUPS = [
   ["Jobs on the cluster", ["waiting", "running", "ended"]],
   ["Reading the results", ["analysing"]],
+  ["Report and review", ["judged", "reviewing"]],
   ["Planning and preparing", ["planning", "preparing"]],
-  ["Judged and finished", ["judged", "finished"], "closed"],
+  ["Finished", ["finished"], "closed"],
   ["Stopped", ["cancelled", "dropped"], "closed"],
 ];
 // What each recorded action means, in words; an action not named here shows as recorded.
@@ -51,6 +57,7 @@ const ACTIONS = {
   outcome: "Recorded the verdict",
 };
 const ACTIONS_SHOWN = 12;
+const VERDICT = "Verdict and report";
 
 const main = document.getElementById("main");
 const connection = document.getElementById("connection");
@@ -287,25 +294,53 @@ function timeLeft(end) {
   return seconds > 0 ? `About ${duration(seconds)}` : `${duration(-seconds)} over`;
 }
 
+// An agent's name as people say it: dft-agent is the DFT agent, research-agent the research agent.
+function agentName(id) {
+  if (id === "cluster") return "Cluster";
+  if (id === "pi") return "PI";
+  const field = (id ?? "agent").replace(/-agent$/, "");
+  return field === "agent" ? "Agent" : field.length <= 3 ? `${field.toUpperCase()} agent`
+    : `${field[0].toUpperCase()}${field.slice(1)} agent`;
+}
+
+// Who has the task now: the PI once it is finished, nobody once dropped.
+function holder(row) {
+  if (row.stage === "finished") return "pi";
+  if (row.stage === "dropped") return null;
+  return HOLDER_OF_STAGE[row.stage] ?? row.agent ?? "agent";
+}
+
+function who(id, text = agentName(id)) {
+  return el("span", { class: `who ${ROLES[id] ?? "agent"}` }, text);
+}
+
 function steps(view, attempt) {
   const parent = attempt.derived_from;
+  const agent = view.agent ?? "agent";
   return [
-    ["Plan", [
+    ["Order", who("pi", "PI → research agent"), [
+      line(`Task opened ${when(view.created_at)} for the goal above.`),
+      soft("The PI's allowance for jobs is quoted in the plan."),
+    ]],
+    ["Plan", who(agent), [
       view.notes["plan.md"] ? note(view, "plan.md", "Goal, criteria and steps") : soft("Not written yet."),
     ]],
-    ["Structure and data", attempt.sources.length
+    ["Structure and data", who(agent), attempt.sources.length
       ? attempt.sources.map((source) => sourceLine(source, attempt))
       : [soft("No saved source on record.")]],
-    ["Input", [
+    ["Input", who(agent), [
       attempt.change && line(el("strong", {}, `Changed from attempt ${parent}: `), attempt.change),
       attempt.reason && line(el("strong", {}, "Why: "), attempt.reason),
       ...(attempt.inputs.length ? files(view, attempt, "inputs") : [soft("No files yet.")]),
       note(view, "decisions.md", "Reason for each setting"),
     ]],
-    ["Resources", resources(view, attempt)],
-    ["Run", run(attempt)],
-    ["Results", results(view, attempt)],
-    ["Analysis", analysis(view, attempt)],
+    ["Resources", who(agent), resources(view, attempt)],
+    ["Run", who("cluster"), run(attempt)],
+    ["Results", who(agent), results(view, attempt)],
+    [VERDICT, who(agent), analysis(view, attempt)],
+    ["Review", who("research-agent"), [
+      view.notes["review.md"] ? note(view, "review.md", "The research agent's review") : soft("Not reviewed yet."),
+    ]],
   ];
 }
 
@@ -330,15 +365,21 @@ function history(entries) {
     run.count > 1 ? ` (${run.count} times)` : "")));
 }
 
-function step(title, content, index, attempt) {
-  const reached = STEP_OF_STAGE[attempt.stage];
-  const failed = title === "Analysis" && attempt.outcome?.verdict === "failed";
+// The latest attempt goes on to the report and review, which belong to the task.
+function stageOf(view, attempt) {
+  const latest = attempt === view.attempts[view.attempts.length - 1];
+  return latest && ["reviewing", "finished"].includes(view.stage) ? view.stage : attempt.stage;
+}
+
+function step(title, actor, content, index, attempt, stage) {
+  const reached = STEP_OF_STAGE[stage];
+  const failed = title === VERDICT && attempt.outcome?.verdict === "failed";
   const state = failed ? "bad" : index < reached ? "done" : index === reached ? "now" : "";
   const mark = { bad: "✕", done: "✓", now: "●" }[state] ?? String(index + 1);
   const label = { bad: "failed", done: "done", now: "now" }[state] ?? "to do";
   return el("section", { class: "step" },
     el("div", { class: `mark ${state}`, role: "img", "aria-label": label }, mark),
-    el("div", {}, el("h2", {}, title), content.filter(Boolean)));
+    el("div", {}, el("h2", {}, title, actor), content.filter(Boolean)));
 }
 
 function problems(view) {
@@ -370,6 +411,7 @@ function showTask(view) {
     ...(view.dropped ? [line(el("strong", {}, `Dropped ${when(view.dropped.time)}. `), ...inline(view.dropped.reason))] : []),
     el("div", { class: "facts" },
       fact("Now", STAGES[view.stage]),
+      fact("With", holder(view) ? agentName(holder(view)) : "Nobody"),
       end ? el("div", { class: "fact" }, el("span", {}, "Time left"), el("strong", { "data-end": end }, timeLeft(end)))
         : fact("Last action", when(view.updated_at)),
       fact("Core-hours used", String(view.core_hours_used)),
@@ -377,12 +419,14 @@ function showTask(view) {
     ...[problems(view)].filter(Boolean),
     el("div", { class: "attempts" }, attempts.map((one) =>
       el("button", { "aria-pressed": String(one === attempt), onclick: choose(one.number) }, `Attempt ${one.number}`))),
-    ...steps(view, attempt).map(([title, content], index) => step(title, content, index, attempt)),
+    ...steps(view, attempt).map(([title, actor, content], index) =>
+      step(title, actor, content, index, attempt, stageOf(view, attempt))),
     fold(`${view.task}/${attempt.number}/history`, "Latest actions", () => history(attempt.history)));
 }
 
 const taskCard = (row) => el("a", { class: "task", href: `#${encodeURIComponent(row.task)}` },
-  el("div", {}, el("h2", {}, row.task), el("span", { class: `stage ${row.stage}` }, STAGES[row.stage])),
+  el("div", {}, el("h2", {}, row.task), el("span", { class: `stage ${row.stage}` },
+    ["finished", "dropped"].includes(row.stage) ? STAGES[row.stage] : `${agentName(holder(row))} · ${STAGES[row.stage]}`)),
   el("p", { class: "soft small" }, row.goal),
   el("p", { class: "soft small" }, `Last action ${when(row.updated_at)}`));
 

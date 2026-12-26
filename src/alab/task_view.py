@@ -4,6 +4,7 @@ Everything here is a fact already on record; alab adds no scientific judgement.
 """
 
 import json
+import re
 from datetime import datetime, timedelta
 from pathlib import Path
 from typing import Any
@@ -34,6 +35,12 @@ STAGE_OF_JOB = dict.fromkeys(runs.UNFINISHED_JOB, "waiting") | dict.fromkeys(
 )
 FAILED = "failed"
 DROPPED = "dropped"
+REVIEW = "review.md"
+# The research agent's review comes after the agent's own notes.
+NOTES = (*tasks.TASK_NOTES, REVIEW)
+# Tasks from before 2026-12-20 name their agent on a "Chef:" line, as dft-chef and so on.
+AGENT_LINE = re.compile(r"\A(?:Agent|Chef): *(\S+)")
+OLD_ROLE = re.compile(r"-chef$")
 
 
 def task_list(root: Path) -> list[dict[str, Any]]:
@@ -88,11 +95,12 @@ def _row(root: Path, task_id: str) -> dict[str, Any]:
     record = json.loads((folder / tasks.TASK_RECORD).read_text(encoding="utf-8"))
     stage = _stage(root, task_id, tasks.attempt_numbers(root, task_id)[-1], entries)
     if stage == "judged" and _is_written(folder, "report.md"):
-        stage = "finished"
+        stage = "finished" if _is_written(folder, REVIEW) else "reviewing"
     dropped = tasks.dropped(entries)
     return {
         "task": task_id,
         "goal": record["goal"],
+        "agent": _agent(folder / "plan.md"),
         "stage": DROPPED if dropped else stage,
         "dropped": dropped,
         "created_at": record["created_at"],
@@ -231,11 +239,16 @@ def _problem(attempt: dict[str, Any]) -> str | None:
     return None
 
 
+def _agent(plan: Path) -> str | None:
+    named = AGENT_LINE.match(plan.read_text(encoding="utf-8")) if plan.is_file() else None
+    return OLD_ROLE.sub("-agent", named[1]) if named else None
+
+
 def _notes(folder: Path) -> list[str]:
-    return [name for name in tasks.TASK_NOTES if _is_written(folder, name)]
+    return [name for name in NOTES if _is_written(folder, name)]
 
 
 def _is_written(folder: Path, name: str) -> bool:
     """Whether the agent has written the note; a new task holds its empty template."""
     path = folder / name
-    return path.is_file() and path.read_text(encoding="utf-8") != tasks.TASK_NOTES[name]
+    return path.is_file() and path.read_text(encoding="utf-8") != tasks.TASK_NOTES.get(name)

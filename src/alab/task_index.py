@@ -1,14 +1,11 @@
 """One row of facts per task, so an agent can pick the earlier tasks worth reading."""
 
-import re
 from pathlib import Path
 from typing import Any
 
 from alab import runs, task_view, tasks
 
 OUTCOME_NOTE_LIMIT = 300
-# Tasks from before 2026-12-20 name their agent on a "Chef:" line.
-AGENT_LINE = re.compile(r"\A(?:Agent|Chef): *(\S+)")
 
 
 def task_rows(root: Path, task_ids: list[str]) -> list[dict[str, Any]]:
@@ -26,7 +23,7 @@ def _row(root: Path, shown: dict[str, Any]) -> dict[str, Any]:
     return {
         "task": task_id,
         "goal": shown["goal"],
-        "agent": _agent(tasks.task_folder(root, task_id) / "plan.md"),
+        "agent": shown["agent"],
         "stage": shown["stage"],
         "outcome": _latest_outcome(history),
         "jobs": sum("submit" in attempt["actions"] for attempt in history),
@@ -34,11 +31,6 @@ def _row(root: Path, shown: dict[str, Any]) -> dict[str, Any]:
         "jobs_without_usage": len(cost["jobs_without_usage"]),
         "updated_at": shown["updated_at"],
     }
-
-
-def _agent(plan: Path) -> str | None:
-    named = AGENT_LINE.match(plan.read_text(encoding="utf-8")) if plan.is_file() else None
-    return named[1] if named else None
 
 
 def _latest_outcome(history: list[dict[str, Any]]) -> dict[str, Any] | None:
