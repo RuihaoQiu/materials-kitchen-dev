@@ -63,6 +63,7 @@ const connection = document.getElementById("connection");
 const opened = new Set();
 const fileTexts = new Map();
 const relative = new Intl.RelativeTimeFormat([], { numeric: "auto" });
+let chosenAttempt = null;
 let lastShown = "";
 
 // Everything from a file reaches the page as text, never as HTML.
@@ -257,11 +258,13 @@ function dots(row) {
 // A step by name, with its attempt when the task has had several.
 const stepName = (step, several) => several && step.attempt ? `${step.name} ${step.attempt}` : step.name;
 
-// Who works on the task in turn, each with the steps they take: the agents' workflow.
-function workflow(view) {
-  const several = view.attempts.length > 1;
+// The task's steps that one attempt shows: the task's own, and the attempt's.
+const stepsOf = (view, attempt) => view.timeline.filter((step) => step.attempt === null || step.attempt === attempt.number);
+
+// Who works on the attempt in turn, each with the steps they take: the agents' workflow.
+function workflow(steps) {
   const turns = [];
-  for (const step of view.timeline) {
+  for (const step of steps) {
     const last = turns[turns.length - 1];
     if (last && last.actor === step.actor) last.steps.push(step);
     else turns.push({ actor: step.actor, steps: [step] });
@@ -270,7 +273,7 @@ function workflow(view) {
     const state = steps.some((step) => step.state === "now") ? " now" : steps.every((step) => step.state === "later") ? " later" : "";
     return el("li", { class: `turn${state}` }, who(actor),
       el("span", { class: "steps" }, steps.map((step) =>
-        el("span", { class: `step ${step.state}` }, stepName(step, several), MARKS[step.state] ? ` ${MARKS[step.state]}` : ""))));
+        el("span", { class: `step ${step.state}` }, step.name, MARKS[step.state] ? ` ${MARKS[step.state]}` : ""))));
   }));
 }
 
@@ -345,6 +348,8 @@ function resources(view, attempt) {
 
 function prepareStep(view, attempt) {
   const shown = [
+    attempt.change && line(el("strong", {}, `Changed from attempt ${attempt.derived_from}: `), attempt.change),
+    attempt.reason && line(el("strong", {}, "Why: "), attempt.reason),
     ...sourceLines(view, attempt),
     ...resources(view, attempt),
   ].filter(Boolean);
@@ -445,7 +450,8 @@ function resultStep(view, attempt, latest) {
   return [...shown, ...(outcome || !outputs.length ? [] : [soft("Not judged yet.")]), ...details];
 }
 
-function reviewStep(view) {
+function reviewStep(view, attempt) {
+  if (attempt !== view.attempts[view.attempts.length - 1]) return [soft("The report and the review belong to the latest attempt.")];
   if (!view.notes["review.md"]) return null;
   return [line("The research agent has written its review."), note(view, "review.md", "Read the review")];
 }
@@ -456,24 +462,14 @@ const STEP_CONTENT = {
   Prepare: (view, attempt) => prepareStep(view, attempt),
   Run: (view, attempt) => runStep(attempt),
   Result: (view, attempt) => resultStep(view, attempt, attempt === view.attempts[view.attempts.length - 1]),
-  Review: (view) => reviewStep(view),
+  Review: (view, attempt) => reviewStep(view, attempt),
 };
 const EMPTY = { later: "Not started yet.", now: "In progress.", done: "Nothing on record.", failed: "Nothing on record." };
 
-// When a task has had several attempts, each starts with its number and what changed.
-function attemptHeading(attempt) {
-  return el("dt", { class: "round" }, el("p", { class: "kicker" }, `Attempt ${attempt.number}`),
-    attempt.change ? line(el("strong", {}, `Changed from attempt ${attempt.derived_from}: `), attempt.change) : null,
-    attempt.reason ? line(el("strong", {}, "Why: "), attempt.reason) : null);
-}
-
-function timelineRows(view) {
-  const several = view.attempts.length > 1;
-  return view.timeline.flatMap((step) => {
-    const attempt = view.attempts.find((one) => one.number === step.attempt);
+function timelineRows(view, attempt) {
+  return stepsOf(view, attempt).flatMap((step) => {
     const content = (STEP_CONTENT[step.name](view, attempt) ?? []).flat(Infinity).filter(Boolean);
     return [
-      several && step.name === "Prepare" ? attemptHeading(attempt) : null,
       el("dt", { class: `${ROLES[step.actor] ?? "agent"}${step.state === "later" ? " later" : ""}` },
         el("span", { class: "label" }, el("span", { class: `mark ${step.state}`, "aria-hidden": "true" }, MARKS[step.state]), step.name),
         el("span", { class: "by" }, step.name === "Order" ? "PI → research agent" : agentName(step.actor))),
@@ -509,7 +505,6 @@ function statusBox(view) {
   ].filter(Boolean);
   const joined = parts.flatMap((part, index) => index ? [" · ", part] : [part]);
   return el("div", { class: "status" },
-    workflow(view),
     el("p", {}, el("strong", {}, STAGES[view.stage]), " · ", joined),
     view.dropped ? el("p", {}, el("strong", {}, "Why it was dropped: "), ...inline(view.dropped.reason)) : null);
 }
@@ -524,8 +519,20 @@ function problems(view) {
     fold(`${view.task}/problems`, "What went wrong", () => el("div", {}, shown)));
 }
 
+function attemptPicker(view, attempt, choose) {
+  if (view.attempts.length < 2) return null;
+  return el("div", { class: "attempts" }, "Attempt", view.attempts.map((one) =>
+    el("button", { "aria-pressed": String(one === attempt), onclick: choose(one.number) },
+      `${one.number}${one.outcome?.verdict === "failed" ? " ✕" : ""}`)));
+}
+
 function showTask(view) {
-  const entries = view.attempts.flatMap((attempt) => attempt.history).sort((a, b) => a.time.localeCompare(b.time));
+  const attempts = view.attempts;
+  const attempt = attempts.find((one) => one.number === chosenAttempt) ?? attempts[attempts.length - 1];
+  const choose = (number) => () => {
+    chosenAttempt = number === attempts[attempts.length - 1].number ? null : number;
+    showTask(view);
+  };
   document.title = `${view.task} – ÄLab`;
   show(
     el("a", { href: "#", class: "back" }, "← All tasks"),
@@ -534,8 +541,10 @@ function showTask(view) {
     el("p", { class: "lede" }, view.goal),
     statusBox(view),
     problems(view),
-    el("dl", { class: "trace" }, timelineRows(view)),
-    fold(`${view.task}/history`, "Latest actions on record", () => history(entries)));
+    attemptPicker(view, attempt, choose),
+    workflow(stepsOf(view, attempt)),
+    el("dl", { class: "trace" }, timelineRows(view, attempt)),
+    fold(`${view.task}/${attempt.number}/history`, "Latest actions on record", () => history(attempt.history)));
 }
 
 // --- The task list ------------------------------------------------------------------------
@@ -598,6 +607,7 @@ async function refresh() {
 }
 
 window.addEventListener("hashchange", () => {
+  chosenAttempt = null;
   lastShown = "";
   main.replaceChildren();
   window.scrollTo(0, 0);
