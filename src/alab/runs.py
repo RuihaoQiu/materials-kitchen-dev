@@ -435,7 +435,7 @@ def task_core_hours(root: Path, task_id: str) -> dict[str, Any]:
 def run_folder(task_id: str, attempt: int) -> str:
     root = compute.remote_root()
     if not root:
-        raise ValueError("set MATERIALS_REMOTE_ROOT to the remote folder that holds runs/")
+        raise ValueError("set ALAB_REMOTE_ROOT to the remote folder that holds runs/")
     return f"{root}/runs/{task_id}/attempt-{attempt}"
 
 
@@ -597,16 +597,14 @@ def _job_id(root: Path, task_id: str, attempt: int) -> str:
 
 
 def cluster_host() -> str:
-    host = config.setting("MATERIALS_COMPUTE_SSH")
+    host = config.setting("ALAB_COMPUTE_SSH")
     if not host:
-        raise ValueError("set MATERIALS_COMPUTE_SSH to the cluster's SSH alias")
+        raise ValueError("set ALAB_COMPUTE_SSH to the cluster's SSH alias")
     return host
 
 
 def _scheduler() -> str:
-    name = config.setting("MATERIALS_SCHEDULER")
+    name = config.setting("ALAB_SCHEDULER")
     if name not in (LSF, SLURM):
-        raise ValueError(
-            f"set MATERIALS_SCHEDULER to {LSF} or {SLURM} to submit, cancel or preview"
-        )
+        raise ValueError(f"set ALAB_SCHEDULER to {LSF} or {SLURM} to submit, cancel or preview")
     return name

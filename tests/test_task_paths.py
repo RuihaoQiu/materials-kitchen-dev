@@ -17,7 +17,7 @@ SCRIPT = "attempts/1/inputs/vasp/job.lsf"
 def two_attempts(lab, monkeypatch: pytest.MonkeyPatch, tmp_path_factory) -> Path:  # noqa: F811
     """Attempt 1 asks for 1 hour, its rerun attempt 2 for 3; the shell is outside the task."""
     root, inputs = lab
-    os.environ["MATERIALS_STORAGE_ROOT"] = str(root)
+    os.environ["ALAB_STORAGE_ROOT"] = str(root)
     job_script(inputs, wall="1:00")
     attempts.rerun(root, TASK, change="longer wall time", reason="fixture")
     job_script(tasks.attempt_folder(root, TASK, 2) / "inputs" / "vasp", wall="3:00")

@@ -56,7 +56,7 @@ For directory repositories, use a listed relative file path and, preferably, the
 uv run alab models plan chgnet --path RELATIVE_CHECKPOINT_PATH --ref RESOLVED_COMMIT_SHA --save
 ```
 
-Without `--save`, the plan is printed only. With it, a unique manifest is written under `.alab/models/plans/` or the configured `MATERIALS_STORAGE_ROOT`. Environment credentials are not included. Plans preserve the selected source revision and artifact locator, while checkpoint license, species, domain, output units, and runtime remain unset until reviewed.
+Without `--save`, the plan is printed only. With it, a unique manifest is written under `.alab/models/plans/` or the configured `ALAB_STORAGE_ROOT`. Environment credentials are not included. Plans preserve the selected source revision and artifact locator, while checkpoint license, species, domain, output units, and runtime remain unset until reviewed.
 
 The plan states `weights_downloaded: false`, `inference_performed: false`, and `artifact_sha256_verified: false`. An upstream digest is metadata, not a completed local checksum check.
 

@@ -1,6 +1,6 @@
 # ÄLab
 
-[![CI](https://github.com/RuihaoQiu/materials-kitchen/actions/workflows/ci.yml/badge.svg)](https://github.com/RuihaoQiu/materials-kitchen/actions/workflows/ci.yml)
+[![CI](https://github.com/RuihaoQiu/alab/actions/workflows/ci.yml/badge.svg)](https://github.com/RuihaoQiu/alab/actions/workflows/ci.yml)
 ![Python 3.12+](https://img.shields.io/badge/python-3.12%2B-blue)
 [![License: MIT](https://img.shields.io/badge/license-MIT-green)](LICENSE)
 
@@ -29,8 +29,8 @@ You talk to the research agent. It splits your order into tasks and hands each o
 You need [uv](https://docs.astral.sh/uv/) and [Claude Code](https://claude.com/claude-code).
 
 ```sh
-git clone https://github.com/RuihaoQiu/materials-kitchen.git
-cd materials-kitchen
+git clone https://github.com/RuihaoQiu/alab.git
+cd alab
 uv sync --locked --all-extras
 claude   # or open the folder in the Claude desktop app
 ```

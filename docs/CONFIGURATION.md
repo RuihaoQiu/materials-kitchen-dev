@@ -31,15 +31,15 @@ cp .env.example .env
 | `ICSD_API_URL`, `ICSD_API_TOKEN` | Licensed ICSD HTTPS endpoint and bearer token |
 | `GROUP_CALCULATIONS_DIR`, `LOCAL_REFERENCE_DIR` | Approved readable folders of group calculations and references |
 | `VASP_PP_PATH`, `CP2K_DATA_DIR` | Authorized POTCAR and CP2K data folders (POTCARs are presence-checked only) |
-| `MATERIALS_UPLOAD_DIR` | Upload folder; defaults to `uploads/` under the storage root |
-| `MATERIALS_STORAGE_ROOT` | Artifact storage root; defaults to `.alab/` in the repository |
-| `MATERIALS_COMPUTE_SSH` | SSH config alias or `user@host` of the cluster |
-| `MATERIALS_REMOTE_ROOT` | Absolute folder on the cluster for the lab's `library/` (POTCARs in `library/potcars/<set>/<element>/POTCAR`), `models/`, `runtimes/` and `runs/`. With no `VASP_PP_PATH`, POTCARs are counted there over SSH |
+| `ALAB_UPLOAD_DIR` | Upload folder; defaults to `uploads/` under the storage root |
+| `ALAB_STORAGE_ROOT` | Artifact storage root; defaults to `.alab/` in the repository |
+| `ALAB_COMPUTE_SSH` | SSH config alias or `user@host` of the cluster |
+| `ALAB_REMOTE_ROOT` | Absolute folder on the cluster for the lab's `library/` (POTCARs in `library/potcars/<set>/<element>/POTCAR`), `models/`, `runtimes/` and `runs/`. With no `VASP_PP_PATH`, POTCARs are counted there over SSH |
 | `VASP_EXECUTABLE`, `CP2K_EXECUTABLE`, `LAMMPS_EXECUTABLE`, `GPUMD_EXECUTABLE` | Engine command names for this host's inventory |
 | `REMOTE_VASP_EXECUTABLE` (and `REMOTE_` for each engine above) | Engine command names on the cluster |
 | `REMOTE_VASP_MODULE` (and `REMOTE_CP2K_MODULE`, ...) | Module to load before looking for that engine on the cluster, e.g. `vasp/6.3.0_amd` |
 | `REMOTE_TOOL_<NAME>` | Absolute path of a helper tool on the cluster that an agent may start with `alab tool-run TASK <name>`, e.g. `REMOTE_TOOL_VASPKIT`. A tool with no setting is refused |
-| `MATERIALS_SCHEDULER` | `slurm` (default) or `lsf`; `submit`, `cancel`, `queues` and `preview` need it set |
+| `ALAB_SCHEDULER` | `slurm` (default) or `lsf`; `submit`, `cancel`, `queues` and `preview` need it set |
 
 Keep credentials out of URLs, command arguments, reports and commits.
 

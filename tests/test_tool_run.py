@@ -143,7 +143,7 @@ def test_inputs_from_outside_the_task_never_reach_the_cluster(task_root, tmp_pat
 
 
 def test_the_command_line_takes_input_lines_and_task_paths(task_root, capsys) -> None:
-    os.environ["MATERIALS_STORAGE_ROOT"] = str(task_root)
+    os.environ["ALAB_STORAGE_ROOT"] = str(task_root)
     poscar = (tasks.task_folder(task_root, TASK) / POSCAR).read_text()
     with patch.object(compute.subprocess, "run", side_effect=ToolCluster(poscar)):
         assert cli.main(["tool-run", TASK, "vaspkit", "--input", "303", POSCAR]) == 0

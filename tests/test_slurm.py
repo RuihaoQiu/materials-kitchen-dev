@@ -58,7 +58,7 @@ STANDARD = "#SBATCH --partition=cpu\n#SBATCH -n 8\n#SBATCH --time=1:00:00\n"
 
 @pytest.fixture
 def on_slurm(lab):  # noqa: F811
-    os.environ["MATERIALS_SCHEDULER"] = "slurm"
+    os.environ["ALAB_SCHEDULER"] = "slurm"
     return lab
 
 

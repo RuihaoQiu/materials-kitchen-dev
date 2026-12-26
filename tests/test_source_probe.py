@@ -67,7 +67,7 @@ REMOTE_ROOT = "/work/fixture/mk"
 
 def remote_potcars(count: str, root: str = REMOTE_ROOT) -> tuple[dict, list]:
     """Probe vasp-potcar against a remote root; return the result and the remote commands run."""
-    os.environ.update({"MATERIALS_COMPUTE_SSH": "fixture", "MATERIALS_REMOTE_ROOT": root})
+    os.environ.update({"ALAB_COMPUTE_SSH": "fixture", "ALAB_REMOTE_ROOT": root})
     listed = {"status": "verified read-only", "rows": [count]}
     with patch.object(compute, "remote_read", return_value=listed) as remote:
         result = sources.get("vasp-potcar").probe()

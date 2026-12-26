@@ -108,7 +108,7 @@ def test_an_attempt_not_yet_submitted_has_no_run_folder_to_read(lab) -> None:  #
 
 
 def read_on_the_command_line(root: Path, capsys, *command: str) -> str:
-    os.environ["MATERIALS_STORAGE_ROOT"] = str(root)
+    os.environ["ALAB_STORAGE_ROOT"] = str(root)
     with patch.object(compute.subprocess, "run", side_effect=ReadingCluster()):
         assert cli.main(["remote-read", TASK, "--", *command]) == 0
     return capsys.readouterr().out

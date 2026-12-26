@@ -64,7 +64,7 @@ def test_refuses_a_name_that_is_not_a_plain_element_name(lab, name: str) -> None
 
 
 def test_the_command_line_takes_the_set_then_the_elements(lab, capsys) -> None:  # noqa: F811
-    os.environ["MATERIALS_STORAGE_ROOT"] = str(lab[0])
+    os.environ["ALAB_STORAGE_ROOT"] = str(lab[0])
     with patch.object(compute.subprocess, "run", side_effect=LibraryCluster()):
         assert cli.main(["potcar-info", TASK, "potpaw_PBE", "Si"]) == 0
     assert json.loads(capsys.readouterr().out)["elements"]["Si"]["enmax_eV"] == 245.345

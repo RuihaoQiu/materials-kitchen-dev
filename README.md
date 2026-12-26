@@ -1,12 +1,12 @@
 # ÄLab
 
-[![CI](https://github.com/RuihaoQiu/materials-kitchen-dev/actions/workflows/ci.yml/badge.svg)](https://github.com/RuihaoQiu/materials-kitchen-dev/actions/workflows/ci.yml)
+[![CI](https://github.com/RuihaoQiu/alab-dev/actions/workflows/ci.yml/badge.svg)](https://github.com/RuihaoQiu/alab-dev/actions/workflows/ci.yml)
 ![Python 3.12+](https://img.shields.io/badge/python-3.12%2B-blue)
 [![License: MIT](https://img.shields.io/badge/license-MIT-green)](LICENSE)
 
 **A computational materials lab staffed by AI agents. You are the PI.**
 
-**[User version](https://github.com/RuihaoQiu/materials-kitchen)** · **[Website](https://ruihaoqiu.github.io/materials-kitchen-dev/)** · [Interactive map](https://ruihaoqiu.github.io/materials-kitchen-dev/lab-map.html) · [Concepts](docs/CONCEPTS.md) · [Benchmark record](docs/evals/vaspbench-v0.md) · [Improvement log](docs/IMPROVEMENTS.md)
+**[User version](https://github.com/RuihaoQiu/alab)** · **[Website](https://ruihaoqiu.github.io/alab-dev/)** · [Interactive map](https://ruihaoqiu.github.io/alab-dev/lab-map.html) · [Concepts](docs/CONCEPTS.md) · [Benchmark record](docs/evals/vaspbench-v0.md) · [Improvement log](docs/IMPROVEMENTS.md)
 
 Bring a claim to prove, a result to explain or an open problem. A team of AI agents works on it with you: it reads, argues, runs DFT, molecular dynamics and machine-learning-potential calculations on your cluster, and checks every result against the outputs. The evidence is computational; there are no lab experiments here. The lab's tools, the `alab` command, are what they share: it fetches, prepares, submits and records, and never makes a scientific choice. You steer the work, judge the results and merge every change.
 
@@ -33,7 +33,7 @@ You talk to the research agent as you would to a colleague. A quick question get
 
 ## How a study goes
 
-[![A study: you bring a problem, the research agent judges the next move again and again, then the findings are verified and you give the verdict](docs/images/study-loop.png)](https://ruihaoqiu.github.io/materials-kitchen-dev/#study)
+[![A study: you bring a problem, the research agent judges the next move again and again, then the findings are verified and you give the verdict](docs/images/study-loop.png)](https://ruihaoqiu.github.io/alab-dev/#study)
 
 There are no fixed steps. After every answer and every result, the research agent judges what the problem needs now: ask you, read, turn the claim into a computable test, calculate, consult the team, or rethink. It tells you which and why, and you can redirect it.
 
@@ -54,12 +54,12 @@ This animation is drawn with the recorded numbers of a real task, the lattice co
 
 ## The improvement loop
 
-[![The improvement loop: propose, run, record, review, fix, merge](docs/images/improvement-loop.png)](https://ruihaoqiu.github.io/materials-kitchen-dev/#loop)
+[![The improvement loop: propose, run, record, review, fix, merge](docs/images/improvement-loop.png)](https://ruihaoqiu.github.io/alab-dev/#loop)
 
 A builder AI proposes test cases with their checks written first. The agents run them, `alab` records every step, and the research agent reviews each result against the outputs. Problems with the tools become code with a failing test first; agent problems become changes to [AGENTS.md](AGENTS.md) or a skill. You merge each fix, and the next round tests it.
 
-[One order, start to finish](https://ruihaoqiu.github.io/materials-kitchen-dev/#example) follows a real task through its plan, run, review and the three fixes it led to.
-[A second example](https://ruihaoqiu.github.io/materials-kitchen-dev/#example-tial) chains two agents: an ML potential screens 1013 Ti–Al structures and DFT checks the best of them ([full write-up](docs/cases/tial-filter.md)).
+[One order, start to finish](https://ruihaoqiu.github.io/alab-dev/#example) follows a real task through its plan, run, review and the three fixes it led to.
+[A second example](https://ruihaoqiu.github.io/alab-dev/#example-tial) chains two agents: an ML potential screens 1013 Ti–Al structures and DFT checks the best of them ([full write-up](docs/cases/tial-filter.md)).
 
 ## Results so far
 
@@ -72,8 +72,8 @@ The score has limits: it is not comparable with AutoDFT's own, the reviewer is t
 You need [uv](https://docs.astral.sh/uv/) and [Claude Code](https://claude.com/claude-code), or another agent that reads `AGENTS.md`.
 
 ```sh
-git clone https://github.com/RuihaoQiu/materials-kitchen-dev.git
-cd materials-kitchen-dev
+git clone https://github.com/RuihaoQiu/alab-dev.git
+cd alab-dev
 uv sync --locked --all-extras
 claude   # or open the folder in the Claude desktop app
 ```
@@ -97,7 +97,7 @@ You type every key and password yourself. Running jobs also needs licences for t
 
 ## Status
 
-- This is the development version, where the loop runs. The version for users is [RuihaoQiu/materials-kitchen](https://github.com/RuihaoQiu/materials-kitchen); to use ÄLab rather than develop it, start there.
+- This is the development version, where the loop runs. The version for users is [RuihaoQiu/alab](https://github.com/RuihaoQiu/alab); to use ÄLab rather than develop it, start there.
 - Jobs have run on one LSF cluster. Slurm submission is tested only against a stand-in scheduler; no real Slurm job has run yet.
 - No real study has been run. The literature, theory, experiment, data and verification agents are on trial.
 - The builder is started by hand; there is no automatic eval runner yet.
