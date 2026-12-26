@@ -362,7 +362,7 @@ function showTask(view) {
   const end = attempts[attempts.length - 1].expected_end;
   const problemsText = !view.problems.length ? "None"
     : open ? `${view.problems.length}, ${open} not followed up` : `${view.problems.length}, each followed up`;
-  document.title = `${view.task} – Materials Kitchen`;
+  document.title = `${view.task} – ÄLab`;
   main.replaceChildren(
     el("a", { href: "#", class: "small" }, "All tasks"),
     el("h1", {}, view.task),
@@ -387,7 +387,7 @@ const taskCard = (row) => el("a", { class: "task", href: `#${encodeURIComponent(
   el("p", { class: "soft small" }, `Last action ${when(row.updated_at)}`));
 
 function showList(rows) {
-  document.title = "Materials Kitchen";
+  document.title = "ÄLab";
   const groups = GROUPS.map(([name, stages, closed]) => ({
     name, closed, members: rows.filter((row) => stages.includes(row.stage)),
   })).filter(({ members }) => members.length);

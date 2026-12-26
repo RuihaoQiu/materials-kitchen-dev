@@ -1,6 +1,6 @@
 # Concepts: the lab and its kitchen
 
-Materials Kitchen works like a small research lab. You are the PI (principal investigator), a team of AI agents does the research, and the kitchen (MK) is the toolkit they share. Records from before 2026-12-20 use the old names: owner for PI, head chef for research agent, and DFT, MD and ML chef for the calculation agents.
+ÄLab is a computational materials lab. You are the PI (principal investigator), a team of AI agents does the research, and the kitchen, Materials Kitchen (MK), is the toolkit they share. Records from before 2026-12-26 call the lab Materials Kitchen, the name the toolkit keeps. Records from before 2026-12-20 also use the old role names: owner for PI, head chef for research agent, and DFT, MD and ML chef for the calculation agents.
 
 ## Who decides what
 

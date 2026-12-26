@@ -1,4 +1,4 @@
-# Materials Kitchen
+# ÄLab
 
 [![CI](https://github.com/RuihaoQiu/materials-kitchen/actions/workflows/ci.yml/badge.svg)](https://github.com/RuihaoQiu/materials-kitchen/actions/workflows/ci.yml)
 ![Python 3.12+](https://img.shields.io/badge/python-3.12%2B-blue)
@@ -6,7 +6,7 @@
 
 **AI agents that plan, run and check materials simulations on your cluster, with every step on record.**
 
-Materials Kitchen (MK) is a workspace where AI agents run DFT, molecular dynamics and machine-learning-potential calculations for you. You say what you want to know and how much compute it may use. The agents choose the method and settings and give a reason for each choice. They submit the jobs, read the outputs and report what the results support. MK records every input, job and result, so you can check any step later.
+ÄLab is a computational materials lab where AI agents run DFT, molecular dynamics and machine-learning-potential calculations for you. You say what you want to know and how much compute it may use. The agents choose the method and settings and give a reason for each choice. They submit the jobs, read the outputs and report what the results support. ÄLab's toolkit, Materials Kitchen (MK), records every input, job and result, so you can check any step later.
 
 ## Follow every step
 

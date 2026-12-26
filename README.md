@@ -1,10 +1,10 @@
-# Materials Kitchen
+# ÄLab
 
 [![CI](https://github.com/RuihaoQiu/materials-kitchen-dev/actions/workflows/ci.yml/badge.svg)](https://github.com/RuihaoQiu/materials-kitchen-dev/actions/workflows/ci.yml)
 ![Python 3.12+](https://img.shields.io/badge/python-3.12%2B-blue)
 [![License: MIT](https://img.shields.io/badge/license-MIT-green)](LICENSE)
 
-**A materials research lab staffed by AI agents. You are the PI.**
+**A computational materials lab staffed by AI agents. You are the PI.**
 
 **[User version](https://github.com/RuihaoQiu/materials-kitchen)** · **[Website](https://ruihaoqiu.github.io/materials-kitchen-dev/)** · [Interactive map](https://ruihaoqiu.github.io/materials-kitchen-dev/kitchen-concept.html) · [Concepts](docs/CONCEPTS.md) · [Benchmark record](docs/evals/vaspbench-v0.md) · [Improvement log](docs/IMPROVEMENTS.md)
 

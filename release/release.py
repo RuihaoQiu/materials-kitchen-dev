@@ -1,4 +1,4 @@
-"""Publish the user version of Materials Kitchen from this development repository.
+"""Publish the user version of ÄLab from this development repository.
 
 Run from a clean checkout of main: uv run python release/release.py VERSION --user-clone PATH
 It commits the release to the user clone and pushes nothing. See docs/DEVELOPING.md.
@@ -19,6 +19,7 @@ DEV_ONLY = Path("release") / "dev-only.txt"
 OVERLAY = Path("release") / "overlay"
 FORBIDDEN_FILES = ("forbidden.txt", "forbidden.local.txt")
 USER_REPO = "RuihaoQiu/materials-kitchen"
+PRODUCT = "ÄLab"
 VERSION = re.compile(r"v[0-9]+\.[0-9]+\.[0-9]+")
 MARKDOWN_LINK = re.compile(r"\]\(([^)#\s]+)(?:#[^)]*)?\)")
 EXTERNAL = ("http://", "https://", "mailto:")
@@ -109,8 +110,8 @@ def commit_release(tree: Path, clone: Path, version: str, notes: str) -> None:
     _git(clone, "add", "-A")
     if not _git(clone, "status", "--porcelain"):
         raise SystemExit("the export is the same as the last release; nothing to commit")
-    _git(clone, "commit", "-q", "-m", f"Materials Kitchen {version}\n\n{notes}")
-    _git(clone, "tag", "-a", version, "-m", f"Materials Kitchen {version}")
+    _git(clone, "commit", "-q", "-m", f"{PRODUCT} {version}\n\n{notes}")
+    _git(clone, "tag", "-a", version, "-m", f"{PRODUCT} {version}")
 
 
 def _require_ready(clone: Path, version: str) -> None:
@@ -151,7 +152,7 @@ def release(version: str, clone: Path, *, checks: bool = True) -> None:
 
 
 def _log_next_steps(version: str, clone: Path, notes_file: Path) -> None:
-    title = f"Materials Kitchen {version}"
+    title = f"{PRODUCT} {version}"
     log.info("Committed %s to %s. Look at it, then publish:", version, clone)
     log.info("  git -C %s push origin main %s", clone, version)
     log.info("  git tag -a %s -m %r && git push origin %s", version, title, version)

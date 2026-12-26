@@ -1,4 +1,4 @@
-# Materials Kitchen
+# ÄLab
 
 - Read `README.md` and the relevant catalogs/docs before choosing tools. Inspect the actual host and configuration; readiness is specific to the environment and operation checked.
 - Use the shared project `.venv`. If missing or incomplete, run `uv sync --locked --all-extras`. Reuse committed dependency locks; avoid per-task package installations.
