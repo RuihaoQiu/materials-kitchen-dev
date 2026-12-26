@@ -6,18 +6,13 @@ const STAGES = {
   preparing: "Preparing the input",
   waiting: "Waiting in the queue",
   running: "Job running",
-  ended: "Job ended, not collected yet",
+  ended: "Job ended, outputs not collected yet",
   analysing: "Reading the results",
   cancelled: "Job cancelled",
-  judged: "Judged, report not written",
+  judged: "Verdict given, report not written yet",
   reviewing: "Waiting for the review",
-  finished: "Reviewed and finished",
+  finished: "Finished",
   dropped: "Dropped",
-};
-// How far along the steps each stage is: the index of the step being worked on.
-const STEP_OF_STAGE = {
-  planning: 1, preparing: 3, waiting: 5, running: 5, cancelled: 5, ended: 6, analysing: 6,
-  judged: 7, reviewing: 8, finished: 9,
 };
 // Who has the task at each stage, when it is not the agent named in its plan.
 const HOLDER_OF_STAGE = { waiting: "cluster", running: "cluster", reviewing: "research-agent" };
@@ -57,13 +52,17 @@ const ACTIONS = {
   outcome: "Recorded the verdict",
 };
 const ACTIONS_SHOWN = 12;
-const VERDICT = "Verdict and report";
+// A long table of key numbers shows this many rows; the rest fold away.
+const NUMBERS_SHOWN = 8;
+const SOURCES_SHOWN = 3;
+const MARKS = { done: "✓", now: "●", failed: "✕", later: "" };
+const AGO_UNITS = [["year", 31536000], ["month", 2592000], ["week", 604800], ["day", 86400], ["hour", 3600], ["minute", 60]];
 
 const main = document.getElementById("main");
 const connection = document.getElementById("connection");
 const opened = new Set();
 const fileTexts = new Map();
-let chosenAttempt = null;
+const relative = new Intl.RelativeTimeFormat([], { numeric: "auto" });
 let lastShown = "";
 
 // Everything from a file reaches the page as text, never as HTML.
@@ -73,13 +72,24 @@ function el(tag, attributes = {}, ...children) {
     if (name === "onclick") node.addEventListener("click", value);
     else if (value !== null) node.setAttribute(name, value);
   }
-  node.append(...children.flat().filter((child) => child !== null && child !== ""));
+  node.append(...children.flat(Infinity).filter((child) => child !== null && child !== undefined && child !== false && child !== ""));
   return node;
 }
+
+// Puts a page in place; like el, it skips what is empty and opens lists.
+const show = (...children) => main.replaceChildren(...children.flat(Infinity).filter(Boolean));
 
 const when = (time) => new Date(time).toLocaleString([], { dateStyle: "medium", timeStyle: "short" });
 
 const clock = (time) => new Date(time).toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" });
+
+function ago(time) {
+  const seconds = (new Date(time) - Date.now()) / 1000;
+  const [unit, length] = AGO_UNITS.find(([, length]) => Math.abs(seconds) >= length) ?? [];
+  return unit ? relative.format(Math.round(seconds / length), unit) : "just now";
+}
+
+const agoSpan = (time) => el("span", { title: when(time) }, ago(time));
 
 function duration(seconds) {
   if (seconds < 60) return `${Math.round(seconds)} s`;
@@ -91,6 +101,8 @@ function size(bytes) {
   if (bytes < 1024) return `${bytes} B`;
   return bytes < 1048576 ? `${Math.round(bytes / 1024)} KB` : `${(bytes / 1048576).toFixed(1)} MB`;
 }
+
+const plural = (count, word) => `${count} ${word}${count === 1 ? "" : "s"}`;
 
 // Bold, code and links of a note, in order; links show their text only.
 function inline(text) {
@@ -186,19 +198,123 @@ function file(view, attempt, kind, entry) {
   });
 }
 
-function files(view, attempt, kind) {
+// All of an attempt's input or output files under one fold, one file of each name first,
+// so a scan of many folders still reads at a glance.
+function files(view, attempt, kind, title) {
   const all = attempt[kind];
-  // One file of each name first, so a scan of many folders still reads at a glance.
+  if (!all.length) return null;
   const first = all.filter((entry, index) => all.findIndex((one) => one.name === entry.name) === index);
   const rest = all.filter((entry) => !first.includes(entry));
   const show = (entries) => entries.map((entry) => file(view, attempt, kind, entry));
-  const more = () => el("div", {}, show(rest));
-  const title = `${rest.length} more ${rest.length === 1 ? "file" : "files"} with the same names`;
-  return rest.length ? [...show(first), fold(`${view.task}/${attempt.number}/${kind}`, title, more)] : show(first);
+  const key = `${view.task}/${attempt.number}/${kind}`;
+  const more = rest.length ? fold(`${key}/more`, `${plural(rest.length, "more file")} with the same names`, () => el("div", {}, show(rest))) : null;
+  return fold(key, `${title} (${all.length})`, () => el("div", {}, show(first), more));
 }
 
 const line = (...children) => el("p", {}, children);
-const soft = (text) => el("p", { class: "soft" }, text);
+const soft = (text) => el("p", { class: "muted" }, text);
+const grid = (head, rows) => el("div", { class: "table" }, el("table", {},
+  el("tr", {}, head.map((name) => el("th", {}, name))), rows));
+
+// An agent's name as people say it: dft-agent is the DFT agent, research-agent the research agent.
+function agentName(id) {
+  if (id === "cluster") return "Cluster";
+  if (id === "pi") return "PI";
+  const field = (id ?? "agent").replace(/-agent$/, "");
+  return field === "agent" ? "Agent" : field.length <= 3 ? `${field.toUpperCase()} agent`
+    : `${field[0].toUpperCase()}${field.slice(1)} agent`;
+}
+
+// The same name inside a sentence: "the DFT agent", "the research agent".
+function agentInText(id) {
+  const name = agentName(id);
+  if (name === "PI" || name === "Cluster") return name === "PI" ? "the PI" : "the cluster";
+  return `the ${name.replace(/^([A-Z])([a-z])/, (_, first, next) => first.toLowerCase() + next)}`;
+}
+
+const capitalised = (text) => `${text[0].toUpperCase()}${text.slice(1)}`;
+
+// Who has the task now: the PI once it is finished, nobody once dropped.
+function holder(row) {
+  if (row.stage === "finished") return "pi";
+  if (row.stage === "dropped") return null;
+  return HOLDER_OF_STAGE[row.stage] ?? row.agent ?? "agent";
+}
+
+const who = (id, text = agentName(id)) => el("span", { class: `who ${ROLES[id] ?? "agent"}` }, text);
+
+// A task's steps as small dots on a line: done, the one being worked on, and those to come.
+function dots(row) {
+  const steps = row.timeline;
+  const now = steps.find((step) => step.state === "now");
+  const several = steps.some((step) => step.attempt > 1);
+  const label = now ? `Step ${steps.indexOf(now) + 1} of ${steps.length}: ${stepName(now, several)}`
+    : row.stage === "dropped" ? `Stopped after ${plural(steps.length, "step")}` : `All ${steps.length} steps done`;
+  return el("ol", { class: "progress mini", role: "img", "aria-label": label, title: label },
+    steps.map((step) => el("li", { class: step.state }, el("span", { class: "pip" }))));
+}
+
+// A step by name, with its attempt when the task has had several.
+const stepName = (step, several) => several && step.attempt ? `${step.name} ${step.attempt}` : step.name;
+
+// Who works on the task in turn, each with the steps they take: the agents' workflow.
+function workflow(view) {
+  const several = view.attempts.length > 1;
+  const turns = [];
+  for (const step of view.timeline) {
+    const last = turns[turns.length - 1];
+    if (last && last.actor === step.actor) last.steps.push(step);
+    else turns.push({ actor: step.actor, steps: [step] });
+  }
+  return el("ol", { class: "workflow", "aria-label": "Who works on the task, in turn" }, turns.map(({ actor, steps }) => {
+    const state = steps.some((step) => step.state === "now") ? " now" : steps.every((step) => step.state === "later") ? " later" : "";
+    return el("li", { class: `turn${state}` }, who(actor),
+      el("span", { class: "steps" }, steps.map((step) =>
+        el("span", { class: `step ${step.state}` }, stepName(step, several), MARKS[step.state] ? ` ${MARKS[step.state]}` : ""))));
+  }));
+}
+
+function timeLeft(end) {
+  const seconds = (new Date(end) - Date.now()) / 1000;
+  return seconds > 0 ? `about ${duration(seconds)} left` : `${duration(-seconds)} over the expected end`;
+}
+
+// --- The steps of a task ------------------------------------------------------------------
+
+function orderStep(view) {
+  return [
+    line(`Opened ${when(view.created_at)}, for the goal above.`),
+    soft("The PI's compute allowance for this order is quoted in the plan."),
+  ];
+}
+
+function planStep(view) {
+  if (!view.notes["plan.md"]) return null;
+  return [
+    line(`${capitalised(agentInText(view.agent))} wrote the plan: what counts as done, and the steps to get there.`),
+    note(view, "plan.md", "Read the plan"),
+  ];
+}
+
+// Each saved source once: its name, then what was asked of it (its search terms, else the
+// record's name), with how often it was asked.
+function sourceLines(view, attempt) {
+  const counted = new Map();
+  for (const source of attempt.sources) {
+    const terms = Object.entries(source.terms ?? {}).map(([key, value]) => `${key} ${value}`).join(", ");
+    const earlier = source.attempt === attempt.number ? "" : `saved in attempt ${source.attempt}`;
+    const text = `${source.name ?? source.source}\u0000${terms || source.identifier}\u0000${earlier}`;
+    counted.set(text, (counted.get(text) ?? 0) + 1);
+  }
+  const lines = [...counted].map(([text, count]) => {
+    const [name, asked, earlier] = text.split("\u0000");
+    const notes = [count > 1 ? `${count} times` : "", earlier].filter(Boolean).join(", ");
+    return line("Data from ", el("strong", {}, name), `: ${asked}`, notes ? el("span", { class: "muted" }, ` (${notes})`) : null);
+  });
+  const rest = lines.slice(SOURCES_SHOWN);
+  return [...lines.slice(0, SOURCES_SHOWN),
+    rest.length ? fold(`${view.task}/${attempt.number}/sources`, plural(rest.length, "more source"), () => el("div", {}, rest)) : null];
+}
 
 // The queues the agent could choose from when it last previewed the job, its choice marked.
 function queueTable(preview) {
@@ -216,48 +332,76 @@ function queueTable(preview) {
 function resources(view, attempt) {
   const { job, preview, estimate } = attempt;
   const chosen = job ?? preview;
-  const hours = chosen && estimate ? `, ${((chosen.cores * estimate.minutes) / 60).toFixed(2)} core-hours` : "";
+  if (!chosen) return [];
+  const hours = estimate ? `, ${((chosen.cores * estimate.minutes) / 60).toFixed(2)} core-hours` : "";
   return [
-    chosen ? line(job ? "Chosen: " : "Proposed: ",
-        el("strong", {}, `${chosen.queue}, ${chosen.cores} cores, at most ${duration(chosen.wall_minutes * 60)}`),
-        ` (up to ${chosen.core_hours} core-hours)`)
-      : soft("Nothing chosen yet."),
-    estimate ? line("Estimate: ", el("strong", {}, `about ${duration(estimate.minutes * 60)}${hours}`), `. Based on: ${estimate.basis}`)
-      : chosen ? soft("No estimate on record.") : null,
+    line(job ? "Asked for " : "Proposes ", el("strong", {}, `${chosen.cores} cores on ${chosen.queue} for at most ${duration(chosen.wall_minutes * 60)}`),
+      ` (up to ${chosen.core_hours} core-hours).`),
+    estimate ? line("Expected to take ", el("strong", {}, `about ${duration(estimate.minutes * 60)}${hours}`), `. Based on: ${estimate.basis}`) : null,
     ...(preview?.warnings ?? []).filter((warning) => !estimate || !warning.startsWith("no estimate"))
       .map((warning) => line(el("span", { class: "bad" }, "Warning: "), warning)),
-    preview ? fold(`${view.task}/${attempt.number}/queues`, `Queues to choose from, ${when(preview.time)}`, () => queueTable(preview)) : null,
   ];
 }
 
-function run({ job, usage, estimate, status, expected_end: end }) {
-  if (!job) return [soft("No job sent.")];
-  const pace = status?.done ? "at the job's pace so far" : "from the estimate";
+function prepareStep(view, attempt) {
+  const shown = [
+    ...sourceLines(view, attempt),
+    ...resources(view, attempt),
+  ].filter(Boolean);
+  const details = [
+    files(view, attempt, "inputs", "Input files"),
+    note(view, "decisions.md", "Reason for each setting"),
+    attempt.preview && fold(`${view.task}/${attempt.number}/queues`, `Queues to choose from, ${when(attempt.preview.time)}`, () => queueTable(attempt.preview)),
+  ].filter(Boolean);
+  return shown.length || details.length ? [...shown, ...details] : null;
+}
+
+// The page's policy allows no inline styles, so the bar's width is set from here.
+function bar(fraction) {
+  const filled = el("span");
+  filled.style.width = `${Math.min(fraction, 1) * 100}%`;
+  return el("div", { class: "bar", role: "img", "aria-label": `${Math.round(fraction * 100)} percent done` }, filled);
+}
+
+function runStep(attempt) {
+  const { job, usage, estimate, status, stage, expected_end: end } = attempt;
+  if (!job) return null;
+  const checked = status ? el("span", { class: "muted" }, ` (as of ${clock(status.checked_at)})`) : null;
+  const done = status?.done != null && estimate?.steps ? status.done / estimate.steps : null;
   return [
-    line(`Job ${job.job_id}, sent ${when(job.time)}.`),
-    status?.done != null ? line(el("strong", {}, `${status.done} of ${estimate.steps} steps done`)) : null,
-    end ? line("Should end about ", el("strong", {}, clock(end)), ` (${pace}; checked ${clock(status.checked_at)}).`) : null,
+    line(`Sent to the cluster ${when(job.time)}.`, el("span", { class: "muted" }, ` Job ${job.job_id}.`)),
+    stage === "waiting" ? line(el("strong", {}, "Waiting in the queue"), checked) : null,
+    stage === "running" && done === null ? line(el("strong", {}, "Running"), checked) : null,
+    done !== null && !usage ? [
+      line(el("strong", {}, `${status.done} of ${estimate.steps} steps done`), checked),
+      bar(done),
+    ] : null,
+    end ? line("Should end about ", el("strong", {}, clock(end)), ", ", el("span", { "data-end": end }, timeLeft(end)), ".") : null,
+    stage === "cancelled" ? line(el("strong", { class: "bad" }, "Cancelled.")) : null,
+    stage === "ended" ? line("The job has ended; its outputs are not collected yet.") : null,
     usage ? line("Ran ", el("strong", {}, duration(usage.run_seconds)), ` and used ${usage.core_hours_used} core-hours`,
-        estimate ? `; the estimate was ${duration(estimate.minutes * 60)}.` : ".") : null,
+      estimate ? `; the estimate was ${duration(estimate.minutes * 60)}.` : ".") : null,
   ];
 }
 
-const grid = (head, rows) => el("div", { class: "table" }, el("table", {},
-  el("tr", {}, head.map((name) => el("th", {}, name))), rows));
-
-function keyNumbers({ values }) {
+function keyNumbers(view, attempt, { values }) {
   const compared = values.some((one) => one.reference);
-  const rows = values.map((one) => {
+  const row = (one) => {
     const spread = one.uncertainty === undefined ? "" : ` ± ${one.uncertainty}`;
     const reference = one.reference ? `${one.reference.value} ${one.unit} (${one.reference.source})` : "";
     return el("tr", {}, el("td", {}, one.name), el("td", { class: "number" }, el("strong", {}, `${one.value}${spread} ${one.unit}`)),
       compared ? el("td", {}, reference) : null);
-  });
-  return grid(["Quantity", "Result", ...(compared ? ["Compared with"] : [])], rows);
+  };
+  const head = ["Quantity", "Result", ...(compared ? ["Compared with"] : [])];
+  const rest = values.slice(NUMBERS_SHOWN);
+  return [
+    grid(head, values.slice(0, NUMBERS_SHOWN).map(row)),
+    rest.length ? fold(`${view.task}/${attempt.number}/numbers`, `${plural(rest.length, "more number")}`, () => grid(head, rest.map(row))) : null,
+  ];
 }
 
 function checkTable(checks) {
-  const verdict = (passed) => passed === null ? el("span", { class: "soft" }, "… Pending")
+  const verdict = (passed) => passed === null ? el("span", { class: "muted" }, "Pending")
     : el("strong", { class: passed ? "good" : "bad" }, passed ? "✓ Passed" : "✕ Failed");
   const rows = checks.map((one) => el("tr", {},
     el("td", {}, one.name), el("td", { class: "number" }, one.value === null ? "–" : `${one.value} ${one.unit ?? ""}`),
@@ -265,92 +409,80 @@ function checkTable(checks) {
   return grid(["Check", "Value", "Limit", ""], rows);
 }
 
-function results(view, attempt) {
-  const { estimate, result, outputs } = attempt;
+// The checks in one sentence, the failed ones listed, all of them a click away.
+function checks(view, attempt, all) {
+  if (!all.length) return [];
+  const failed = all.filter((one) => one.passed === false);
+  const pending = all.filter((one) => one.passed === null).length;
+  const passed = all.filter((one) => one.passed).length;
+  const summary = [`${passed} of ${plural(all.length, "check")} passed`,
+    failed.length ? `${failed.length} failed` : "", pending ? `${pending} pending` : ""].filter(Boolean).join(", ");
+  return [
+    line(el("strong", { class: failed.length ? "bad" : "good" }, `${summary}.`)),
+    failed.length ? checkTable(failed) : null,
+    fold(`${view.task}/${attempt.number}/checks`, "All checks against the plan's limits", () => checkTable(all)),
+  ];
+}
+
+function resultStep(view, attempt, latest) {
+  const { estimate, result, outcome, outputs } = attempt;
   const key = `${view.task}/${attempt.number}`;
-  return [
-    estimate && line("Expected: ", estimate.expect),
-    result && keyNumbers(result),
-    ...(result?.plots ?? []).map((plot, index) => chart(plot, `${key}/plot-${index}`)),
-    ...(outputs.length ? files(view, attempt, "outputs") : [soft("No outputs collected yet.")]),
-  ];
-}
-
-function analysis(view, attempt) {
-  const { outcome, result } = attempt;
   const passed = outcome?.verdict === "passed";
-  return [
-    result && line(el("strong", {}, "Method: "), result.method),
-    result?.checks.length ? checkTable(result.checks) : null,
-    ...(result?.scripts ?? []).map((path) => file(view, attempt, "scripts", { path, copies: 1 })),
-    outcome ? line(el("strong", { class: passed ? "good" : "bad" }, passed ? "Passed. " : "Failed. "), ...inline(outcome.note))
-      : soft("Not judged yet."),
-    note(view, "report.md", "Report"),
-  ];
+  const shown = [
+    outcome ? line(el("span", { class: `verdict ${passed ? "good" : "bad"}` }, passed ? "Passed" : "Failed"), ...inline(outcome.note)) : null,
+    estimate?.expect ? line(el("strong", {}, "Expected: "), estimate.expect) : null,
+    ...(result ? keyNumbers(view, attempt, result) : []),
+    ...(result?.plots ?? []).map((plot, index) => chart(plot, `${key}/plot-${index}`)),
+    ...checks(view, attempt, result?.checks ?? []),
+  ].filter(Boolean);
+  const details = [
+    result && fold(`${key}/method`, "How it was analysed", () => el("div", {}, line(result.method),
+      (result.scripts ?? []).map((path) => file(view, attempt, "scripts", { path, copies: 1 })))),
+    files(view, attempt, "outputs", "Output files"),
+    latest ? note(view, "report.md", "Read the report") : null,
+  ].filter(Boolean);
+  if (!shown.length && !details.length) return null;
+  return [...shown, ...(outcome || !outputs.length ? [] : [soft("Not judged yet.")]), ...details];
 }
 
-function timeLeft(end) {
-  const seconds = (new Date(end) - Date.now()) / 1000;
-  return seconds > 0 ? `About ${duration(seconds)}` : `${duration(-seconds)} over`;
+function reviewStep(view) {
+  if (!view.notes["review.md"]) return null;
+  return [line("The research agent has written its review."), note(view, "review.md", "Read the review")];
 }
 
-// An agent's name as people say it: dft-agent is the DFT agent, research-agent the research agent.
-function agentName(id) {
-  if (id === "cluster") return "Cluster";
-  if (id === "pi") return "PI";
-  const field = (id ?? "agent").replace(/-agent$/, "");
-  return field === "agent" ? "Agent" : field.length <= 3 ? `${field.toUpperCase()} agent`
-    : `${field[0].toUpperCase()}${field.slice(1)} agent`;
+const STEP_CONTENT = {
+  Order: (view) => orderStep(view),
+  Plan: (view) => planStep(view),
+  Prepare: (view, attempt) => prepareStep(view, attempt),
+  Run: (view, attempt) => runStep(attempt),
+  Result: (view, attempt) => resultStep(view, attempt, attempt === view.attempts[view.attempts.length - 1]),
+  Review: (view) => reviewStep(view),
+};
+const EMPTY = { later: "Not started yet.", now: "In progress.", done: "Nothing on record.", failed: "Nothing on record." };
+
+// When a task has had several attempts, each starts with its number and what changed.
+function attemptHeading(attempt) {
+  return el("dt", { class: "round" }, el("p", { class: "kicker" }, `Attempt ${attempt.number}`),
+    attempt.change ? line(el("strong", {}, `Changed from attempt ${attempt.derived_from}: `), attempt.change) : null,
+    attempt.reason ? line(el("strong", {}, "Why: "), attempt.reason) : null);
 }
 
-// Who has the task now: the PI once it is finished, nobody once dropped.
-function holder(row) {
-  if (row.stage === "finished") return "pi";
-  if (row.stage === "dropped") return null;
-  return HOLDER_OF_STAGE[row.stage] ?? row.agent ?? "agent";
+function timelineRows(view) {
+  const several = view.attempts.length > 1;
+  return view.timeline.flatMap((step) => {
+    const attempt = view.attempts.find((one) => one.number === step.attempt);
+    const content = (STEP_CONTENT[step.name](view, attempt) ?? []).flat(Infinity).filter(Boolean);
+    return [
+      several && step.name === "Prepare" ? attemptHeading(attempt) : null,
+      el("dt", { class: `${ROLES[step.actor] ?? "agent"}${step.state === "later" ? " later" : ""}` },
+        el("span", { class: "label" }, el("span", { class: `mark ${step.state}`, "aria-hidden": "true" }, MARKS[step.state]), step.name),
+        el("span", { class: "by" }, step.name === "Order" ? "PI → research agent" : agentName(step.actor))),
+      el("dd", {}, content.length ? content : soft(EMPTY[step.state])),
+    ];
+  });
 }
 
-function who(id, text = agentName(id)) {
-  return el("span", { class: `who ${ROLES[id] ?? "agent"}` }, text);
-}
-
-function steps(view, attempt) {
-  const parent = attempt.derived_from;
-  const agent = view.agent ?? "agent";
-  return [
-    ["Order", who("pi", "PI → research agent"), [
-      line(`Task opened ${when(view.created_at)} for the goal above.`),
-      soft("The PI's allowance for jobs is quoted in the plan."),
-    ]],
-    ["Plan", who(agent), [
-      view.notes["plan.md"] ? note(view, "plan.md", "Goal, criteria and steps") : soft("Not written yet."),
-    ]],
-    ["Structure and data", who(agent), attempt.sources.length
-      ? attempt.sources.map((source) => sourceLine(source, attempt))
-      : [soft("No saved source on record.")]],
-    ["Input", who(agent), [
-      attempt.change && line(el("strong", {}, `Changed from attempt ${parent}: `), attempt.change),
-      attempt.reason && line(el("strong", {}, "Why: "), attempt.reason),
-      ...(attempt.inputs.length ? files(view, attempt, "inputs") : [soft("No files yet.")]),
-      note(view, "decisions.md", "Reason for each setting"),
-    ]],
-    ["Resources", who(agent), resources(view, attempt)],
-    ["Run", who("cluster"), run(attempt)],
-    ["Results", who(agent), results(view, attempt)],
-    [VERDICT, who(agent), analysis(view, attempt)],
-    ["Review", who("research-agent"), [
-      view.notes["review.md"] ? note(view, "review.md", "The research agent's review") : soft("Not reviewed yet."),
-    ]],
-  ];
-}
-
-// The source by name, then what was asked of it: its search terms, else the record's name.
-function sourceLine(source, attempt) {
-  const terms = Object.entries(source.terms ?? {}).map(([key, value]) => `${key} ${value}`).join(", ");
-  const earlier = source.attempt === attempt.number ? "" : `, in attempt ${source.attempt}`;
-  return line(el("strong", {}, source.name ?? source.source), `: ${terms || source.identifier}`,
-    el("span", { class: "soft" }, ` (saved ${when(source.time)}${earlier})`));
-}
+// --- The task page ------------------------------------------------------------------------
 
 // The latest actions, newest first, with a run of the same action told once with its count.
 function history(entries) {
@@ -361,91 +493,85 @@ function history(entries) {
     else runs.push({ ...entry, count: 1 });
   }
   return el("ul", { class: "small" }, runs.slice(0, ACTIONS_SHOWN).map((run) => el("li", {},
-    el("span", { class: "soft" }, `${when(run.time)} – `), ACTIONS[run.action] ?? run.action,
+    el("span", { class: "muted" }, `${when(run.time)} – `), ACTIONS[run.action] ?? run.action,
     run.count > 1 ? ` (${run.count} times)` : "")));
 }
 
-// The latest attempt goes on to the report and review, which belong to the task.
-function stageOf(view, attempt) {
-  const latest = attempt === view.attempts[view.attempts.length - 1];
-  return latest && ["reviewing", "finished"].includes(view.stage) ? view.stage : attempt.stage;
-}
-
-function step(title, actor, content, index, attempt, stage) {
-  const reached = STEP_OF_STAGE[stage];
-  const failed = title === VERDICT && attempt.outcome?.verdict === "failed";
-  const state = failed ? "bad" : index < reached ? "done" : index === reached ? "now" : "";
-  const mark = { bad: "✕", done: "✓", now: "●" }[state] ?? String(index + 1);
-  const label = { bad: "failed", done: "done", now: "now" }[state] ?? "to do";
-  return el("section", { class: "step" },
-    el("div", { class: `mark ${state}`, role: "img", "aria-label": label }, mark),
-    el("div", {}, el("h2", {}, title, actor), content.filter(Boolean)));
+function statusBox(view) {
+  const end = view.attempts[view.attempts.length - 1].expected_end;
+  const now = holder(view);
+  const parts = [
+    now && !["finished", "dropped"].includes(view.stage) ? (now === "cluster" ? "on the cluster" : `with ${agentInText(now)}`) : null,
+    end ? el("span", { "data-end": end }, timeLeft(end)) : null,
+    view.attempts.length > 1 ? plural(view.attempts.length, "attempt") : null,
+    view.core_hours_used ? `${view.core_hours_used} core-hours used` : null,
+    ["last action ", agoSpan(view.updated_at)],
+  ].filter(Boolean);
+  const joined = parts.flatMap((part, index) => index ? [" · ", part] : [part]);
+  return el("div", { class: "status" },
+    workflow(view),
+    el("p", {}, el("strong", {}, STAGES[view.stage]), " · ", joined),
+    view.dropped ? el("p", {}, el("strong", {}, "Why it was dropped: "), ...inline(view.dropped.reason)) : null);
 }
 
 function problems(view) {
   if (!view.problems.length) return null;
+  const open = view.problems.filter((problem) => !problem.followed_up).length;
+  const summary = `${plural(view.problems.length, "attempt")} failed${open ? `, ${open} with no new attempt yet` : ", each followed by a new one"}.`;
   const shown = view.problems.map((problem) =>
-    line(el("strong", { class: "bad" }, `Attempt ${problem.attempt} failed. `), ...inline(problem.text),
-      el("span", { class: "soft" }, problem.followed_up ? " Followed by a new attempt." : " No new attempt follows it.")));
-  return fold(`${view.task}/problems`, `Problems (${view.problems.length})`, () => el("div", { class: "note" }, shown));
+    line(el("strong", {}, `Attempt ${problem.attempt}: `), ...inline(problem.text)));
+  return el("div", { class: `callout${open ? " bad" : ""}` }, el("p", {}, el("strong", {}, summary)),
+    fold(`${view.task}/problems`, "What went wrong", () => el("div", {}, shown)));
 }
-
-const fact = (name, value) => el("div", { class: "fact" }, el("span", {}, name), el("strong", {}, value));
 
 function showTask(view) {
-  const attempts = view.attempts;
-  const attempt = attempts.find((one) => one.number === chosenAttempt) ?? attempts[attempts.length - 1];
-  const choose = (number) => () => {
-    chosenAttempt = number === attempts[attempts.length - 1].number ? null : number;
-    showTask(view);
-  };
-  const open = view.problems.filter((problem) => !problem.followed_up).length;
-  const end = attempts[attempts.length - 1].expected_end;
-  const problemsText = !view.problems.length ? "None"
-    : open ? `${view.problems.length}, ${open} not followed up` : `${view.problems.length}, each followed up`;
+  const entries = view.attempts.flatMap((attempt) => attempt.history).sort((a, b) => a.time.localeCompare(b.time));
   document.title = `${view.task} – ÄLab`;
-  main.replaceChildren(
-    el("a", { href: "#", class: "small" }, "All tasks"),
+  show(
+    el("a", { href: "#", class: "back" }, "← All tasks"),
+    el("p", { class: "kicker" }, view.agent ? agentName(view.agent) : "Task"),
     el("h1", {}, view.task),
-    el("p", { class: "soft" }, view.goal),
-    ...(view.dropped ? [line(el("strong", {}, `Dropped ${when(view.dropped.time)}. `), ...inline(view.dropped.reason))] : []),
-    el("div", { class: "facts" },
-      fact("Now", STAGES[view.stage]),
-      fact("With", holder(view) ? agentName(holder(view)) : "Nobody"),
-      end ? el("div", { class: "fact" }, el("span", {}, "Time left"), el("strong", { "data-end": end }, timeLeft(end)))
-        : fact("Last action", when(view.updated_at)),
-      fact("Core-hours used", String(view.core_hours_used)),
-      fact("Problems", problemsText)),
-    ...[problems(view)].filter(Boolean),
-    el("div", { class: "attempts" }, attempts.map((one) =>
-      el("button", { "aria-pressed": String(one === attempt), onclick: choose(one.number) }, `Attempt ${one.number}`))),
-    ...steps(view, attempt).map(([title, actor, content], index) =>
-      step(title, actor, content, index, attempt, stageOf(view, attempt))),
-    fold(`${view.task}/${attempt.number}/history`, "Latest actions", () => history(attempt.history)));
+    el("p", { class: "lede" }, view.goal),
+    statusBox(view),
+    problems(view),
+    el("dl", { class: "trace" }, timelineRows(view)),
+    fold(`${view.task}/history`, "Latest actions on record", () => history(entries)));
 }
 
-const taskCard = (row) => el("a", { class: "task", href: `#${encodeURIComponent(row.task)}` },
-  el("div", {}, el("h2", {}, row.task), el("span", { class: `stage ${row.stage}` },
-    ["finished", "dropped"].includes(row.stage) ? STAGES[row.stage] : `${agentName(holder(row))} · ${STAGES[row.stage]}`)),
-  el("p", { class: "soft small" }, row.goal),
-  el("p", { class: "soft small" }, `Last action ${when(row.updated_at)}`));
+// --- The task list ------------------------------------------------------------------------
+
+function taskCard(row) {
+  const now = holder(row);
+  const stage = ["finished", "dropped"].includes(row.stage) || !now
+    ? el("span", { class: "muted small" }, STAGES[row.stage])
+    : el("span", { class: "small" }, who(now), " ", el("span", { class: "muted" }, STAGES[row.stage]));
+  return el("a", { class: "task", href: `#${encodeURIComponent(row.task)}` },
+    el("div", { class: "top" }, el("h2", {}, row.task), stage),
+    el("p", { class: "goal" }, row.goal),
+    el("div", { class: "bottom" }, dots(row), el("span", {}, "Last action ", agoSpan(row.updated_at))));
+}
+
+function group({ name, closed, members }) {
+  const title = el("p", { class: "kicker" }, `${name} (${members.length})`);
+  if (!closed) return el("section", { class: "group" }, title, members.map(taskCard));
+  const node = fold(`list/${name}`, title, () => el("div", {}, members.map(taskCard)));
+  node.classList.add("group");
+  return node;
+}
 
 function showList(rows) {
   document.title = "ÄLab";
   const groups = GROUPS.map(([name, stages, closed]) => ({
     name, closed, members: rows.filter((row) => stages.includes(row.stage)),
   })).filter(({ members }) => members.length);
-  const group = ({ name, closed, members }) => {
-    const title = `${name} (${members.length})`;
-    return el("section", { class: "group" }, closed
-      ? fold(`list/${name}`, el("span", { class: "group-title" }, title), () => el("div", {}, members.map(taskCard)))
-      : [el("h2", { class: "group-title" }, title), ...members.map(taskCard)]);
-  };
-  main.replaceChildren(
+  show(
     el("h1", {}, "Tasks"),
-    ...(rows.length ? groups.map(group)
-      : [soft("No tasks yet. Ask the research agent for a calculation, and it appears here.")]));
+    el("p", { class: "lede" }, rows.length ? "Every task in this lab, as the agents work on it. Open one to follow it step by step."
+      : "No tasks yet. Ask the research agent for a calculation, and it appears here."),
+    groups.map(group));
 }
+
+// --- Keeping the page live ----------------------------------------------------------------
 
 async function ask(path) {
   const response = await fetch(path);
@@ -464,15 +590,17 @@ async function refresh() {
     lastShown = shown;
     for (const node of document.querySelectorAll("[data-end]")) node.textContent = timeLeft(node.dataset.end);
     connection.textContent = "Live";
+    connection.className = "live";
   } catch (error) {
     connection.textContent = error instanceof TypeError ? "Not connected. Is alab watch running?" : error.message;
+    connection.className = "";
   }
 }
 
 window.addEventListener("hashchange", () => {
-  chosenAttempt = null;
   lastShown = "";
   main.replaceChildren();
+  window.scrollTo(0, 0);
   refresh();
 });
 refresh();

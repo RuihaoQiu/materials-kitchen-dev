@@ -9,7 +9,7 @@ from datetime import datetime, timedelta
 from pathlib import Path
 from typing import Any
 
-from alab import estimates, results, runs, sources, tasks
+from alab import estimates, results, runs, sources, task_timeline, tasks
 
 TEXT_LIMIT_BYTES = 64 * 1024
 # A search parameter starting with this sets how the API answers (fields, page size), not what.
@@ -35,6 +35,8 @@ STAGE_OF_JOB = dict.fromkeys(runs.UNFINISHED_JOB, "waiting") | dict.fromkeys(
 )
 FAILED = "failed"
 DROPPED = "dropped"
+REVIEWING = "reviewing"
+FINISHED = "finished"
 REVIEW = "review.md"
 # The research agent's review comes after the agent's own notes.
 NOTES = (*tasks.TASK_NOTES, REVIEW)
@@ -93,18 +95,35 @@ def _row(root: Path, task_id: str) -> dict[str, Any]:
     folder = tasks.task_folder(root, task_id)
     entries = tasks.ledger_entries(root, task_id)
     record = json.loads((folder / tasks.TASK_RECORD).read_text(encoding="utf-8"))
-    stage = _stage(root, task_id, tasks.attempt_numbers(root, task_id)[-1], entries)
+    summaries = [_summary(root, task_id, n, entries) for n in tasks.attempt_numbers(root, task_id)]
+    stage = summaries[-1]["stage"]
     if stage == "judged" and _is_written(folder, "report.md"):
-        stage = "finished" if _is_written(folder, REVIEW) else "reviewing"
+        stage = FINISHED if _is_written(folder, REVIEW) else REVIEWING
     dropped = tasks.dropped(entries)
+    if dropped:
+        stage = DROPPED
+    agent = _agent(folder / "plan.md")
     return {
         "task": task_id,
         "goal": record["goal"],
-        "agent": _agent(folder / "plan.md"),
-        "stage": DROPPED if dropped else stage,
+        "agent": agent,
+        "stage": stage,
+        "timeline": task_timeline.timeline(summaries, stage, agent),
         "dropped": dropped,
         "created_at": record["created_at"],
         "updated_at": entries[-1]["time"] if entries else record["created_at"],
+    }
+
+
+def _summary(root: Path, task_id: str, attempt: int, entries: list[dict[str, Any]]) -> dict:
+    """What the timeline needs of an attempt, all from its record."""
+    own = [entry for entry in entries if entry["attempt"] == attempt]
+    outcome = _last(own, "outcome")
+    return {
+        "number": attempt,
+        "stage": _stage(root, task_id, attempt, entries),
+        "job": any(entry["action"] == "submit" for entry in own),
+        "verdict": outcome["verdict"] if outcome else None,
     }
 
 
