@@ -19,3 +19,4 @@ docs/images/study-loop.png
 docs/images/team.svg
 release/
 tests/test_release.py
+tests/test_names.py
