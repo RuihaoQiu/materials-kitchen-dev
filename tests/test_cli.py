@@ -1,4 +1,4 @@
-"""`mk` command contracts: exit codes, option checks, provenance safety and dispatch."""
+"""`alab` command contracts: exit codes, option checks, provenance safety and dispatch."""
 
 import argparse
 import json
@@ -30,7 +30,7 @@ def invoke_expecting_usage_error(capsys: pytest.CaptureFixture, *arguments: str)
 
 @pytest.fixture
 def quiet_check():
-    """Stub the slow and host-dependent parts of `mk check`."""
+    """Stub the slow and host-dependent parts of `alab check`."""
     with (
         patch.object(checks, "run_local_checks", return_value={"status": "passed"}),
         patch.object(engines, "inventory", return_value={}),
@@ -169,7 +169,7 @@ def test_installed_module_runs_file_commands_without_engines(
 
 
 def test_every_command_says_what_it_does_in_the_help() -> None:
-    assert list(_unexplained(cli.build_parser(), "mk")) == []
+    assert list(_unexplained(cli.build_parser(), "alab")) == []
 
 
 def _unexplained(parser: argparse.ArgumentParser, path: str):

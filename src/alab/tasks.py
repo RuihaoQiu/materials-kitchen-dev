@@ -1,6 +1,6 @@
-"""Tasks: numbered attempts and an append-only ledger of every kitchen action.
+"""Tasks: numbered attempts and an append-only ledger of every alab action.
 
-The kitchen records facts here (what ran, on which files, with which checksums). The agent's
+alab records facts here (what ran, on which files, with which checksums). The agent's
 reasoning belongs in the task's notes and in each attempt's change and reason.
 """
 
@@ -46,8 +46,8 @@ task) or "unverified" for a value recalled from memory.
 
 ## Checked, and not checked
 
-## Kitchen feedback
-<!-- Anything missing, awkward or broken in MK. The PI can send it to MK's maintainers. -->
+## Lab feedback
+<!-- Anything missing, awkward or broken in ÄLab. The PI can send it to ÄLab's maintainers. -->
 """,
 }
 EMPTY_BUDGET = dict.fromkeys(("cpu_hours", "gpu_hours", "wall_hours", "cost", "currency"))
@@ -59,7 +59,7 @@ def create_task(root: Path, task_id: str, goal: str = "", study: str | None = No
     """Create a task with its notes, an empty ledger and attempt 1, in a study if one is named."""
     folder = _task_path(root, task_id)
     if study and not (TASK_ID.fullmatch(study) and (root / STUDIES / study).is_dir()):
-        raise ValueError(f"no study {study}; create it with `mk study new {study}`")
+        raise ValueError(f"no study {study}; create it with `alab study new {study}`")
     folder.mkdir(exist_ok=False)
     (folder / "code").mkdir()
     (folder / ATTEMPTS).mkdir()
@@ -130,7 +130,7 @@ def attempt_folder(root: Path, task_id: str, number: int) -> Path:
 def task_folder(root: Path, task_id: str) -> Path:
     folder = _task_path(root, task_id)
     if not (folder / TASK_RECORD).is_file():
-        raise ValueError(f"unknown task {task_id}; create it with `mk task new {task_id}`")
+        raise ValueError(f"unknown task {task_id}; create it with `alab task new {task_id}`")
     return folder
 
 
@@ -197,7 +197,7 @@ def add_input(root: Path, task_id: str, attempt: int, bundle: Path, name: str) -
     if Path(name).is_absolute() or not target.resolve().is_relative_to(inputs.resolve()):
         raise ValueError("the name must be a path inside the attempt's inputs")
     if target.exists():
-        raise ValueError(f"{target} already exists; MK never overwrites an input")
+        raise ValueError(f"{target} already exists; alab never overwrites an input")
     target.parent.mkdir(parents=True, exist_ok=True)
     shutil.copyfile(bundle / "artifact", target)
     record(
@@ -287,11 +287,9 @@ def _write_attempt(
     for name in ATTEMPT_FOLDERS:
         (folder / name).mkdir()
     details = {"number": number, "derived_from": derived_from, "change": change, "reason": reason}
-    kitchen = {"kitchen": version_stamp.version_stamp(PROJECT_ROOT)}
-    storage.write_json(
-        folder / ATTEMPT_RECORD, details | {"created_at": storage.utc_now()} | kitchen
-    )
-    record(root, task_id, number, "attempt", arguments=details, result=kitchen)
+    stamp = {"lab": version_stamp.version_stamp(PROJECT_ROOT)}
+    storage.write_json(folder / ATTEMPT_RECORD, details | {"created_at": storage.utc_now()} | stamp)
+    record(root, task_id, number, "attempt", arguments=details, result=stamp)
 
 
 def _display_path(root: Path, path: Path) -> str:

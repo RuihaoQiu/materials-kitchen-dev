@@ -8,22 +8,22 @@ The local MACE-MP-0 Small checkpoint was removed after this decision. Its ignore
 
 | Where | What |
 | --- | --- |
-| Mac, in the repository | MK's code, skills (`.agents/skills/`), docs including one page per cluster (`docs/clusters/`), `.env` |
-| Mac, in ignored `.kitchen/` | Tasks (plan, decisions, report, ledger), saved source bundles, model metadata and selection plans, small collected outputs |
+| Mac, in the repository | ÄLab's code, skills (`.agents/skills/`), docs including one page per cluster (`docs/clusters/`), `.env` |
+| Mac, in ignored `.alab/` | Tasks (plan, decisions, report, ledger), saved source bundles, model metadata and selection plans, small collected outputs |
 | Cluster, under `MATERIALS_REMOTE_ROOT` | Licensed libraries, model weights, runtimes and runs |
 
-MK runs on the Mac and drives the cluster over SSH, so the cluster holds no copy of MK's code. The root is a folder the PI chooses, often in their home, set in `.env` ([cluster notes](clusters/GUIDE.md)):
+`alab` runs on the Mac and drives the cluster over SSH, so the cluster holds no copy of the lab's code. The root is a folder the PI chooses, often in their home, set in `.env` ([cluster notes](clusters/GUIDE.md)):
 
 ```text
 <MATERIALS_REMOTE_ROOT>/
   library/
-    potcars/<set>/<element>/POTCAR   # licensed; counted by name, never read by MK
+    potcars/<set>/<element>/POTCAR   # licensed; counted by name, never read by `alab`
   models/<family>/<name>/<revision>/  # checkpoint, manifest.json, SHA256SUMS; read-only once checked
   runtimes/<runtime-id>/              # Python environment or GPUMD build, runtime.json, lock
   runs/<task>/attempt-N/              # inputs, job script, outputs, logs
 ```
 
-Today MK uses `library/potcars` (the `vasp-potcar` source counts POTCARs there over SSH when `VASP_PP_PATH` is unset). `models/`, `runtimes/` and `runs/` exist but nothing writes to them yet: downloads, runtime installation, job submission and inference still need implementing and verifying, each with the PI's approval.
+Today `alab` uses `library/potcars` (the `vasp-potcar` source counts POTCARs there over SSH when `VASP_PP_PATH` is unset). `models/`, `runtimes/` and `runs/` exist but nothing writes to them yet: downloads, runtime installation, job submission and inference still need implementing and verifying, each with the PI's approval.
 
 Checkpoint folders are versioned, checksum-identified and treated as read-only after verification. Runtimes and run outputs never live inside them. Git keeps setup specifications and adapter code; weights, environments, datasets and results stay out of Git.
 
@@ -67,7 +67,7 @@ Leave unknown values explicit. A Git blob SHA is distinct from a checkpoint SHA-
 
 Use SSH plus batch jobs first; a continuously running HTTP model service is optional for a later high-throughput workload.
 
-For a future prediction request, MK would select the approved server, checkpoint manifest and runtime; transfer the input and a structured request; submit a job through the actual scheduler; and collect output and provenance. On a cluster, scientific work must use the allocated compute nodes under site policy.
+For a future prediction request, `alab` would select the approved server, checkpoint manifest and runtime; transfer the input and a structured request; submit a job through the actual scheduler; and collect output and provenance. On a cluster, scientific work must use the allocated compute nodes under site policy.
 
 Each job should specify the input checksum, model checksum, runtime ID, requested properties, device, precision, and time/resource limits. Load a model once per batch when appropriate. Workers must use the explicitly registered local checkpoint path rather than convenience defaults that silently download another model. Record prediction units, framework versions, scheduler job ID, timing, resource usage and errors.
 

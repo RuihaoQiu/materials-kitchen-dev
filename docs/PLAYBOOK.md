@@ -26,7 +26,7 @@ The heading says what to do, in one line. Under it, six fields in this order:
 3. Before changing the playbook, read the marks from all reviews:
 
 ```sh
-awk '/^## /{on = /^## Rules/} on && /^\|/ {print FILENAME ": " $0}' .kitchen/tasks/*/review.md
+awk '/^## /{on = /^## Rules/} on && /^\|/ {print FILENAME ": " $0}' .alab/tasks/*/review.md
 ```
 
 A rule marked wrong is corrected or deleted in the next pull request. A rule often not followed is unclear or in the wrong skill: rewrite or move it. A rule no task has met stays only while its evidence still holds for the engines and models in use.

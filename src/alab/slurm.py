@@ -1,6 +1,6 @@
 """Slurm's side of running jobs: what a job script asks for, its partitions, states and use.
 
-MK reads what Slurm says and makes no choice; the agent writes the script.
+alab reads what Slurm says and makes no choice; the agent writes the script.
 """
 
 import math
@@ -11,11 +11,11 @@ from typing import Any
 
 SUBMITTED = re.compile(r"Submitted batch job ([0-9]+)")
 DIRECTIVE = "#SBATCH"
-# Each option MK reads, by its long name; the short form maps to it.
+# Each option alab reads, by its long name; the short form maps to it.
 SHORT_OPTIONS = {"-p": "--partition", "-n": "--ntasks", "-c": "--cpus-per-task", "-t": "--time"}
 READ_OPTIONS = ("--partition", "--ntasks", "--cpus-per-task", "--time")
 REQUIRED_OPTIONS = ("--partition", "--ntasks", "--time")
-# These spread tasks over nodes; MK counts cores only from --ntasks, so that must be given too.
+# These spread tasks over nodes; alab counts cores only from --ntasks, so that must be given too.
 NODE_OPTIONS = ("--nodes", "-N", "--ntasks-per-node")
 MINUTES_PER_HOUR = 60
 MINUTES_PER_DAY = 1440
@@ -45,7 +45,7 @@ ENDED_BADLY = (
 )
 # One allocation line per job, fields split by "|": its state, then its run time in seconds.
 JOB_COMMAND = ["sacct", "--noheader", "--parsable2", "--allocations"]
-IDLE_MARK, PENDING_MARK = "MK-IDLE", "MK-PENDING"
+IDLE_MARK, PENDING_MARK = "ALAB-IDLE", "ALAB-PENDING"
 # Partition|state|time limit|cores per node|nodes|cores allocated/idle/other/total, one line per
 # group of like nodes; then the idle nodes per partition; then each pending job's partitions.
 QUEUE_CAPACITY = (
@@ -78,7 +78,7 @@ def job_request(script: Path) -> dict[str, Any]:
 
 
 def _directives(script: Path) -> dict[str, str]:
-    """The options MK reads, from the #SBATCH lines before the script's first command."""
+    """The options alab reads, from the #SBATCH lines before the script's first command."""
     options: dict[str, str] = {}
     for line in script.read_text(encoding="utf-8").splitlines():
         if line.strip() and not line.startswith("#"):

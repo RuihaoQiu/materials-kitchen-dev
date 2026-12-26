@@ -4,12 +4,12 @@ import subprocess
 from unittest.mock import patch
 
 import pytest
-from test_runs import JOB_ID, TASK, FakeCluster, job_script, kitchen, submit  # noqa: F401
 from test_outcomes import collect
+from test_runs import JOB_ID, TASK, FakeCluster, job_script, lab, submit  # noqa: F401
 
 from alab import compute, runs
 
-# A state for QueueCluster: that bjobs call takes longer than MK's read limit.
+# A state for QueueCluster: that bjobs call takes longer than alab's read limit.
 TIMED_OUT = "timed out"
 
 
@@ -39,9 +39,9 @@ def status(root, cluster: FakeCluster, **options) -> dict:
 
 
 @pytest.fixture
-def submitted(kitchen):  # noqa: F811
-    submit(kitchen)
-    return kitchen[0]
+def submitted(lab):  # noqa: F811
+    submit(lab)
+    return lab[0]
 
 
 def test_the_jobs_state_is_its_own_field(submitted) -> None:
@@ -73,27 +73,27 @@ def test_waiting_stops_at_its_limit_and_says_the_job_has_not_ended(submitted) ->
     assert (result["state"], result["slept"], result["ended"]) == ("RUN", expected_polls, False)
 
 
-def test_preview_shows_the_core_hours_the_task_has_used_so_far(kitchen) -> None:  # noqa: F811
-    root, inputs = kitchen
-    submit(kitchen)
+def test_preview_shows_the_core_hours_the_task_has_used_so_far(lab) -> None:  # noqa: F811
+    root, inputs = lab
+    submit(lab)
     collect(root, "vasp/4242.out")  # an LSF report: 15 s on the 24 cores requested
     with patch.object(compute.subprocess, "run", side_effect=FakeCluster()):
         preview = runs.preview(root, TASK, 1, job_script(inputs))
     assert preview["task_core_hours_used"] == pytest.approx(24 * 15 / 3600, abs=1e-3)
 
 
-def preview_after_submitting(kitchen) -> dict:  # noqa: F811
-    root, inputs = kitchen
-    submit(kitchen)  # 24 cores for 2 h
+def preview_after_submitting(lab) -> dict:  # noqa: F811
+    root, inputs = lab
+    submit(lab)  # 24 cores for 2 h
     with patch.object(compute.subprocess, "run", side_effect=FakeCluster()):
         return runs.preview(root, TASK, 1, job_script(inputs))
 
 
-def test_preview_shows_the_core_hours_the_task_has_requested(kitchen) -> None:  # noqa: F811
-    assert preview_after_submitting(kitchen)["task_core_hours_requested"] == 48
+def test_preview_shows_the_core_hours_the_task_has_requested(lab) -> None:  # noqa: F811
+    assert preview_after_submitting(lab)["task_core_hours_requested"] == 48
 
 
-def test_preview_names_jobs_whose_use_is_not_counted_yet(kitchen) -> None:  # noqa: F811
-    assert preview_after_submitting(kitchen)["jobs_without_usage"] == [
+def test_preview_names_jobs_whose_use_is_not_counted_yet(lab) -> None:  # noqa: F811
+    assert preview_after_submitting(lab)["jobs_without_usage"] == [
         {"attempt": 1, "job_id": JOB_ID, "core_hours_requested": 48}
     ]

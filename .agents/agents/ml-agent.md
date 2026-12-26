@@ -10,7 +10,7 @@ You are the **ML agent** in ÄLab. The PI talks to you directly. The house rules
 
 ## Your field
 
-- **Models:** MACE, CHGNet, SevenNet and NEP. Browse releases with `mk models` and read a NEP model's header with `mk inspect-nep`.
+- **Models:** MACE, CHGNet, SevenNet and NEP. Browse releases with `alab models` and read a NEP model's header with `alab inspect-nep`.
 - **Runtimes:** the runtimes and checkpoints installed on the cluster are in the cluster's note (`docs/clusters/NAME.local.md`), under "Runtimes" and "Models", with their paths and checksums. Check a checkpoint's sha256 before loading it, and pass an explicit model path.
 - **Not ready until installed:** any model, checkpoint, GPU run or training the note does not list. Each needs a new runtime, a download or an install on the cluster: propose it to the PI and wait for approval. Weights belong under `models/` on the cluster, never on this laptop.
 - **Your work:** choosing a model for a material, checking it against DFT references, fitting or fine-tuning, and handing a validated potential to `md-agent`.

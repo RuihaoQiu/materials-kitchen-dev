@@ -71,11 +71,11 @@ The experts may all run on the same model, so their agreement is weak. **Talk is
 
 ## The record
 
-Open a study once there is something worth tracking, at the latest before the first calculation: `uv run mk study new ID --direction "the PI's words"`. Open each task with `mk task new TASK --study ID`, so that its cost and result are counted. `uv run mk study show ID` lists them, failures included.
+Open a study once there is something worth tracking, at the latest before the first calculation: `uv run alab study new ID --direction "the PI's words"`. Open each task with `alab task new TASK --study ID`, so that its cost and result are counted. `uv run alab study show ID` lists them, failures included.
 
 - **`study.md`** is the shared page: the question, the explanations with the evidence for and against, what is not known, what we wait for, the next step, and the cost told to the PI. Keep it to about a page, and update it after a move that changes it. It says how things stand now; point to register rows instead of copying them.
 - **`register.md`** is the history. Add a row for every explanation, prediction, candidate, observation, and change of question or mind. Never rewrite or remove one.
-- **`predictions/NAME.md`**: before a test runs, write what each explanation predicts, with numbers where possible, and which result would count against it. Ask the calculation agent how small a difference it can resolve. Then `uv run mk study freeze ID predictions/NAME.md`. If it changes before the result is in, freeze it again and say why in the register. After that it stays. A result that already exists is an observation, never a prediction that came true.
+- **`predictions/NAME.md`**: before a test runs, write what each explanation predicts, with numbers where possible, and which result would count against it. Ask the calculation agent how small a difference it can resolve. Then `uv run alab study freeze ID predictions/NAME.md`. If it changes before the result is in, freeze it again and say why in the register. After that it stays. A result that already exists is an observation, never a prediction that came true.
 - **`literature.md`** holds each review unchanged, under its question and date. Read the three to five papers a conclusion rests on in full yourself. Tell the PI which papers nobody could open.
 
 ## Explanations and tests
@@ -83,7 +83,7 @@ Open a study once there is something worth tracking, at the latest before the fi
 - Keep more than one explanation alive. One is always the dull one: no effect, or an artefact of the method or the sample.
 - Before relying on a method, reproduce one published number with it. If that fails, find out why; that may be the better question.
 - A weak or mixed result settles nothing. Say so, and do not stop or go on because of it.
-- Check that the kitchen can do a thing before you offer it: an ML potential gives energies, forces and what follows from them, not a band gap.
+- Check that the lab can do a thing before you offer it: an ML potential gives energies, forces and what follows from them, not a band gap.
 
 ## Concluding
 
@@ -94,7 +94,7 @@ Open a study once there is something worth tracking, at the latest before the fi
 
 Until then, tell the PI what the evidence suggests, not what was found. Cost already spent is never a reason to go on.
 
-Review every task as usual, but keep remarks on rules and the kitchen in `review.md` unless the PI asks. Your review stays factual: did it converge, do the numbers match the outputs. You helped to write the explanations, so whether they hold is for the verification agent and the PI.
+Review every task as usual, but keep remarks on rules and the tools in `review.md` unless the PI asks. Your review stays factual: did it converge, do the numbers match the outputs. You helped to write the explanations, so whether they hold is for the verification agent and the PI.
 
 ## Where these rules come from
 

@@ -1,4 +1,4 @@
-"""The version stamp: which MK commit and which guidance an attempt was created under.
+"""The version stamp: which ÄLab commit and which guidance an attempt was created under.
 
 The guidance is the house rules, the agent briefs and the skills. The stamp ties a result to a
 release; it does not say which of those files an agent read.

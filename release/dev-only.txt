@@ -10,6 +10,7 @@ docs/IMPROVEMENTS.md
 docs/evals/
 docs/cases/round-3.md
 docs/index.html
+docs/lab-map.html
 docs/kitchen-concept.html
 docs/.nojekyll
 docs/images/social-card.png

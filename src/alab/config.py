@@ -12,9 +12,11 @@ from alab.paths import PROJECT_ROOT
 
 ENV_FILE_NAME = ".env"
 ENV_EXAMPLE_NAME = ".env.example"
-# "NAME=" or "# NAME=" in .env.example, the list of every setting MK reads.
+# "NAME=" or "# NAME=" in .env.example, the list of every setting alab reads.
 SETTING_LINE = re.compile(r"^#?\s*([A-Z][A-Z0-9_]*)=")
-DEFAULT_STORAGE_DIR = ".kitchen"
+DEFAULT_STORAGE_DIR = ".alab"
+# Before 2026-12-26 the default storage folder was called .kitchen.
+OLD_STORAGE_DIR = ".kitchen"
 UPLOADS_DIR = "uploads"
 QUOTED_VALUE = re.compile(r"([\"'])(.*?)\1\s*(?:#.*)?")
 INLINE_COMMENT = " #"
@@ -40,7 +42,16 @@ def _setting_source(name: str) -> str | None:
 
 
 def storage_root() -> Path:
-    return Path(setting("MATERIALS_STORAGE_ROOT") or PROJECT_ROOT / DEFAULT_STORAGE_DIR)
+    configured = setting("MATERIALS_STORAGE_ROOT")
+    if configured:
+        return Path(configured)
+    default, old = PROJECT_ROOT / DEFAULT_STORAGE_DIR, PROJECT_ROOT / OLD_STORAGE_DIR
+    if old.is_dir() and not default.exists():
+        raise ValueError(
+            f"the storage folder is now {DEFAULT_STORAGE_DIR}; move the old one first: "
+            f"mv {OLD_STORAGE_DIR} {DEFAULT_STORAGE_DIR} (in {PROJECT_ROOT})"
+        )
+    return default
 
 
 def default_upload_dir() -> Path:

@@ -1,4 +1,4 @@
-"""The live page's server: local, read-only, and limited to the kitchen's tasks."""
+"""The live page's server: local, read-only, and limited to the lab's tasks."""
 
 import json
 import re

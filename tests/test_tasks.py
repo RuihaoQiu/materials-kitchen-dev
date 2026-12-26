@@ -1,4 +1,4 @@
-"""Tasks: attempts, lineage and an append-only ledger of kitchen actions."""
+"""Tasks: attempts, lineage and an append-only ledger of alab actions."""
 
 import hashlib
 import json
@@ -59,7 +59,7 @@ def test_new_task_has_notes_goal_and_first_attempt(root: Path) -> None:
     [
         ("plan.md", "## Acceptance criteria"),
         ("decisions.md", "| Setting | Value | Reason | Evidence | How to check |"),
-        ("report.md", "## Kitchen feedback"),
+        ("report.md", "## Lab feedback"),
     ],
 )
 def test_new_task_notes_prompt_for_criteria_evidence_and_feedback(

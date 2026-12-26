@@ -13,7 +13,7 @@ import requests
 SAMPLE_LIMIT_BYTES = 2 * 1024 * 1024
 CHUNK_BYTES = 16384
 TIMEOUT_SECONDS = (8, 12)
-DEFAULT_HEADERS = {"User-Agent": "materials-kitchen/0.1", "Accept": "*/*"}
+DEFAULT_HEADERS = {"User-Agent": "alab/0.1", "Accept": "*/*"}
 HTTP_OK = 200
 
 

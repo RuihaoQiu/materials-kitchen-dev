@@ -421,7 +421,7 @@ async function refresh() {
     for (const node of document.querySelectorAll("[data-end]")) node.textContent = timeLeft(node.dataset.end);
     connection.textContent = "Live";
   } catch (error) {
-    connection.textContent = error instanceof TypeError ? "Not connected. Is mk watch running?" : error.message;
+    connection.textContent = error instanceof TypeError ? "Not connected. Is alab watch running?" : error.message;
   }
 }
 

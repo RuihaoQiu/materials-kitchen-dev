@@ -6,7 +6,7 @@ from pathlib import Path
 from unittest.mock import patch
 
 import pytest
-from test_runs import TASK, FakeCluster, kitchen  # noqa: F401 (kitchen is a fixture)
+from test_runs import TASK, FakeCluster, lab  # noqa: F401 (lab is a fixture)
 
 from alab import compute, runs, slurm, task_view, tasks
 
@@ -17,9 +17,9 @@ SINFO = """cpu*|up|2-00:00:00|64|2|0/128/0/128
 cpu*|up|2-00:00:00|64|2|100/28/0/128
 gpu|up|12:00:00|32|1|32/0/0/32
 debug|down|30:00|8|1|0/8/0/8
-MK-IDLE
+ALAB-IDLE
 cpu*|2
-MK-PENDING
+ALAB-PENDING
 cpu
 cpu,gpu
 """
@@ -57,9 +57,9 @@ STANDARD = "#SBATCH --partition=cpu\n#SBATCH -n 8\n#SBATCH --time=1:00:00\n"
 
 
 @pytest.fixture
-def on_slurm(kitchen):  # noqa: F811
+def on_slurm(lab):  # noqa: F811
     os.environ["MATERIALS_SCHEDULER"] = "slurm"
-    return kitchen
+    return lab
 
 
 def run(cluster: SlurmCluster, action, *args):

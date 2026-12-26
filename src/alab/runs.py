@@ -2,7 +2,7 @@
 
 The agent writes the job script and chooses every setting in it; the PI decides, job by job,
 which queue and how much time to spend, after seeing what is free (`queues`, `preview`). The
-kitchen reads the request from the script, moves files, and records each step in the ledger.
+alab reads the request from the script, moves files, and records each step in the ledger.
 """
 
 import hashlib
@@ -25,7 +25,7 @@ WALL_TIME = re.compile(r"(?:([0-9]+):)?([0-9]+)")
 REQUIRED_OPTIONS = ("-q", "-n", "-W")
 POTCAR_SPEC = "POTCAR.spec"
 # Starts each run folder's part of the one command that builds every POTCAR of a submit.
-POTCAR_FOLDER_MARK = "MK-POTCAR-FOLDER"
+POTCAR_FOLDER_MARK = "ALAB-POTCAR-FOLDER"
 # LSF and Slurm states of a job that has not ended; its outputs are not ready to reuse.
 RUNNING_JOBS = ("RUN", slurm.RUNNING)
 UNFINISHED_JOB = ("PEND", "RUN", "PSUSP", "USUSP", "SSUSP", *slurm.UNFINISHED)
@@ -37,7 +37,7 @@ CACHE_FOLDERS = ("__pycache__",)
 CACHE_FILES = (".DS_Store", "*.pyc")
 MINUTES_PER_HOUR = 60
 SECONDS_PER_MINUTE = 60
-# How often `mk status --wait` asks the scheduler again.
+# How often `alab status --wait` asks the scheduler again.
 WAIT_POLL_SECONDS = 30
 # A collect pattern: a plain relative path whose parts may hold * (expanded in the run folder).
 COLLECT_PATTERN = re.compile(
@@ -48,7 +48,7 @@ SECONDS_PER_HOUR = 3600
 NO_SUCH_FILE = "No such file or directory"
 # The job report LSF writes for `#BSUB -o %J.out`: the job ID, then this.
 JOB_REPORT_SUFFIX = ".out"
-# LSF ends each job report (the -o file) with a resource usage summary; MK keeps these lines.
+# LSF ends each job report (the -o file) with a resource usage summary; alab keeps these lines.
 LSF_SUMMARY = "Resource usage summary:"
 LSF_SECONDS = {
     "run_seconds": re.compile(r"^\s*Run time\s*:\s*([0-9.]+) sec\."),
@@ -77,7 +77,7 @@ def submit(
     inputs = (tasks.attempt_folder(root, task_id, attempt) / "inputs").resolve()
     script = _job_script(root, task_id, attempt, script)
     if _submission(root, task_id, attempt):
-        raise ValueError(f"attempt {attempt} was already submitted; rerun with `mk attempt new`")
+        raise ValueError(f"attempt {attempt} was already submitted; rerun with `alab attempt new`")
     request = job_request(script) if scheduler == LSF else slurm.job_request(script)
     specs = sorted(inputs.rglob(POTCAR_SPEC))
     if specs and not potcar_set:
@@ -255,7 +255,7 @@ def _copy_if_present(host: str, remote_path: str, local: Path) -> bool:
 def _unfinished_report(path: Path) -> str:
     return (
         f"{path.name} has no resource usage summary yet, so no usage was recorded (LSF writes it "
-        "a moment after the job ends); collect it again once `mk status` shows the job ended"
+        "a moment after the job ends); collect it again once `alab status` shows the job ended"
     )
 
 
@@ -400,7 +400,7 @@ def preview(root: Path, task_id: str, attempt: int, script: Path) -> dict[str, A
         warnings.append("fewer cores are free than requested now, so the job will wait")
     estimate = estimates.latest_estimate(root, task_id, attempt)
     if estimate is None:
-        warnings.append("no estimate on record; save yours with `mk attempt estimate`")
+        warnings.append("no estimate on record; save yours with `alab attempt estimate`")
     elif estimate["minutes"] > request["wall_minutes"]:
         warnings.append(f"wall time is under your estimate of {estimate['minutes']:g} min")
     result = {"queues": seen, "warnings": warnings}

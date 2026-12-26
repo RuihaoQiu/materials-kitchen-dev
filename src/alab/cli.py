@@ -1,4 +1,4 @@
-"""The `mk` command line: argument parsing and one handler per subcommand."""
+"""The `alab` command line: argument parsing and one handler per subcommand."""
 
 import argparse
 import concurrent.futures
@@ -16,12 +16,12 @@ from alab import (
     checks,
     compute,
     config,
-    runs,
     engines,
     estimates,
     pinned,
     potcars,
     results,
+    runs,
     sources,
     storage,
     structures,
@@ -35,7 +35,7 @@ from alab import (
 PACKAGE_NAME = "alab"
 FULL_EXTRA_HINT = "install the full extra with `uv sync --all-extras`"
 MODEL_REPOSITORIES = ("mace", "chgnet", "sevennet", "nep")
-# Where `mk models plan --task` keeps a plan, inside the task's folder.
+# Where `alab models plan --task` keeps a plan, inside the task's folder.
 MODEL_PLANS = "model-plans"
 PROBE_WORKERS = 8
 UNREADY_STATUSES = {"failed", "pending"}
@@ -306,7 +306,7 @@ def _prepare_destination(args: argparse.Namespace, context: tuple | None) -> Pat
     if args.replace and context and _was_submitted(*context):
         root, task_id, attempt = context
         raise ValueError(
-            f"attempt {attempt} of {task_id} was submitted; start a new one with mk attempt new"
+            f"attempt {attempt} of {task_id} was submitted; start a new one with alab attempt new"
         )
     return output
 
@@ -528,7 +528,7 @@ def _add_run_parsers(commands: argparse._SubParsersAction) -> None:
     remote_read = commands.add_parser(
         "remote-read",
         help="run grep, tail, head, wc or ls in the run folder, on record",
-        usage="mk remote-read TASK [--attempt N] -- COMMAND [ARG ...]",
+        usage="alab remote-read TASK [--attempt N] -- COMMAND [ARG ...]",
     )
     remote_read.add_argument("task")
     remote_read.add_argument(
@@ -580,7 +580,7 @@ def _add_models_parser(commands: argparse._SubParsersAction) -> None:
     )
     models.set_defaults(handler=handle_models)
     model_commands = models.add_subparsers(dest="model_command", required=True)
-    model_commands.add_parser("repos", help="the model repositories MK knows")
+    model_commands.add_parser("repos", help="the model repositories alab knows")
     browse = model_commands.add_parser("browse", help="list a repository's releases or files")
     browse.add_argument("repository", choices=MODEL_REPOSITORIES)
     browse.add_argument("--page", type=int, default=1)

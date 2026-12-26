@@ -4,7 +4,7 @@ IMPROVEMENTS\.md
 DEVELOPING\.md
 docs/evals
 round-3
-Improving the kitchen
+Improving the lab
 qiming
 /Users/
 -----BEGIN [A-Z ]*PRIVATE KEY

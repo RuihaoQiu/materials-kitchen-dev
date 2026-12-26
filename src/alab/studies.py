@@ -1,6 +1,6 @@
 """Studies: the folder for a piece of research and the tasks run under it.
 
-The kitchen records facts here: which files were frozen, whether they have changed since, and
+alab records facts here: which files were frozen, whether they have changed since, and
 which tasks belong to the study. The research itself is the agent's, in the notes.
 """
 
@@ -92,7 +92,7 @@ def create_study(root: Path, study_id: str, direction: str) -> Path:
 def study_folder(root: Path, study_id: str) -> Path:
     folder = _study_path(root, study_id)
     if not folder.is_dir():
-        raise ValueError(f"no study {study_id}; create it with mk study new")
+        raise ValueError(f"no study {study_id}; create it with alab study new")
     return folder
 
 

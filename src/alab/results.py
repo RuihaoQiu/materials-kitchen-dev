@@ -1,6 +1,6 @@
 """An agent's result in a form the live page can show: numbers, checks, plots and the method.
 
-The agent's analysis writes the file and decides what passes; the kitchen checks only its form.
+The agent's analysis writes the file and decides what passes; alab checks only its form.
 """
 
 import json

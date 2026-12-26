@@ -70,7 +70,7 @@ def get_json(provider, suffix="", params=None):
                 params=params,
                 headers={
                     "Accept": "application/vnd.github+json",
-                    "User-Agent": "materials-kitchen-model-discovery/0.1",
+                    "User-Agent": "alab-model-discovery/0.1",
                 },
                 timeout=(8, 15),
                 stream=True,

@@ -1,6 +1,6 @@
 # Browse pretrained-model repositories
 
-MK provides read-only discovery for official MACE, CHGNet, SevenNet and GPUMD/NEP repositories. The user chooses the checkpoint after reviewing its model card, license, chemistry coverage, task and runtime requirements.
+`alab` provides read-only discovery for official MACE, CHGNet, SevenNet and GPUMD/NEP repositories. The user chooses the checkpoint after reviewing its model card, license, chemistry coverage, task and runtime requirements.
 
 These commands fetch **GitHub metadata only**. They never request checkpoint contents, Git LFS objects, release asset binaries, or model inference. Selection plans record a proposed artifact; they do not install or enable it.
 
@@ -9,12 +9,12 @@ These commands fetch **GitHub metadata only**. They never request checkpoint con
 From the repository root (the API-only install is enough):
 
 ```sh
-uv run mk models repos
-uv run mk models browse mace --limit 3
-uv run mk models browse sevennet --page 1 --limit 3
-uv run mk models browse chgnet
-uv run mk models browse chgnet --path 0.3.0
-uv run mk models browse nep --limit 10
+uv run alab models repos
+uv run alab models browse mace --limit 3
+uv run alab models browse sevennet --page 1 --limit 3
+uv run alab models browse chgnet
+uv run alab models browse chgnet --path 0.3.0
+uv run alab models browse nep --limit 10
 ```
 
 | Repository ID | Official source | Discovery interface |
@@ -47,16 +47,16 @@ For release repositories, use an exact tag and asset name from a listing:
 
 ```sh
 # Example of command syntax; select the tag and asset after reviewing the listing.
-uv run mk models plan mace --tag RELEASE_TAG --asset EXACT_ASSET_NAME --save
+uv run alab models plan mace --tag RELEASE_TAG --asset EXACT_ASSET_NAME --save
 ```
 
 For directory repositories, use a listed relative file path and, preferably, the resolved commit SHA:
 
 ```sh
-uv run mk models plan chgnet --path RELATIVE_CHECKPOINT_PATH --ref RESOLVED_COMMIT_SHA --save
+uv run alab models plan chgnet --path RELATIVE_CHECKPOINT_PATH --ref RESOLVED_COMMIT_SHA --save
 ```
 
-Without `--save`, the plan is printed only. With it, a unique manifest is written under `.kitchen/models/plans/` or the configured `MATERIALS_STORAGE_ROOT`. Environment credentials are not included. Plans preserve the selected source revision and artifact locator, while checkpoint license, species, domain, output units, and runtime remain unset until reviewed.
+Without `--save`, the plan is printed only. With it, a unique manifest is written under `.alab/models/plans/` or the configured `MATERIALS_STORAGE_ROOT`. Environment credentials are not included. Plans preserve the selected source revision and artifact locator, while checkpoint license, species, domain, output units, and runtime remain unset until reviewed.
 
 The plan states `weights_downloaded: false`, `inference_performed: false`, and `artifact_sha256_verified: false`. An upstream digest is metadata, not a completed local checksum check.
 

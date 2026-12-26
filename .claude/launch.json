@@ -4,7 +4,7 @@
     {
       "name": "live-page",
       "runtimeExecutable": "uv",
-      "runtimeArgs": ["run", "mk", "watch"],
+      "runtimeArgs": ["run", "alab", "watch"],
       "port": 8717
     }
   ]

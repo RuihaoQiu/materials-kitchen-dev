@@ -1,6 +1,6 @@
 """Read a library POTCAR's TITEL and ENMAX lines on the cluster, on record.
 
-POTCARs are licensed: MK reads only these two lines, which an agent needs to choose a variant and
+POTCARs are licensed: alab reads only these two lines, which an agent needs to choose a variant and
 a cutoff, and never copies a POTCAR off the cluster.
 """
 

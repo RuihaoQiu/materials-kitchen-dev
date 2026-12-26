@@ -1,6 +1,6 @@
 """Read the structure the agent names, from a file or a saved source bundle, with its origin.
 
-MK only reads what is there: a bundle's structure is taken exactly as the source returned it.
+alab only reads what is there: a bundle's structure is taken exactly as the source returned it.
 Choosing a cell, a setting or a record is the agent's job.
 """
 

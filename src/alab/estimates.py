@@ -1,6 +1,6 @@
 """What the agent expects of a job before it runs, and how far the job has come.
 
-The agent makes the estimate and chooses how to count progress; the kitchen keeps both.
+The agent makes the estimate and chooses how to count progress; alab keeps both.
 """
 
 import json

@@ -20,7 +20,7 @@ def utc_now() -> str:
 def write_json(path: Path, document: Any) -> None:
     """Replace the file in one step, so a reader (the live page) never sees half of it.
 
-    The unfinished file has a name of its own, so two writers at once (two `mk status --wait`
+    The unfinished file has a name of its own, so two writers at once (two `alab status --wait`
     calls on one task) never move each other's file away.
     """
     handle, name = tempfile.mkstemp(prefix=f"{path.name}.", suffix=".tmp", dir=path.parent)

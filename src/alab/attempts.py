@@ -34,7 +34,7 @@ def rerun(
 ) -> int:
     """Create a new attempt holding a copy of the parent's inputs, then any outputs it reuses.
 
-    A remote use is only planned here: `mk submit` copies that output on the cluster. Unless the
+    A remote use is only planned here: `alab submit` copies that output on the cluster. Unless the
     attempt starts empty, it keeps the parent's planned remote uses, as it keeps its inputs; a
     use given again for the same input replaces the kept one.
     """

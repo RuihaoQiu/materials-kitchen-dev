@@ -7,7 +7,7 @@ description: Search a LAMMPS log.lammps with grep, tail and awk to find whether 
 
 `log.lammps` (or the file given with `-log`) holds the echoed input, a thermo block for each `minimize` and `run`, and a summary after each. The same text usually goes to the job's standard output too. Search it where it lives and bring back only the lines you need; for a long run, start with `tail -n 40 log.lammps`.
 
-These commands are for a Linux shell, as on the cluster. Run the `grep`, `tail`, `head` and `wc` ones through `mk remote-read TASK -- tail -n 40 lammps/log.lammps` (paths from the run folder), which records each read in the ledger; the `awk` ones need a collected copy or a shell on the cluster. They assume the default one-line thermo output, not `thermo_style multi` or `yaml`.
+These commands are for a Linux shell, as on the cluster. Run the `grep`, `tail`, `head` and `wc` ones through `alab remote-read TASK -- tail -n 40 lammps/log.lammps` (paths from the run folder), which records each read in the ledger; the `awk` ones need a collected copy or a shell on the cluster. They assume the default one-line thermo output, not `thermo_style multi` or `yaml`.
 
 ## What to search for
 
@@ -80,12 +80,12 @@ grep -E "^Performance|Total wall time" log.lammps
 These lines are evidence. Whether the system is equilibrated and the sampling long enough is your decision. For each conclusion, write in the task's `decisions.md`:
 
 - the host and path of the log
-- the exact command you ran (with `mk remote-read`, the ledger holds it and a checksum of its output)
+- the exact command you ran (with `alab remote-read`, the ledger holds it and a checksum of its output)
 - the lines you relied on
 
 Choose the equilibration window from the output, not in advance. Have the input write thermo lines (and any `fix ave/time` file) from the first step of the run, then set `from` where the column you average (`Volume`, `Lx`, `PotEng`) stops drifting, and say in `decisions.md` which lines showed it.
 
-For example: "Temp over steps 10000–20000 averages 298.8 K with a spread of 7.5 K and no trend, so the sampling window is accepted." Then rerun with `mk attempt new --change ... --reason ...` if it is not.
+For example: "Temp over steps 10000–20000 averages 298.8 K with a spread of 7.5 K and no trend, so the sampling window is accepted." Then rerun with `alab attempt new --change ... --reason ...` if it is not.
 
 The scheduler's own report (for LSF, `Successfully completed` in the job's `.out`) only says the process exited normally. Read the job's `.err` file too: MPI and module problems appear there, not in the log.
 

@@ -22,7 +22,7 @@ INPUTS = {
         "coordinates.xyz",
         "xyz",
         "cp2k.inp.template",
-        "&GLOBAL\n  PROJECT kitchen\n  RUN_TYPE <SELECT>\n&END GLOBAL\n# Add FORCE_EVAL, cell, coordinate reference and explicit KIND basis/potentials.\n",
+        "&GLOBAL\n  PROJECT alab\n  RUN_TYPE <SELECT>\n&END GLOBAL\n# Add FORCE_EVAL, cell, coordinate reference and explicit KIND basis/potentials.\n",
     ),
     "lammps": (
         "structure.data",

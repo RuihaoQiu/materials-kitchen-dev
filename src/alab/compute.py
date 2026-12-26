@@ -55,7 +55,7 @@ POTCAR_LIBRARY = "library/potcars"
 
 
 def remote_root():
-    """The approved remote folder that holds MK's library, models, runtimes and runs."""
+    """The approved remote folder that holds the lab's library, models, runtimes and runs."""
     root = config.setting("MATERIALS_REMOTE_ROOT")
     unsafe = root and (not root.startswith("/") or ".." in root.split("/"))
     if unsafe or (root and not PLAIN_NAME.fullmatch(root)):

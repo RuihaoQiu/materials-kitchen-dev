@@ -1,4 +1,4 @@
-"""The live page: a small read-only web server on this computer that shows the kitchen's tasks."""
+"""The live page: a small read-only web server on this computer that shows the lab's tasks."""
 
 import errno
 import json

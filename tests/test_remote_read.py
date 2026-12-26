@@ -9,7 +9,7 @@ from pathlib import Path
 from unittest.mock import patch
 
 import pytest
-from test_runs import RUN_DIR, TASK, FakeCluster, kitchen, submit  # noqa: F401 (fixture)
+from test_runs import RUN_DIR, TASK, FakeCluster, lab, submit  # noqa: F401 (fixture)
 
 from alab import cli, compute, runs, tasks
 from alab.remote_reads import check_read
@@ -32,10 +32,10 @@ class ReadingCluster(FakeCluster):
 
 
 @pytest.fixture
-def submitted(kitchen) -> Path:  # noqa: F811
-    """The kitchen's root, with attempt 1 submitted so its run folder exists."""
-    submit(kitchen)
-    return kitchen[0]
+def submitted(lab) -> Path:  # noqa: F811
+    """The lab's root, with attempt 1 submitted so its run folder exists."""
+    submit(lab)
+    return lab[0]
 
 
 def read(root: Path, command: list[str], cluster: FakeCluster | None = None) -> dict:
@@ -102,9 +102,9 @@ def test_other_programs_and_paths_outside_the_run_never_reach_the_cluster(
     assert cluster.commands == []
 
 
-def test_an_attempt_not_yet_submitted_has_no_run_folder_to_read(kitchen) -> None:  # noqa: F811
+def test_an_attempt_not_yet_submitted_has_no_run_folder_to_read(lab) -> None:  # noqa: F811
     with pytest.raises(ValueError, match="has not been submitted"):
-        read(kitchen[0], ["ls"])
+        read(lab[0], ["ls"])
 
 
 def read_on_the_command_line(root: Path, capsys, *command: str) -> str:
@@ -142,5 +142,5 @@ def test_a_file_can_be_checksummed_where_it_lies(submitted) -> None:
 
 
 def test_a_refused_program_names_the_way_to_read_a_whole_file() -> None:
-    with pytest.raises(ValueError, match="mk collect"):
+    with pytest.raises(ValueError, match="alab collect"):
         check_read(["cat", "vasp/OSZICAR"])

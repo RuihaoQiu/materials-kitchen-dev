@@ -1,6 +1,6 @@
 ---
 name: task-review
-description: Review a Materials Kitchen task when the PI asks, or as the research agent checking a finished task - its record, plan, decisions, inputs, outputs and report - against the house rules, the procedure and output skills and the science, and write review.md with a verdict and findings that each name who should act. Use for a review of a plan or inputs before a run, or of results after one.
+description: Review an ÄLab task when the PI asks, or as the research agent checking a finished task - its record, plan, decisions, inputs, outputs and report - against the house rules, the procedure and output skills and the science, and write review.md with a verdict and findings that each name who should act. Use for a review of a plan or inputs before a run, or of results after one.
 ---
 
 # Reviewing a task
@@ -9,18 +9,18 @@ A review answers one question for the PI: can this task go ahead (before a run),
 
 ## 0. Scope
 
-Read `mk task show TASK`, then `plan.md`, `decisions.md`, `report.md`, the ledger, the inputs of the attempt under review and any collected outputs. Note the stage (before or after a run) and the attempt. Change no file except `review.md`, and never run a calculation or submit a job.
+Read `alab task show TASK`, then `plan.md`, `decisions.md`, `report.md`, the ledger, the inputs of the attempt under review and any collected outputs. Note the stage (before or after a run) and the attempt. Change no file except `review.md`, and never run a calculation or submit a job.
 
 You may make quick read-only checks yourself: compare checksums, parse a structure, count symmetry operations, search an output with its skill. Say which you ran and what they showed.
 
 ## 1. The record
 
-The kitchen's promise is that every result can be traced. Check:
+The lab's promise is that every result can be traced. Check:
 
 - Every input file and script has a `record` entry in the ledger, and no recorded file has changed since. This prints each recorded file as `ok`, `CHANGED` or `missing`, and each unrecorded file in the task's `code/` and inputs as `UNRECORDED` (replace `TASK`; outputs still on the cluster show as `missing`):
 
 ```sh
-cd .kitchen && python3 - TASK <<'EOF'
+cd .alab && python3 - TASK <<'EOF'
 import hashlib, json, pathlib, sys
 task = pathlib.Path("tasks") / sys.argv[1]
 latest = {}
@@ -40,9 +40,9 @@ EOF
 ```
 
 - The structure traces to a saved source (a `prepare` from the bundle, or `--derived-from`), and the record used is the one the plan names. A bundle's `requested_ids_not_returned` means a requested material did not come back at all; the report should say so. MP's AlphaID form (`mp-aaaaaaft` for `mp-149`) is the same material and is not listed there.
-- Each attempt after the first was made with `mk attempt new --change --reason`, and its change matches what `mk attempt compare TASK PARENT N` shows differs. A mismatch the agent fixed later shows as a `correct` entry in the ledger.
+- Each attempt after the first was made with `alab attempt new --change --reason`, and its change matches what `alab attempt compare TASK PARENT N` shows differs. A mismatch the agent fixed later shows as a `correct` entry in the ledger.
 - An input taken with `--use-remote` (a CHGCAR, a WAVECAR) never appears in the local inputs: its source attempt, output and SHA-256 are under `remote_inputs` in that attempt's `submit` entry (with `origin_attempt` when the source had itself taken the file remotely), and the source attempt's job had ended (its outcome or usage is recorded).
-- A line from an output still on the cluster that `decisions.md` or `report.md` relies on has a `remote-read` entry in the ledger for the command that produced it; read it again with `mk remote-read` and compare the output's SHA-256 if the line decides a criterion.
+- A line from an output still on the cluster that `decisions.md` or `report.md` relies on has a `remote-read` entry in the ledger for the command that produced it; read it again with `alab remote-read` and compare the output's SHA-256 if the line decides a criterion.
 - Each finished attempt has an `outcome` whose verdict and note agree with the outputs and the plan's criteria, and a `usage` entry if the job ran on the cluster.
 
 ## 2. The plan
@@ -92,11 +92,11 @@ For each rule whose "Applies when" fits this task, look for what its "Check" lin
 - **not followed:** the check is missing. This is also a finding, unless `decisions.md` gives a reason that holds.
 - **wrong:** following it gave a worse result, or this task's evidence contradicts it. This is also a finding.
 
-A task can be older than a rule. The attempt's `attempt.json` names the commit it was made with (`kitchen`), and `git show COMMIT:.agents/skills/SKILL/SKILL.md` shows what the agent could read. Mark a rule added later **too new**; it is not a finding.
+A task can be older than a rule. The attempt's `attempt.json` names the commit it was made with (`lab`; older attempts use the earlier name), and `git show COMMIT:.agents/skills/SKILL/SKILL.md` shows what the agent could read. Mark a rule added later **too new**; it is not a finding.
 
 ## Write review.md
 
-Write it in the task folder, in this shape, then record it with `mk attempt record TASK PATH`:
+Write it in the task folder, in this shape, then record it with `alab attempt record TASK PATH`:
 
 ```markdown
 Reviewer: research agent (review of AGENT's attempt N, before the run | after the run), DATE
@@ -118,7 +118,7 @@ Two or three sentences on why, naming the findings that decide it.
 - The evidence, with file and line (`INCAR:13`, `decisions.md:21`) or the command and output line.
 - The consequence for the result.
 - The proposed change or check.
-- Cause: brief, skill, kitchen, cluster or agent.
+- Cause: brief, skill, tools, cluster or agent.
 
 ## Rules
 
@@ -131,7 +131,7 @@ Two or three sentences on why, naming the findings that decide it.
 
 ## What I could not check
 
-## Kitchen feedback
+## Lab feedback
 ```
 
 For each finding, say whether it is a demonstrated flaw or a detail the record leaves open, and mark any behaviour you recall rather than checked as "unverified". A finding the PI must decide (scope, cost, an extra run) names the PI, not an agent.
@@ -140,12 +140,12 @@ The cause says where a fix belongs. Choose one:
 
 - **brief:** the order, the house rules or the agent's brief left it open or said it wrongly.
 - **skill:** the guidance for this work is missing or wrong.
-- **kitchen:** MK's code.
+- **tools:** the `alab` code.
 - **cluster:** the queue, the build or the storage.
 - **agent:** the guidance was there and the agent, or an earlier review, did not follow it.
 
 Under **Rules**, write "None applies" if none does. Under **Proposed rules**, give at most two, each with the six fields of `docs/PLAYBOOK.md`, and only for a lesson another task could meet again; "None" is a good answer. It becomes a rule only when the PI adds it to the skill.
 
-Under **Kitchen feedback**, list anything in MK that got in the way, not scientific findings. The PI can send it to MK's maintainers.
+Under **Lab feedback**, list anything in ÄLab that got in the way, not scientific findings. The PI can send it to ÄLab's maintainers.
 
-Draws on the [AtomisticSkills peer-review skill](https://github.com/learningmatter-mit/AtomisticSkills/blob/0aee5ec716616344a5420af74a6c43cf92fdc9ce/skills/general-peer-review/SKILL.md) (MIT), rewritten for MK's tasks and records.
+Draws on the [AtomisticSkills peer-review skill](https://github.com/learningmatter-mit/AtomisticSkills/blob/0aee5ec716616344a5420af74a6c43cf92fdc9ce/skills/general-peer-review/SKILL.md) (MIT), rewritten for ÄLab's tasks and records.

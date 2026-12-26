@@ -6,13 +6,13 @@
 
 **AI agents that plan, run and check materials simulations on your cluster, with every step on record.**
 
-ÄLab is a computational materials lab where AI agents run DFT, molecular dynamics and machine-learning-potential calculations for you. You say what you want to know and how much compute it may use. The agents choose the method and settings and give a reason for each choice. They submit the jobs, read the outputs and report what the results support. ÄLab's toolkit, Materials Kitchen (MK), records every input, job and result, so you can check any step later.
+ÄLab is a computational materials lab where AI agents run DFT, molecular dynamics and machine-learning-potential calculations for you. You say what you want to know and how much compute it may use. The agents choose the method and settings and give a reason for each choice. They submit the jobs, read the outputs and report what the results support. Its tools, the `alab` command, record every input, job and result, so you can check any step later.
 
 ## Follow every step
 
 ![How a task runs: plan, structure, input, resources, run, results, analysis](docs/images/live-steps.svg)
 
-`uv run mk watch` opens a [live page](docs/COMMANDS.md#watch-a-task) in your browser. It shows the seven steps of every task while the agents work: the plan, the structure, the inputs, the resources, the run, the results and the analysis. The animation above was drawn from the recorded numbers of a real task, the lattice constant and bulk modulus of aluminium.
+`uv run alab watch` opens a [live page](docs/COMMANDS.md#watch-a-task) in your browser. It shows the seven steps of every task while the agents work: the plan, the structure, the inputs, the resources, the run, the results and the analysis. The animation above was drawn from the recorded numbers of a real task, the lattice constant and bulk modulus of aluminium.
 
 ## Who decides what
 
@@ -20,7 +20,7 @@
 | --- | --- | --- |
 | **PI** | You | The question, the compute allowance, and whether a result is good enough |
 | **Agents** | AI agents: a research agent, and DFT, MD and ML agents | Every scientific choice, each with a reason and a source |
-| **Kitchen** | The `mk` tool | Nothing scientific. It fetches, prepares, submits and records |
+| **Tools** | The `alab` command | Nothing scientific. It fetches, prepares, submits and records |
 
 You talk to the research agent. It splits your order into tasks and hands each one to a calculation agent. It also reviews every result against the outputs before telling you it is done. See [concepts](docs/CONCEPTS.md) for how a task goes.
 
@@ -35,7 +35,7 @@ uv sync --locked --all-extras
 claude   # or open the folder in the Claude desktop app
 ```
 
-Then say **"set up the kitchen"**. The research agent takes you as far as you want:
+Then say **"set up the lab"**. The research agent takes you as far as you want:
 
 | Level | You add | You can |
 | --- | --- | --- |
@@ -57,7 +57,7 @@ For an order that needs jobs, the research agent asks you for an allowance: whic
 
 ## What a task leaves behind
 
-Each task has a folder under `.kitchen/tasks/`:
+Each task has a folder under `.alab/tasks/`:
 
 | File | What it holds |
 | --- | --- |
@@ -68,12 +68,12 @@ Each task has a folder under `.kitchen/tasks/`:
 | `report.md` | What the results show, what was checked and what was not |
 | `review.md` | The research agent's check of the report against the outputs |
 
-`uv run mk task list` lists the tasks with their verdict and cost. A later task can use an earlier one's measured cost as the basis of its estimate.
+`uv run alab task list` lists the tasks with their verdict and cost. A later task can use an earlier one's measured cost as the basis of its estimate.
 
 ## What is connected
 
 - **Engines:** VASP, CP2K and LAMMPS on an LSF or Slurm cluster, and MACE on CPU ([cluster guide](docs/clusters/GUIDE.md)).
-- **Sources:** Materials Project, AFLOW, COD, ICSD, NOMAD, OpenKIM and others; `uv run mk catalog` lists them.
+- **Sources:** Materials Project, AFLOW, COD, ICSD, NOMAD, OpenKIM and others; `uv run alab catalog` lists them.
 - **Models:** MACE, CHGNet, SevenNet and NEP ([remote runtimes](docs/REMOTE-RUNTIMES.md)).
 - **Skills:** 13 guides the agents read before they work, in [`.agents/skills/`](.agents/skills/). Some end with rules learned from earlier tasks ([playbook](docs/PLAYBOOK.md)).
 
@@ -81,13 +81,13 @@ Each task has a folder under `.kitchen/tasks/`:
 
 - The agents run in Claude Code. Other agents that read `AGENTS.md` may work, but are untested.
 - Jobs have run on one LSF cluster. Slurm submission is tested only against a stand-in scheduler.
-- The kitchen checks formats, records facts and enforces your allowance. It does not check the science: that is the agents' job, and yours.
+- The tools check formats, records facts and enforces your allowance. It does not check the science: that is the agents' job, and yours.
 - The agents can be wrong. Every choice in `decisions.md` has a source you can check, and each report says what was and was not checked.
 
 ## More
 
 - [Concepts](docs/CONCEPTS.md): the roles, the team and how a task goes.
-- [Commands](docs/COMMANDS.md): every `mk` command.
+- [Commands](docs/COMMANDS.md): every `alab` command.
 - [AGENTS.md](AGENTS.md): the house rules every agent follows.
 - [A worked example](docs/cases/tial-filter.md): an ML potential screens 1013 Ti–Al structures and DFT checks the best of them.
 

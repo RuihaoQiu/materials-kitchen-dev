@@ -7,7 +7,7 @@ from pathlib import Path
 from unittest.mock import patch
 
 import pytest
-from test_runs import JOB_ID, REMOTE_ROOT, TASK, FakeCluster, job_script, kitchen, submit  # noqa: F401
+from test_runs import JOB_ID, REMOTE_ROOT, TASK, FakeCluster, job_script, lab, submit  # noqa: F401
 
 from alab import attempts, cli, compute, runs, tasks
 
@@ -37,10 +37,10 @@ class FinishedCluster(FakeCluster):
 
 
 @pytest.fixture
-def child(kitchen) -> Path:  # noqa: F811
+def child(lab) -> Path:  # noqa: F811
     """Attempt 1 submitted; attempt 2 rerun from it, taking its CHGCAR on the cluster."""
-    root, inputs = kitchen
-    submit(kitchen)
+    root, inputs = lab
+    submit(lab)
     attempts.rerun(root, TASK, change="bands", reason="fixture", remote_uses=(USE,))
     job_script(tasks.attempt_folder(root, TASK, 2) / "inputs" / "vasp")
     return root
@@ -93,26 +93,26 @@ def test_a_local_input_of_the_same_name_is_refused_before_the_cluster(child) -> 
     assert cluster.commands == []
 
 
-def test_a_parent_never_submitted_has_nothing_to_reuse(kitchen) -> None:  # noqa: F811
-    root, _ = kitchen
+def test_a_parent_never_submitted_has_nothing_to_reuse(lab) -> None:  # noqa: F811
+    root, _ = lab
     with pytest.raises(ValueError, match="not been submitted"):
         attempts.rerun(root, TASK, change="bands", reason="fixture", remote_uses=(USE,))
     assert tasks.attempt_numbers(root, TASK) == [1]
 
 
 @pytest.mark.parametrize("use", ["vasp/CHGCAR", "../x=vasp/CHGCAR", "vasp/CHGCAR=/etc/passwd"])
-def test_a_use_that_is_not_two_paths_inside_the_attempt_is_refused(kitchen, use: str) -> None:  # noqa: F811
-    root, _ = kitchen
-    submit(kitchen)
+def test_a_use_that_is_not_two_paths_inside_the_attempt_is_refused(lab, use: str) -> None:  # noqa: F811
+    root, _ = lab
+    submit(lab)
     with pytest.raises(ValueError):
         attempts.rerun(root, TASK, change="bands", reason="fixture", remote_uses=(use,))
     assert tasks.attempt_numbers(root, TASK) == [1]
 
 
-def test_the_command_line_takes_use_remote(kitchen, capsys) -> None:  # noqa: F811
-    root, _ = kitchen
+def test_the_command_line_takes_use_remote(lab, capsys) -> None:  # noqa: F811
+    root, _ = lab
     os.environ["MATERIALS_STORAGE_ROOT"] = str(root)
-    submit(kitchen)
+    submit(lab)
     arguments = ["attempt", "new", TASK, "--change", "bands", "--reason", "fixture"]
     assert cli.main([*arguments, "--use-remote", USE]) == 0
     record = tasks.attempt_folder(root, TASK, 2) / tasks.ATTEMPT_RECORD
@@ -170,9 +170,9 @@ def test_an_empty_rerun_keeps_no_remote_inputs(child) -> None:
     assert remote_uses_of(child, 3) == []
 
 
-def test_a_use_into_a_folder_the_inputs_lack_is_refused_at_the_rerun(kitchen) -> None:  # noqa: F811
-    root, _ = kitchen
-    submit(kitchen)
+def test_a_use_into_a_folder_the_inputs_lack_is_refused_at_the_rerun(lab) -> None:  # noqa: F811
+    root, _ = lab
+    submit(lab)
     use = "vasp/bands/CHGCAR=vasp/CHGCAR"
     with pytest.raises(ValueError, match="vasp/bands"):
         attempts.rerun(root, TASK, change="bands", reason="fixture", remote_uses=(use,))

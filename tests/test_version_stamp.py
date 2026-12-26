@@ -1,4 +1,4 @@
-"""The version stamp: which MK commit and which house rules, briefs and skills an attempt had."""
+"""The version stamp: which ÄLab commit and which house rules, briefs and skills an attempt had."""
 
 import subprocess
 from pathlib import Path
@@ -66,7 +66,7 @@ def test_a_folder_that_is_no_checkout_has_no_commit(tmp_path: Path) -> None:
 
 
 def test_a_new_task_shows_the_stamp_on_its_first_attempt(root: Path) -> None:
-    shown = tasks.summary(root, TASK)["attempts"][0]["kitchen"]
+    shown = tasks.summary(root, TASK)["attempts"][0]["lab"]
     assert shown["guidance_sha256"] == version_stamp.version_stamp(PROJECT_ROOT)["guidance_sha256"]
 
 
@@ -77,4 +77,4 @@ def test_a_rerun_is_stamped_in_the_ledger(root: Path) -> None:
         for e in tasks.ledger_entries(root, TASK)
         if (e["action"], e["attempt"]) == ("attempt", number)
     )
-    assert entry["result"]["kitchen"].keys() == {"commit", "dirty", "guidance_sha256"}
+    assert entry["result"]["lab"].keys() == {"commit", "dirty", "guidance_sha256"}
