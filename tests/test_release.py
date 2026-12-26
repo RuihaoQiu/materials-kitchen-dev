@@ -113,7 +113,7 @@ def test_a_link_to_a_file_left_out_is_broken(tmp_path) -> None:
 def test_a_release_is_committed_on_top_of_the_previous_one(dev_repo, user_clone, tmp_path) -> None:
     release.commit_release(exported(dev_repo, tmp_path), user_clone, VERSION, "notes")
     assert git(user_clone, "log", "--format=%s").splitlines() == [
-        f"Materials Kitchen {VERSION}",
+        f"ÄLab {VERSION}",
         "v0.1.0",
     ]
 
