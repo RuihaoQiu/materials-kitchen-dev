@@ -42,7 +42,7 @@ def _setting_source(name: str) -> str | None:
 
 
 def storage_root() -> Path:
-    configured = setting("MATERIALS_STORAGE_ROOT")
+    configured = setting("ALAB_STORAGE_ROOT")
     if configured:
         return Path(configured)
     default, old = PROJECT_ROOT / DEFAULT_STORAGE_DIR, PROJECT_ROOT / OLD_STORAGE_DIR

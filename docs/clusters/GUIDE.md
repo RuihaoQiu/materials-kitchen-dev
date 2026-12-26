@@ -4,7 +4,7 @@ How `alab` and the agents work with one remote cluster: reaching it, the schedul
 
 ## Reaching it
 
-- The PI's SSH config holds the cluster under an alias, and `.env` names it: `MATERIALS_COMPUTE_SSH=ALIAS`.
+- The PI's SSH config holds the cluster under an alias, and `.env` names it: `ALAB_COMPUTE_SSH=ALIAS`.
 - A cluster on an internal network usually needs a VPN. Other VPNs or proxy tunnels on the same machine can capture its route. Check the route with `route -n get $(ssh -G ALIAS | awk '/^hostname /{print $2}')`: it is working when the interface is the VPN's tunnel, not the normal network.
 - **Sessions:** the PI opens a shared connection with `ssh -fN ALIAS` (with `ControlMaster` and `ControlPersist` in the SSH config). Check it with `ssh -O check ALIAS`. If it is closed, ask the PI to open it. Never ask for, type or store a password.
 - Keep strict host-key checking. Never turn it off to get past an error.
@@ -12,7 +12,7 @@ How `alab` and the agents work with one remote cluster: reaching it, the schedul
 
 ## Scheduler
 
-- `.env` sets `MATERIALS_SCHEDULER=lsf` or `slurm`.
+- `.env` sets `ALAB_SCHEDULER=lsf` or `slurm`.
 - `alab queues` lists the queues with their free capacity and run limits. The PI picks the queue and time for each job after seeing it and your estimate. There is no standing budget.
 - Queues often differ in CPU, and a scheduler's host-model label may not tell you the CPU. Find out which build each queue needs before writing a job script; the cluster's own example job scripts are the best evidence.
 - **Fees** often differ by queue. The PI chooses the queue and the budget.
@@ -63,19 +63,19 @@ Slurm starts the job in the folder it was submitted from, which `alab` makes the
 
 ## Runtimes and models
 
-- Machine-learning runtimes and model weights live on the cluster under `$MATERIALS_REMOTE_ROOT/runtimes/` and `$MATERIALS_REMOTE_ROOT/models/`, never on the laptop. See [remote runtimes](../REMOTE-RUNTIMES.md) for the layout.
+- Machine-learning runtimes and model weights live on the cluster under `$ALAB_REMOTE_ROOT/runtimes/` and `$ALAB_REMOTE_ROOT/models/`, never on the laptop. See [remote runtimes](../REMOTE-RUNTIMES.md) for the layout.
 - Build each runtime with a script kept next to it on the cluster. Pin its packages in a lock file, describe it in `runtime.json`, and record a model's sha256 before loading it.
 - Login nodes often reach PyPI and conda quickly but stall on GitHub release files or time out on Hugging Face. A resumable `curl -C - --speed-limit 1000 --speed-time 30` in a retry loop gets large files through; record the mirror you used.
 
 ## POTCARs
 
-- POTCARs are licensed. Keep the library on the cluster under `$MATERIALS_REMOTE_ROOT/library/potcars/`, and never copy one off it.
+- POTCARs are licensed. Keep the library on the cluster under `$ALAB_REMOTE_ROOT/library/potcars/`, and never copy one off it.
 - You may read only the `TITEL` and `ENMAX` lines, to record the version and choose ENCUT. Quote the TITEL lines in `decisions.md`; `alab submit` records them too.
 - `alab source-report` and `alab check --online` count the library over SSH, by name only.
 
 ## Storage
 
-- `MATERIALS_REMOTE_ROOT` is the lab's one folder on the cluster. It holds `library/`, `models/`, `runtimes/` and `runs/`, with one folder per submitted attempt in `runs/TASK/attempt-N`.
+- `ALAB_REMOTE_ROOT` is the lab's one folder on the cluster. It holds `library/`, `models/`, `runtimes/` and `runs/`, with one folder per submitted attempt in `runs/TASK/attempt-N`.
 - Scratch file systems often delete old files. Check the policy before putting runs there.
 - Check the quota before large runs.
 

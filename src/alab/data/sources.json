@@ -186,7 +186,7 @@
     "capability": "user-selected local files",
     "probe": null,
     "reference": null,
-    "setting": "MATERIALS_UPLOAD_DIR",
+    "setting": "ALAB_UPLOAD_DIR",
     "example": "explicit upload directory or shared downloads",
     "limits": "Read access only; preserve original access restrictions.",
     "cost": "Storage and access policy"

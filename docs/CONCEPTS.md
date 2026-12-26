@@ -1,6 +1,6 @@
 # Concepts: the lab and its tools
 
-ÄLab is a computational materials lab. You are the PI (principal investigator), a team of AI agents does the research, and the lab's tools, the `alab` command, are what they share. Older records use the kitchen words the lab started with: Materials Kitchen or MK for ÄLab and its tools, the `mk` command for `alab`, `.kitchen/` for `.alab/`, cooking for running jobs, and Kitchen feedback for Lab feedback (before 2026-12-26); owner for PI, head chef for research agent, and DFT, MD and ML chef for the calculation agents (before 2026-12-20).
+ÄLab is a computational materials lab. You are the PI (principal investigator), a team of AI agents does the research, and the lab's tools, the `alab` command, are what they share. Older records use the kitchen words the lab started with: Materials Kitchen or MK for ÄLab and its tools, the `mk` command for `alab`, `.kitchen/` for `.alab/`, cooking for running jobs, Kitchen feedback for Lab feedback and `MATERIALS_*` settings for `ALAB_*` (before 2026-12-26); owner for PI, head chef for research agent, and DFT, MD and ML chef for the calculation agents (before 2026-12-20).
 
 ## Who decides what
 

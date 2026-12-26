@@ -64,9 +64,9 @@ class FakeCluster:
 def lab(isolated_settings: Path) -> tuple[Path, Path]:
     os.environ.update(
         {
-            "MATERIALS_SCHEDULER": "lsf",
-            "MATERIALS_COMPUTE_SSH": "fixture",
-            "MATERIALS_REMOTE_ROOT": REMOTE_ROOT,
+            "ALAB_SCHEDULER": "lsf",
+            "ALAB_COMPUTE_SSH": "fixture",
+            "ALAB_REMOTE_ROOT": REMOTE_ROOT,
         }
     )
     root = isolated_settings / "lab"

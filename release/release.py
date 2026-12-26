@@ -18,7 +18,7 @@ REPO_ROOT = RELEASE_DIR.parent
 DEV_ONLY = Path("release") / "dev-only.txt"
 OVERLAY = Path("release") / "overlay"
 FORBIDDEN_FILES = ("forbidden.txt", "forbidden.local.txt")
-USER_REPO = "RuihaoQiu/materials-kitchen"
+USER_REPO = "RuihaoQiu/alab"
 PRODUCT = "ÄLab"
 VERSION = re.compile(r"v[0-9]+\.[0-9]+\.[0-9]+")
 MARKDOWN_LINK = re.compile(r"\]\(([^)#\s]+)(?:#[^)]*)?\)")
@@ -95,7 +95,7 @@ def run_checks(tree: Path) -> None:
     """Install and test a copy of the export in a fresh environment, as a new user would."""
     environment = {key: value for key, value in os.environ.items() if key != "VIRTUAL_ENV"}
     with tempfile.TemporaryDirectory() as scratch:
-        copy = Path(scratch) / "materials-kitchen"
+        copy = Path(scratch) / "alab"
         shutil.copytree(tree, copy, symlinks=True)
         for command in CHECKS:
             log.info("$ %s", " ".join(command))

@@ -111,7 +111,7 @@ def test_a_use_that_is_not_two_paths_inside_the_attempt_is_refused(lab, use: str
 
 def test_the_command_line_takes_use_remote(lab, capsys) -> None:  # noqa: F811
     root, _ = lab
-    os.environ["MATERIALS_STORAGE_ROOT"] = str(root)
+    os.environ["ALAB_STORAGE_ROOT"] = str(root)
     submit(lab)
     arguments = ["attempt", "new", TASK, "--change", "bands", "--reason", "fixture"]
     assert cli.main([*arguments, "--use-remote", USE]) == 0

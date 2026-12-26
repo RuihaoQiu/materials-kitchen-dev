@@ -26,7 +26,7 @@ def test_missing_ssh_and_scheduler_are_pending_without_processes(isolated_settin
 
 def test_remote_inventory_only_resolves_configured_commands(isolated_settings: Path) -> None:
     os.environ.update(
-        {"MATERIALS_COMPUTE_SSH": "fixture-host", "REMOTE_VASP_EXECUTABLE": "/opt/vasp/vasp_std"}
+        {"ALAB_COMPUTE_SSH": "fixture-host", "REMOTE_VASP_EXECUTABLE": "/opt/vasp/vasp_std"}
     )
     verified = {"status": "verified read-only"}
     with patch.object(compute, "remote_read", return_value=verified) as remote:
@@ -54,7 +54,7 @@ def test_unsafe_ssh_host_is_rejected_before_running(host: str) -> None:
 
 @pytest.mark.parametrize("binary", ["vasp; bad", "-bad", "$(bad)", "path with space"])
 def test_remote_executable_rejects_shell_syntax(isolated_settings: Path, binary: str) -> None:
-    os.environ.update({"MATERIALS_COMPUTE_SSH": "fixture", "REMOTE_VASP_EXECUTABLE": binary})
+    os.environ.update({"ALAB_COMPUTE_SSH": "fixture", "REMOTE_VASP_EXECUTABLE": binary})
     with patch.object(compute, "remote_read") as remote:
         with pytest.raises(ValueError):
             compute.compute_inventory()
@@ -62,7 +62,7 @@ def test_remote_executable_rejects_shell_syntax(isolated_settings: Path, binary:
 
 
 def test_scheduler_queries_partitions_or_one_existing_job(isolated_settings: Path) -> None:
-    os.environ["MATERIALS_COMPUTE_SSH"] = "fixture"
+    os.environ["ALAB_COMPUTE_SSH"] = "fixture"
     with patch.object(compute, "remote_read", return_value={}) as remote:
         compute.scheduler_check()
         assert remote.call_args.args[1][0] == "sinfo"
@@ -78,7 +78,7 @@ def test_invalid_job_id_is_rejected(isolated_settings: Path, job_id: str) -> Non
 
 
 def test_lsf_scheduler_lists_queues(isolated_settings: Path) -> None:
-    os.environ.update({"MATERIALS_COMPUTE_SSH": "fixture", "MATERIALS_SCHEDULER": "lsf"})
+    os.environ.update({"ALAB_COMPUTE_SSH": "fixture", "ALAB_SCHEDULER": "lsf"})
     with patch.object(compute, "remote_read", return_value={}) as remote:
         compute.scheduler_check()
     assert remote.call_args.args[1][0] == "bqueues"
@@ -86,7 +86,7 @@ def test_lsf_scheduler_lists_queues(isolated_settings: Path) -> None:
 
 @pytest.mark.parametrize("job_id", ["123", "123[4]"])
 def test_lsf_scheduler_queries_one_job(isolated_settings: Path, job_id: str) -> None:
-    os.environ.update({"MATERIALS_COMPUTE_SSH": "fixture", "MATERIALS_SCHEDULER": "lsf"})
+    os.environ.update({"ALAB_COMPUTE_SSH": "fixture", "ALAB_SCHEDULER": "lsf"})
     with patch.object(compute, "remote_read", return_value={}) as remote:
         compute.scheduler_check(job_id)
     command = remote.call_args.args[1]
@@ -94,7 +94,7 @@ def test_lsf_scheduler_queries_one_job(isolated_settings: Path, job_id: str) -> 
 
 
 def test_unknown_job_is_not_reported_as_verified(isolated_settings: Path) -> None:
-    os.environ.update({"MATERIALS_COMPUTE_SSH": "fixture", "MATERIALS_SCHEDULER": "lsf"})
+    os.environ.update({"ALAB_COMPUTE_SSH": "fixture", "ALAB_SCHEDULER": "lsf"})
     empty = {"status": "verified read-only", "rows": []}
     with patch.object(compute, "remote_read", return_value=empty):
         assert compute.scheduler_check("123")["status"] == "not found"
@@ -102,21 +102,19 @@ def test_unknown_job_is_not_reported_as_verified(isolated_settings: Path) -> Non
 
 @pytest.mark.parametrize("job_id", ["123_4", "123[a]", "123;bad"])
 def test_lsf_rejects_job_ids_in_other_formats(isolated_settings: Path, job_id: str) -> None:
-    os.environ["MATERIALS_SCHEDULER"] = "lsf"
+    os.environ["ALAB_SCHEDULER"] = "lsf"
     with pytest.raises(ValueError):
         compute.scheduler_check(job_id)
 
 
 def test_unknown_scheduler_is_rejected(isolated_settings: Path) -> None:
-    os.environ["MATERIALS_SCHEDULER"] = "pbs"
+    os.environ["ALAB_SCHEDULER"] = "pbs"
     with pytest.raises(ValueError):
         compute.scheduler_check()
 
 
 def test_remote_inventory_loads_the_configured_module(isolated_settings: Path) -> None:
-    os.environ.update(
-        {"MATERIALS_COMPUTE_SSH": "fixture-host", "REMOTE_VASP_MODULE": "vasp/6.3.0_amd"}
-    )
+    os.environ.update({"ALAB_COMPUTE_SSH": "fixture-host", "REMOTE_VASP_MODULE": "vasp/6.3.0_amd"})
     with patch.object(compute, "remote_read", return_value={}) as remote:
         compute.compute_inventory()
     remote.assert_any_call(
@@ -126,7 +124,7 @@ def test_remote_inventory_loads_the_configured_module(isolated_settings: Path) -
 
 @pytest.mark.parametrize("module", ["vasp; bad", "-bad", "$(bad)", "two modules"])
 def test_remote_module_rejects_shell_syntax(isolated_settings: Path, module: str) -> None:
-    os.environ.update({"MATERIALS_COMPUTE_SSH": "fixture", "REMOTE_VASP_MODULE": module})
+    os.environ.update({"ALAB_COMPUTE_SSH": "fixture", "REMOTE_VASP_MODULE": module})
     with patch.object(compute, "remote_read") as remote:
         with pytest.raises(ValueError):
             compute.compute_inventory()
@@ -134,7 +132,7 @@ def test_remote_module_rejects_shell_syntax(isolated_settings: Path, module: str
 
 
 def test_engine_missing_on_remote_says_so(isolated_settings: Path) -> None:
-    os.environ.update({"MATERIALS_COMPUTE_SSH": "fixture", "REMOTE_VASP_MODULE": "vasp/6.3.0"})
+    os.environ.update({"ALAB_COMPUTE_SSH": "fixture", "REMOTE_VASP_MODULE": "vasp/6.3.0"})
     silent_failure = {"status": "failed", "reason": "", "exit": 1}
     with patch.object(compute, "remote_read", return_value=silent_failure):
         reason = compute.compute_inventory()["vasp"]["reason"]

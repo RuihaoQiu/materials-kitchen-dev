@@ -86,7 +86,7 @@ def _new_folders(root: Path, task_id: str, tool: str) -> tuple[Path, str]:
     """The run's local folder (made now, so a failed run never reuses its number) and remote one."""
     remote_root = compute.remote_root()
     if not remote_root:
-        raise ValueError("set MATERIALS_REMOTE_ROOT to the remote folder that holds runs/")
+        raise ValueError("set ALAB_REMOTE_ROOT to the remote folder that holds runs/")
     tool_folder = tasks.task_folder(root, task_id) / "code" / TOOL_RUNS
     numbers = [int(path.name.split("-", 1)[0]) for path in tool_folder.glob("*-*")]
     name = f"{max(numbers, default=0) + 1}-{tool}"

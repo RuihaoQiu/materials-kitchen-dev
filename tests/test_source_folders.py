@@ -15,7 +15,7 @@ UPLOADS = sources.get("uploads")
 @pytest.fixture
 def upload_dir(isolated_settings: Path, tmp_path_factory) -> Path:
     directory = tmp_path_factory.mktemp("uploads")
-    os.environ["MATERIALS_UPLOAD_DIR"] = str(directory)
+    os.environ["ALAB_UPLOAD_DIR"] = str(directory)
     return directory
 
 

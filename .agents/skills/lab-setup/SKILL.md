@@ -47,7 +47,7 @@ Ask first: a short name for the cluster (it becomes the SSH alias and the note's
    ```
    The PI connects once in their own terminal and accepts the host key only after comparing its fingerprint with the one the cluster publishes. Never turn off host-key checking.
 2. **Connection.** The PI opens it with `ssh -fN NAME`, typing any password or one-time code themselves. Check it with `ssh -O check NAME`. If the route fails, check whether the VPN is on and whether another VPN or proxy captures the route.
-3. **Settings.** The PI adds `MATERIALS_COMPUTE_SSH=NAME`, `MATERIALS_SCHEDULER=lsf` (or `slurm`) and `MATERIALS_REMOTE_ROOT=/absolute/folder`. The remote root is a folder the PI chooses, under their home or project space; ask before creating it.
+3. **Settings.** The PI adds `ALAB_COMPUTE_SSH=NAME`, `ALAB_SCHEDULER=lsf` (or `slurm`) and `ALAB_REMOTE_ROOT=/absolute/folder`. The remote root is a folder the PI chooses, under their home or project space; ask before creating it.
 4. **Look around, read-only:**
    ```sh
    uv run alab scheduler              # queues or partitions
@@ -56,7 +56,7 @@ Ask first: a short name for the cluster (it becomes the SSH alias and the note's
    ssh NAME 'module avail 2>&1 | head -150'
    ```
    For each engine, find the module (or the full path of builds without one) and which queues each build suits; the cluster's own example job scripts are the best evidence. Give the PI the `REMOTE_<ENGINE>_MODULE` and `REMOTE_<ENGINE>_EXECUTABLE` lines, then run `alab remote-inventory` again. For a helper tool the PI wants agents to use (vaspkit, for example), give a `REMOTE_TOOL_<NAME>=/full/path` line.
-5. **POTCARs**, if the PI holds a VASP licence. The library belongs in `$MATERIALS_REMOTE_ROOT/library/potcars/<set>/<element>/POTCAR`; the PI decides where it comes from. Check it with `uv run alab source vasp-potcar`. Read nothing in a POTCAR but its `TITEL` and `ENMAX` lines, and never copy one off the cluster.
+5. **POTCARs**, if the PI holds a VASP licence. The library belongs in `$ALAB_REMOTE_ROOT/library/potcars/<set>/<element>/POTCAR`; the PI decides where it comes from. Check it with `uv run alab source vasp-potcar`. Read nothing in a POTCAR but its `TITEL` and `ENMAX` lines, and never copy one off the cluster.
 6. **The cluster note.** Write `docs/clusters/NAME.local.md` with what you found, each fact dated:
    - how to reach the cluster: VPN, and any known conflicts
    - the scheduler, its queues, the CPU and cores per node of each queue, and run limits

@@ -10,12 +10,12 @@ The local MACE-MP-0 Small checkpoint was removed after this decision. Its ignore
 | --- | --- |
 | Mac, in the repository | ÄLab's code, skills (`.agents/skills/`), docs including one page per cluster (`docs/clusters/`), `.env` |
 | Mac, in ignored `.alab/` | Tasks (plan, decisions, report, ledger), saved source bundles, model metadata and selection plans, small collected outputs |
-| Cluster, under `MATERIALS_REMOTE_ROOT` | Licensed libraries, model weights, runtimes and runs |
+| Cluster, under `ALAB_REMOTE_ROOT` | Licensed libraries, model weights, runtimes and runs |
 
 `alab` runs on the Mac and drives the cluster over SSH, so the cluster holds no copy of the lab's code. The root is a folder the PI chooses, often in their home, set in `.env` ([cluster notes](clusters/GUIDE.md)):
 
 ```text
-<MATERIALS_REMOTE_ROOT>/
+<ALAB_REMOTE_ROOT>/
   library/
     potcars/<set>/<element>/POTCAR   # licensed; counted by name, never read by `alab`
   models/<family>/<name>/<revision>/  # checkpoint, manifest.json, SHA256SUMS; read-only once checked

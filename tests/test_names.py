@@ -22,8 +22,9 @@ OLD_NAMES_ON_PURPOSE = {
     "tests/test_task_view.py": "checks that old agent names show as the new ones",
     "tests/test_names.py": "lists the old words",
 }
-REPOSITORY_NAME = re.compile(r"materials-kitchen(?:-dev)?")
-OLD_WORDS = re.compile(r"(?i:kitchen|\bchefs?\b|\bcook)|\bMK\b|\bmk [a-z-]+|`mk`|>mk<")
+OLD_WORDS = re.compile(
+    r"(?i:kitchen|\bchefs?\b|\bcook)|\bMK\b|\bmk [a-z-]+|`mk`|>mk<|\bMATERIALS_[A-Z_]+"
+)
 TEXT_SUFFIXES = {".md", ".py", ".html", ".js", ".css", ".json", ".toml", ".txt", ".svg", ".example"}
 
 
@@ -43,6 +44,6 @@ def live_files() -> list[str]:
 
 @pytest.mark.parametrize("name", live_files())
 def test_live_files_use_the_lab_names(name: str) -> None:
-    text = REPOSITORY_NAME.sub("", (PROJECT_ROOT / name).read_text(encoding="utf-8"))
+    text = (PROJECT_ROOT / name).read_text(encoding="utf-8")
     found = sorted({match.group(0) for match in OLD_WORDS.finditer(text)})
     assert found == [], f"{name} still says {found}"

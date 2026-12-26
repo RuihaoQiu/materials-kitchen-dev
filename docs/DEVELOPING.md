@@ -33,7 +33,7 @@ This is on trial until one real study has finished, so the skill and the five br
 
 ## Two repositories
 
-- This repository is the development version. The user version is published from it as `RuihaoQiu/materials-kitchen`, one commit per release.
+- This repository is the development version. The user version is published from it as `RuihaoQiu/alab`, one commit per release.
 - Every file not listed in `release/dev-only.txt` is the same in both. Write shared files so they are true in both: no mention of `docs/IMPROVEMENTS.md`, evals or the PI's cluster. Put dev-only text here or in a dev-only file, and the PI's cluster details in its ignored `docs/clusters/NAME.local.md`.
 - A file that must differ for users has its user copy under `release/overlay/`, at the same path (the README and `CLAUDE.md`). Change both copies when the shared part changes.
 - `tests/test_release.py` exports the current tree as a release would and fails if it holds a forbidden pattern or a broken link, so a leak is caught in the pull request, not at release.

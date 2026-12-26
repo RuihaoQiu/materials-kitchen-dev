@@ -56,18 +56,18 @@ POTCAR_LIBRARY = "library/potcars"
 
 def remote_root():
     """The approved remote folder that holds the lab's library, models, runtimes and runs."""
-    root = config.setting("MATERIALS_REMOTE_ROOT")
+    root = config.setting("ALAB_REMOTE_ROOT")
     unsafe = root and (not root.startswith("/") or ".." in root.split("/"))
     if unsafe or (root and not PLAIN_NAME.fullmatch(root)):
-        raise ValueError("MATERIALS_REMOTE_ROOT must be an absolute path without shell syntax")
+        raise ValueError("ALAB_REMOTE_ROOT must be an absolute path without shell syntax")
     return root
 
 
 def remote_potcar_check():
     """Count POTCARs in the remote library by name only; their licensed contents are never read."""
-    host = config.setting("MATERIALS_COMPUTE_SSH")
+    host = config.setting("ALAB_COMPUTE_SSH")
     if not host:
-        return {"status": "pending", "evidence": "configure MATERIALS_COMPUTE_SSH"}
+        return {"status": "pending", "evidence": "configure ALAB_COMPUTE_SSH"}
     library = f"{remote_root()}/{POTCAR_LIBRARY}"
     result = remote_read(host, ["bash", "-c", f"ls -d {library}/*/*/POTCAR | wc -l"])
     if result.get("status") != "verified read-only":
@@ -86,9 +86,9 @@ def plain_name(value, what):
 
 def compute_inventory():
     """Check configured engine names on the approved remote host."""
-    host = config.setting("MATERIALS_COMPUTE_SSH")
+    host = config.setting("ALAB_COMPUTE_SSH")
     if not host:
-        return {"status": "pending", "reason": "configure MATERIALS_COMPUTE_SSH"}
+        return {"status": "pending", "reason": "configure ALAB_COMPUTE_SSH"}
     remote = {}
     for name, item in BACKENDS.items():
         if "command" not in item:
@@ -179,14 +179,14 @@ def _retried_when_refused(run_once):
 
 
 def scheduler_check(job_id=None):
-    name = config.setting("MATERIALS_SCHEDULER") or "slurm"
+    name = config.setting("ALAB_SCHEDULER") or "slurm"
     if name not in SCHEDULERS:
-        raise ValueError(f"MATERIALS_SCHEDULER must be one of {', '.join(SCHEDULERS)}")
+        raise ValueError(f"ALAB_SCHEDULER must be one of {', '.join(SCHEDULERS)}")
     scheduler = SCHEDULERS[name]
     if job_id is not None and not re.fullmatch(scheduler["job_id"], job_id):
         raise ValueError(f"expected a {name} job ID")
     command = [*scheduler["job"], job_id] if job_id else scheduler["list"]
-    host = config.setting("MATERIALS_COMPUTE_SSH")
+    host = config.setting("ALAB_COMPUTE_SSH")
     if host:
         result = remote_read(host, command)
     elif shutil.which(command[0]):
