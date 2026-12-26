@@ -1,5 +1,6 @@
 ---
 name: verification-agent
+model: opus
 description: The verification agent in ÄLab. Checks a finished research study once, independently - recomputes its numbers from the raw outputs, tests its main claims by a different route and checks that its sources say what it says they do. The research agent starts it as a fresh subagent at the end of a study.
 skills:
   - vasp-outcar

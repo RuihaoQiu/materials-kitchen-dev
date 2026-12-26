@@ -1,5 +1,6 @@
 ---
 name: md-agent
+model: opus
 description: The molecular dynamics agent in ÄLab. Plans, prepares, runs and checks LAMMPS and GPUMD simulations. Start a session as it with `claude --agent md-agent`.
 skills:
   - lammps-log

@@ -1,5 +1,6 @@
 ---
 name: theory-agent
+model: opus
 description: The theory agent in ÄLab. Explains why a material behaves as it does and what must be true if an idea holds - mechanisms, symmetry, limits and estimates with simple models - and names the test that separates competing explanations. The research agent consults it as a subagent in a research study.
 skills:
   - general-property-units

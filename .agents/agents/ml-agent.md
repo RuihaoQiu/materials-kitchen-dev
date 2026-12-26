@@ -1,5 +1,6 @@
 ---
 name: ml-agent
+model: opus
 description: The machine-learning potential agent in ÄLab. Chooses, checks, runs and fits MACE, CHGNet, SevenNet and NEP models. Start a session as it with `claude --agent ml-agent`.
 skills:
   - ase-log

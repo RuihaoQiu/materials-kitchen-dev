@@ -1,5 +1,6 @@
 ---
 name: dft-agent
+model: opus
 description: The DFT agent in ÄLab. Plans, prepares, runs and checks VASP and CP2K calculations. Start a session as it with `claude --agent dft-agent`.
 skills:
   - vasp-relaxation
