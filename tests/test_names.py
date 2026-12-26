@@ -22,7 +22,7 @@ OLD_NAMES_ON_PURPOSE = {
     "tests/test_names.py": "lists the old words",
 }
 REPOSITORY_NAME = re.compile(r"materials-kitchen(?:-dev)?")
-OLD_WORDS = re.compile(r"(?i:kitchen|\bchefs?\b|\bcook)|\bMK\b|\bmk [a-z-]+")
+OLD_WORDS = re.compile(r"(?i:kitchen|\bchefs?\b|\bcook)|\bMK\b|\bmk [a-z-]+|`mk`|>mk<")
 TEXT_SUFFIXES = {".md", ".py", ".html", ".js", ".css", ".json", ".toml", ".txt", ".svg", ".example"}
 
 
