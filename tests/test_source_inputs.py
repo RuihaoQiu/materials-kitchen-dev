@@ -10,8 +10,8 @@ from ase.io import read, write
 from pymatgen.core import Lattice, Structure
 from pymatgen.io.ase import AseAtomsAdaptor
 
-from materials_kitchen import cli, sources, storage, tasks
-from materials_kitchen.paths import FIXTURES_DIR
+from alab import cli, sources, storage, tasks
+from alab.paths import FIXTURES_DIR
 
 TASK = "bundle-fixture"
 SILICON = Structure(Lattice.cubic(5.43), ["Si", "Si"], [[0, 0, 0], [0.25, 0.25, 0.25]])

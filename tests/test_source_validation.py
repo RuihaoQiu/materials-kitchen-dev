@@ -6,8 +6,8 @@ from pathlib import Path
 import pytest
 from ase.io import read, write
 
-from materials_kitchen import sources
-from materials_kitchen.paths import FIXTURES_DIR
+from alab import sources
+from alab.paths import FIXTURES_DIR
 
 JSON_SAMPLES = {
     "mp": {"data": [{"material_id": "fixture", "formula_pretty": "Si"}]},

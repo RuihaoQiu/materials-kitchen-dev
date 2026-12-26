@@ -6,7 +6,7 @@ from unittest.mock import patch
 
 import pytest
 
-from materials_kitchen import pinned, sources
+from alab import pinned, sources
 
 PAYLOAD = b"pinned fixture"
 

@@ -6,7 +6,7 @@ from unittest.mock import patch
 
 import pytest
 
-from materials_kitchen import compute, sources
+from alab import compute, sources
 
 MP_RECORDS = b'{"data":[{"material_id":"fixture","formula_pretty":"Si"}]}'
 

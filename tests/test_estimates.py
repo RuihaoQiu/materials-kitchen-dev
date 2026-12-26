@@ -7,10 +7,10 @@ from pathlib import Path
 from unittest.mock import patch
 
 import pytest
-from test_cooking import TASK, FakeCluster, job_script, kitchen, submit  # noqa: F401
+from test_runs import TASK, FakeCluster, job_script, kitchen, submit  # noqa: F401
 from test_job_state import QueueCluster, status, submitted  # noqa: F401
 
-from materials_kitchen import cli, compute, cooking, estimates, storage, task_view, tasks
+from alab import cli, compute, runs, estimates, storage, task_view, tasks
 
 COUNT_RUNS = "grep -rch --include=OUTCAR 'General timing' vasp"
 
@@ -41,7 +41,7 @@ def attempt_view(root: Path) -> dict:
 def preview(kitchen, **options) -> dict:  # noqa: F811
     root, inputs = kitchen
     with patch.object(compute.subprocess, "run", side_effect=FakeCluster()):
-        return cooking.preview(root, TASK, 1, job_script(inputs, **options))
+        return runs.preview(root, TASK, 1, job_script(inputs, **options))
 
 
 def test_an_estimate_is_kept_with_its_basis_and_expected_result(storage_root, capsys) -> None:

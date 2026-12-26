@@ -7,7 +7,7 @@ from unittest.mock import patch
 
 import pytest
 
-from materials_kitchen import compute, engines
+from alab import compute, engines
 
 READ_TIMEOUT_SECONDS = 15
 REASON_LIMIT_CHARS = 500

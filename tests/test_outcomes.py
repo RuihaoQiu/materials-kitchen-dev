@@ -6,9 +6,9 @@ from pathlib import Path
 from unittest.mock import patch
 
 import pytest
-from test_cooking import TASK, FakeCluster, kitchen, submit  # noqa: F401 (kitchen is a fixture)
+from test_runs import TASK, FakeCluster, kitchen, submit  # noqa: F401 (kitchen is a fixture)
 
-from materials_kitchen import cli, compute, cooking, storage, tasks
+from alab import cli, compute, runs, storage, tasks
 
 # The tail of a real LSF job report (si-lattice-pbe attempt 3), as written to %J.out.
 LSF_REPORT = """Successfully completed.
@@ -35,7 +35,7 @@ class ReportingCluster(FakeCluster):
 
 def collect(root: Path, *names: str) -> None:
     with patch.object(compute.subprocess, "run", side_effect=ReportingCluster()):
-        cooking.collect(root, TASK, 1, list(names))
+        runs.collect(root, TASK, 1, list(names))
 
 
 def usage_entries(root: Path) -> list[dict]:
@@ -159,7 +159,7 @@ def test_an_empty_job_report_asks_to_collect_it_again(kitchen) -> None:  # noqa:
     root, _ = kitchen
     submit(kitchen)
     with patch.object(compute.subprocess, "run", side_effect=LateReportCluster()):
-        result = cooking.collect(root, TASK, 1, ["vasp/4242.out"])
+        result = runs.collect(root, TASK, 1, ["vasp/4242.out"])
     assert any("collect it again" in warning for warning in result["warnings"])
 
 
@@ -167,7 +167,7 @@ def test_a_missing_file_does_not_stop_the_job_report_being_registered(kitchen) -
     root, _ = kitchen
     submit(kitchen)
     with patch.object(compute.subprocess, "run", side_effect=MissingFileCluster("vasp/CONTCAR")):
-        cooking.collect(root, TASK, 1, ["vasp/CONTCAR", "vasp/4242.out"])
+        runs.collect(root, TASK, 1, ["vasp/CONTCAR", "vasp/4242.out"])
     assert usage_entries(root)[0]["result"]["core_hours_used"] == 0.1
 
 
@@ -175,7 +175,7 @@ def test_collect_lists_the_files_it_could_not_find(kitchen) -> None:  # noqa: F8
     root, _ = kitchen
     submit(kitchen)
     with patch.object(compute.subprocess, "run", side_effect=MissingFileCluster("vasp/CONTCAR")):
-        result = cooking.collect(root, TASK, 1, ["vasp/CONTCAR", "vasp/OUTCAR"])
+        result = runs.collect(root, TASK, 1, ["vasp/CONTCAR", "vasp/OUTCAR"])
     assert (result["missing"], len(result["collected"])) == (["vasp/CONTCAR"], 1)
 
 
@@ -184,4 +184,4 @@ def test_collect_refuses_when_no_named_file_exists(kitchen) -> None:  # noqa: F8
     submit(kitchen)
     with patch.object(compute.subprocess, "run", side_effect=MissingFileCluster("vasp/CONTCAR")):
         with pytest.raises(ValueError, match="vasp/CONTCAR"):
-            cooking.collect(root, TASK, 1, ["vasp/CONTCAR"])
+            runs.collect(root, TASK, 1, ["vasp/CONTCAR"])

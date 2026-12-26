@@ -7,7 +7,7 @@ from unittest.mock import patch
 
 import pytest
 
-from materials_kitchen import cli, sources, storage, tasks
+from alab import cli, sources, storage, tasks
 
 TASK = "derived-fixture"
 TITANIUM = "mp-72"

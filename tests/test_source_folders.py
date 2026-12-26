@@ -5,9 +5,9 @@ from pathlib import Path
 
 import pytest
 
-from materials_kitchen import sources
-from materials_kitchen.sources.base import LISTING_LIMIT
-from materials_kitchen.sources.http import SAMPLE_LIMIT_BYTES
+from alab import sources
+from alab.sources.base import LISTING_LIMIT
+from alab.sources.http import SAMPLE_LIMIT_BYTES
 
 UPLOADS = sources.get("uploads")
 

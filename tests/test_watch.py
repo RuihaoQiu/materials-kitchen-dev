@@ -10,7 +10,7 @@ from pathlib import Path
 
 import pytest
 
-from materials_kitchen import storage, tasks, watch
+from alab import storage, tasks, watch
 
 TASK = "watch-fixture"
 pytestmark = pytest.mark.allow_hosts(["127.0.0.1"])

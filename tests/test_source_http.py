@@ -6,8 +6,8 @@ import pytest
 import requests
 from fakes import fake_response
 
-from materials_kitchen import sources
-from materials_kitchen.sources.http import SAMPLE_LIMIT_BYTES
+from alab import sources
+from alab.sources.http import SAMPLE_LIMIT_BYTES
 
 SECRET = "secret-fixture"
 NIST = sources.get("nist")

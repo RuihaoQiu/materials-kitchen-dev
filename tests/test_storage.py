@@ -4,7 +4,7 @@ import hashlib
 import json
 from pathlib import Path
 
-from materials_kitchen import storage
+from alab import storage
 
 
 def test_layout_creates_every_storage_directory(tmp_path: Path) -> None:

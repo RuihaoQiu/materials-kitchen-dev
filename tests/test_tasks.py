@@ -7,8 +7,8 @@ from unittest.mock import patch
 
 import pytest
 
-from materials_kitchen import cli, sources, storage, tasks
-from materials_kitchen.paths import FIXTURES_DIR
+from alab import cli, sources, storage, tasks
+from alab.paths import FIXTURES_DIR
 
 TASK = "sio2-fixture"
 NOTES = ("plan.md", "decisions.md", "report.md")
@@ -76,26 +76,26 @@ def test_existing_task_is_never_overwritten(root: Path) -> None:
     assert plan.read_text() == "preserve"
 
 
-def test_recook_links_parent_with_change_and_reason(root: Path) -> None:
+def test_rerun_links_parent_with_change_and_reason(root: Path) -> None:
     number = tasks.create_attempt(root, TASK, change="ENCUT 520", reason="forces not converged")
     attempt = tasks.summary(root, TASK)["attempts"][-1]
     assert (number, attempt["derived_from"]) == (2, 1)
     assert (attempt["change"], attempt["reason"]) == ("ENCUT 520", "forces not converged")
 
 
-def test_recook_can_branch_from_an_earlier_attempt(root: Path) -> None:
+def test_rerun_can_branch_from_an_earlier_attempt(root: Path) -> None:
     tasks.create_attempt(root, TASK, change="a", reason="r")
     tasks.create_attempt(root, TASK, change="b", reason="r", derived_from=1)
     assert [a["derived_from"] for a in tasks.summary(root, TASK)["attempts"]] == [None, 1, 1]
 
 
 @pytest.mark.parametrize(("change", "reason"), [("", "why"), ("what", " ")])
-def test_recook_without_change_and_reason_is_rejected(root: Path, change: str, reason: str):
+def test_rerun_without_change_and_reason_is_rejected(root: Path, change: str, reason: str):
     with pytest.raises(ValueError):
         tasks.create_attempt(root, TASK, change=change, reason=reason)
 
 
-def test_recook_from_a_missing_attempt_is_rejected(root: Path) -> None:
+def test_rerun_from_a_missing_attempt_is_rejected(root: Path) -> None:
     with pytest.raises(ValueError, match="no attempt 7"):
         tasks.create_attempt(root, TASK, change="a", reason="r", derived_from=7)
 

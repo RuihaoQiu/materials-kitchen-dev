@@ -9,8 +9,8 @@ import numpy as np
 import pytest
 from ase.io import read
 
-from materials_kitchen import compute, engines
-from materials_kitchen.paths import FIXTURES_DIR
+from alab import compute, engines
+from alab.paths import FIXTURES_DIR
 
 ORIGIN = {"sha256": "fixture", "record_id": "sample"}
 LARGE_OUTPUT_LINES = 300_000  # about 4 MB, past the 2 MiB prefix that used to be read

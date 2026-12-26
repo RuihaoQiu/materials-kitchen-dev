@@ -11,7 +11,7 @@ from pathlib import Path
 import pytest
 from test_playbook import playbook_rules
 
-from materials_kitchen.paths import PROJECT_ROOT
+from alab.paths import PROJECT_ROOT
 
 SKILLS = PROJECT_ROOT / ".agents" / "skills"
 SKILL_DATA = Path(__file__).parent / "data" / "skills"

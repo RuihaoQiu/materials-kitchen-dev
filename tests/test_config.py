@@ -4,7 +4,7 @@ import json
 import os
 from pathlib import Path
 
-from materials_kitchen import cli, config, sources
+from alab import cli, config, sources
 
 
 def test_uploads_default_to_storage_root_on_every_platform(isolated_settings: Path) -> None:

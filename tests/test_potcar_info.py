@@ -7,9 +7,9 @@ from pathlib import Path
 from unittest.mock import patch
 
 import pytest
-from test_cooking import REMOTE_ROOT, TASK, FakeCluster, kitchen  # noqa: F401 (fixture)
+from test_runs import REMOTE_ROOT, TASK, FakeCluster, kitchen  # noqa: F401 (fixture)
 
-from materials_kitchen import cli, compute, potcars, tasks
+from alab import cli, compute, potcars, tasks
 
 LIBRARY = f"{REMOTE_ROOT}/{compute.POTCAR_LIBRARY}/potpaw_PBE"
 GREP_OUTPUT = (

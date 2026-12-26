@@ -9,9 +9,9 @@ from pathlib import Path
 from unittest.mock import patch
 
 import pytest
-from test_cooking import REMOTE_ROOT, TASK, kitchen  # noqa: F401 (kitchen is a fixture)
+from test_runs import REMOTE_ROOT, TASK, kitchen  # noqa: F401 (kitchen is a fixture)
 
-from materials_kitchen import cli, compute, tasks, tool_runs
+from alab import cli, compute, tasks, tool_runs
 
 TOOL_PATH = "/work/fixture/tools/vaspkit"
 RUN_DIR = f"{REMOTE_ROOT}/runs/{TASK}/tools/1-vaspkit"

@@ -4,7 +4,7 @@ import re
 
 import pytest
 
-from materials_kitchen.paths import PROJECT_ROOT
+from alab.paths import PROJECT_ROOT
 
 SKILLS = PROJECT_ROOT / ".agents" / "skills"
 RULES_SECTION = re.compile(r"^## Rules from experience\n(.*?)(?=^## |\Z)", re.MULTILINE | re.DOTALL)

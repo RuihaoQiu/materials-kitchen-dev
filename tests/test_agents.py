@@ -5,7 +5,7 @@ from pathlib import Path
 
 import pytest
 
-from materials_kitchen.paths import PROJECT_ROOT
+from alab.paths import PROJECT_ROOT
 
 AGENTS = PROJECT_ROOT / ".agents" / "agents"
 SKILLS = PROJECT_ROOT / ".agents" / "skills"

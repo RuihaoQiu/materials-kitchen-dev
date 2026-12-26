@@ -5,7 +5,7 @@ from pathlib import Path
 
 import pytest
 
-from materials_kitchen import cli, storage, studies, tasks
+from alab import cli, storage, studies, tasks
 
 STUDY = "gap-search"
 NOTES = ("study.md", "literature.md", "register.md", "findings.md", "verification.md")

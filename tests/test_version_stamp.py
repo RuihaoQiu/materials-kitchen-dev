@@ -5,8 +5,8 @@ from pathlib import Path
 
 import pytest
 
-from materials_kitchen import attempts, storage, tasks, version_stamp
-from materials_kitchen.paths import PROJECT_ROOT
+from alab import attempts, storage, tasks, version_stamp
+from alab.paths import PROJECT_ROOT
 
 TASK = "stamp-fixture"
 SKILL = ".agents/skills/example/SKILL.md"
@@ -70,8 +70,8 @@ def test_a_new_task_shows_the_stamp_on_its_first_attempt(root: Path) -> None:
     assert shown["guidance_sha256"] == version_stamp.version_stamp(PROJECT_ROOT)["guidance_sha256"]
 
 
-def test_a_recook_is_stamped_in_the_ledger(root: Path) -> None:
-    number = attempts.recook(root, TASK, change="denser mesh", reason="not converged")
+def test_a_rerun_is_stamped_in_the_ledger(root: Path) -> None:
+    number = attempts.rerun(root, TASK, change="denser mesh", reason="not converged")
     entry = next(
         e
         for e in tasks.ledger_entries(root, TASK)

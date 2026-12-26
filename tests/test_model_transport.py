@@ -8,7 +8,7 @@ import pytest
 import requests
 from fakes import fake_response
 
-from materials_kitchen import config, models
+from alab import config, models
 
 SECRET = "secret-fixture"
 TREE_ROUTE = "/git/trees/" + "a" * 40
