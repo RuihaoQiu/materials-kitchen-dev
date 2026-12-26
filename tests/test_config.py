@@ -4,13 +4,23 @@ import json
 import os
 from pathlib import Path
 
-from materials_kitchen import cli, config, sources
+import pytest
+
+from alab import cli, config, sources
 
 
 def test_uploads_default_to_storage_root_on_every_platform(isolated_settings: Path) -> None:
-    uploads = isolated_settings / ".kitchen" / "uploads"
+    uploads = isolated_settings / ".alab" / "uploads"
     uploads.mkdir(parents=True)
     assert sources.get("uploads").directory() == uploads.resolve()
+
+
+def test_a_storage_folder_left_under_its_old_name_says_how_to_move_it(
+    isolated_settings: Path,
+) -> None:
+    (isolated_settings / ".kitchen" / "tasks").mkdir(parents=True)
+    with pytest.raises(ValueError, match="mv .kitchen .alab"):
+        config.storage_root()
 
 
 def test_uploads_follow_configured_storage_root(isolated_settings: Path, tmp_path_factory) -> None:

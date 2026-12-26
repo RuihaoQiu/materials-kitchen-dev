@@ -5,7 +5,7 @@ from pathlib import Path
 
 import pytest
 
-from materials_kitchen import attempts, cli, storage, task_index, tasks
+from alab import attempts, cli, storage, task_index, tasks
 
 TASK = "al-eos"
 
@@ -14,7 +14,7 @@ TASK = "al-eos"
 def root(storage_root: Path) -> Path:
     root = storage.ensure_layout()
     tasks.create_task(root, TASK, goal="Bulk modulus of fcc Al with PBE")
-    attempts.recook(root, TASK, change="ENCUT 520", reason="stress")
+    attempts.rerun(root, TASK, change="ENCUT 520", reason="stress")
     return root
 
 

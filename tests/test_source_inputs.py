@@ -1,4 +1,4 @@
-"""Saved sources reach a task's inputs through MK, keeping the link to the bundle they came from."""
+"""Saved sources reach a task's inputs through alab, keeping the link to the bundle they came from."""
 
 import json
 from pathlib import Path
@@ -10,8 +10,8 @@ from ase.io import read, write
 from pymatgen.core import Lattice, Structure
 from pymatgen.io.ase import AseAtomsAdaptor
 
-from materials_kitchen import cli, sources, storage, tasks
-from materials_kitchen.paths import FIXTURES_DIR
+from alab import cli, sources, storage, tasks
+from alab.paths import FIXTURES_DIR
 
 TASK = "bundle-fixture"
 SILICON = Structure(Lattice.cubic(5.43), ["Si", "Si"], [[0, 0, 0], [0.25, 0.25, 0.25]])
@@ -172,7 +172,7 @@ def test_replace_is_refused_once_the_attempt_was_submitted(root: Path, capsys) -
     run(capsys, "prepare", "vasp", bundle, "--task", TASK)
     tasks.record(root, TASK, 1, "submit", result={"job_id": "1"})
     error = usage_error(capsys, "prepare", "vasp", bundle, "--task", TASK, "--replace")
-    assert "mk attempt new" in error
+    assert "alab attempt new" in error
 
 
 def test_prepare_refuses_an_edited_bundle(root: Path, capsys) -> None:

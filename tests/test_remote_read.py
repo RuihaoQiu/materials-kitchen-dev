@@ -9,10 +9,10 @@ from pathlib import Path
 from unittest.mock import patch
 
 import pytest
-from test_cooking import RUN_DIR, TASK, FakeCluster, kitchen, submit  # noqa: F401 (fixture)
+from test_runs import RUN_DIR, TASK, FakeCluster, lab, submit  # noqa: F401 (fixture)
 
-from materials_kitchen import cli, compute, cooking, tasks
-from materials_kitchen.remote_reads import check_read
+from alab import cli, compute, runs, tasks
+from alab.remote_reads import check_read
 
 OUTPUT = "  free  energy   TOTEN  =       -34.81 eV\n"
 NO_MATCH = 1
@@ -32,15 +32,15 @@ class ReadingCluster(FakeCluster):
 
 
 @pytest.fixture
-def submitted(kitchen) -> Path:  # noqa: F811
-    """The kitchen's root, with attempt 1 submitted so its run folder exists."""
-    submit(kitchen)
-    return kitchen[0]
+def submitted(lab) -> Path:  # noqa: F811
+    """The lab's root, with attempt 1 submitted so its run folder exists."""
+    submit(lab)
+    return lab[0]
 
 
 def read(root: Path, command: list[str], cluster: FakeCluster | None = None) -> dict:
     with patch.object(compute.subprocess, "run", side_effect=cluster or ReadingCluster()):
-        return cooking.read_run_folder(root, TASK, 1, command)
+        return runs.read_run_folder(root, TASK, 1, command)
 
 
 def test_runs_the_command_inside_the_attempts_run_folder(submitted) -> None:
@@ -102,9 +102,9 @@ def test_other_programs_and_paths_outside_the_run_never_reach_the_cluster(
     assert cluster.commands == []
 
 
-def test_an_attempt_not_yet_submitted_has_no_run_folder_to_read(kitchen) -> None:  # noqa: F811
+def test_an_attempt_not_yet_submitted_has_no_run_folder_to_read(lab) -> None:  # noqa: F811
     with pytest.raises(ValueError, match="has not been submitted"):
-        read(kitchen[0], ["ls"])
+        read(lab[0], ["ls"])
 
 
 def read_on_the_command_line(root: Path, capsys, *command: str) -> str:
@@ -131,7 +131,7 @@ def test_a_lost_connection_is_an_error_and_records_nothing(submitted) -> None:
     refused = subprocess.CompletedProcess([], compute.SSH_FAILED, "", "Connection refused")
     with patch.object(compute.subprocess, "run", return_value=refused):
         with pytest.raises(ValueError, match="ssh failed"):
-            cooking.read_run_folder(submitted, TASK, 1, ["ls"])
+            runs.read_run_folder(submitted, TASK, 1, ["ls"])
     assert len(tasks.ledger_entries(submitted, TASK)) == before
 
 
@@ -142,5 +142,5 @@ def test_a_file_can_be_checksummed_where_it_lies(submitted) -> None:
 
 
 def test_a_refused_program_names_the_way_to_read_a_whole_file() -> None:
-    with pytest.raises(ValueError, match="mk collect"):
+    with pytest.raises(ValueError, match="alab collect"):
         check_read(["cat", "vasp/OSZICAR"])

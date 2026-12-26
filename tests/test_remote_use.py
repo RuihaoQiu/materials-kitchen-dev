@@ -7,9 +7,9 @@ from pathlib import Path
 from unittest.mock import patch
 
 import pytest
-from test_cooking import JOB_ID, REMOTE_ROOT, TASK, FakeCluster, job_script, kitchen, submit  # noqa: F401
+from test_runs import JOB_ID, REMOTE_ROOT, TASK, FakeCluster, job_script, lab, submit  # noqa: F401
 
-from materials_kitchen import attempts, cli, compute, cooking, tasks
+from alab import attempts, cli, compute, runs, tasks
 
 PARENT_RUN = f"{REMOTE_ROOT}/runs/{TASK}/attempt-1"
 CHILD_RUN = f"{REMOTE_ROOT}/runs/{TASK}/attempt-2"
@@ -37,11 +37,11 @@ class FinishedCluster(FakeCluster):
 
 
 @pytest.fixture
-def child(kitchen) -> Path:  # noqa: F811
+def child(lab) -> Path:  # noqa: F811
     """Attempt 1 submitted; attempt 2 rerun from it, taking its CHGCAR on the cluster."""
-    root, inputs = kitchen
-    submit(kitchen)
-    attempts.recook(root, TASK, change="bands", reason="fixture", remote_uses=(USE,))
+    root, inputs = lab
+    submit(lab)
+    attempts.rerun(root, TASK, change="bands", reason="fixture", remote_uses=(USE,))
     job_script(tasks.attempt_folder(root, TASK, 2) / "inputs" / "vasp")
     return root
 
@@ -50,7 +50,7 @@ def submit_child(root: Path, cluster: FakeCluster | None = None) -> FakeCluster:
     cluster = cluster or FinishedCluster()
     script = tasks.attempt_folder(root, TASK, 2) / "inputs" / "vasp" / "job.lsf"
     with patch.object(compute.subprocess, "run", side_effect=cluster):
-        cooking.submit(root, TASK, 2, script, potcar_set="potpaw_PBE")
+        runs.submit(root, TASK, 2, script, potcar_set="potpaw_PBE")
     return cluster
 
 
@@ -69,7 +69,7 @@ def test_the_submit_entry_records_where_the_input_came_from_and_its_checksum(chi
     ]
 
 
-def test_the_recook_records_the_planned_use_without_copying_anything(child) -> None:
+def test_the_rerun_records_the_planned_use_without_copying_anything(child) -> None:
     inputs = tasks.attempt_folder(child, TASK, 2) / "inputs"
     entry = next(e for e in tasks.ledger_entries(child, TASK) if e["action"] == "use-remote")
     assert (entry["attempt"], (inputs / "vasp" / "CHGCAR").exists()) == (2, False)
@@ -93,26 +93,26 @@ def test_a_local_input_of_the_same_name_is_refused_before_the_cluster(child) -> 
     assert cluster.commands == []
 
 
-def test_a_parent_never_submitted_has_nothing_to_reuse(kitchen) -> None:  # noqa: F811
-    root, _ = kitchen
+def test_a_parent_never_submitted_has_nothing_to_reuse(lab) -> None:  # noqa: F811
+    root, _ = lab
     with pytest.raises(ValueError, match="not been submitted"):
-        attempts.recook(root, TASK, change="bands", reason="fixture", remote_uses=(USE,))
+        attempts.rerun(root, TASK, change="bands", reason="fixture", remote_uses=(USE,))
     assert tasks.attempt_numbers(root, TASK) == [1]
 
 
 @pytest.mark.parametrize("use", ["vasp/CHGCAR", "../x=vasp/CHGCAR", "vasp/CHGCAR=/etc/passwd"])
-def test_a_use_that_is_not_two_paths_inside_the_attempt_is_refused(kitchen, use: str) -> None:  # noqa: F811
-    root, _ = kitchen
-    submit(kitchen)
+def test_a_use_that_is_not_two_paths_inside_the_attempt_is_refused(lab, use: str) -> None:  # noqa: F811
+    root, _ = lab
+    submit(lab)
     with pytest.raises(ValueError):
-        attempts.recook(root, TASK, change="bands", reason="fixture", remote_uses=(use,))
+        attempts.rerun(root, TASK, change="bands", reason="fixture", remote_uses=(use,))
     assert tasks.attempt_numbers(root, TASK) == [1]
 
 
-def test_the_command_line_takes_use_remote(kitchen, capsys) -> None:  # noqa: F811
-    root, _ = kitchen
+def test_the_command_line_takes_use_remote(lab, capsys) -> None:  # noqa: F811
+    root, _ = lab
     os.environ["MATERIALS_STORAGE_ROOT"] = str(root)
-    submit(kitchen)
+    submit(lab)
     arguments = ["attempt", "new", TASK, "--change", "bands", "--reason", "fixture"]
     assert cli.main([*arguments, "--use-remote", USE]) == 0
     record = tasks.attempt_folder(root, TASK, 2) / tasks.ATTEMPT_RECORD
@@ -130,11 +130,11 @@ def test_a_parent_job_the_scheduler_has_forgotten_counts_as_ended(child) -> None
 
 def test_a_reused_file_that_was_itself_reused_keeps_its_origin(child) -> None:
     submit_child(child)
-    attempts.recook(child, TASK, change="more bands", reason="fixture", remote_uses=(USE,))
+    attempts.rerun(child, TASK, change="more bands", reason="fixture", remote_uses=(USE,))
     job_script(tasks.attempt_folder(child, TASK, 3) / "inputs" / "vasp")
     script = tasks.attempt_folder(child, TASK, 3) / "inputs" / "vasp" / "job.lsf"
     with patch.object(compute.subprocess, "run", side_effect=FinishedCluster()):
-        cooking.submit(child, TASK, 3, script, potcar_set="potpaw_PBE")
+        runs.submit(child, TASK, 3, script, potcar_set="potpaw_PBE")
     used = tasks.ledger_entries(child, TASK)[-1]["result"]["remote_inputs"][0]
     assert (used["from_attempt"], used["origin_attempt"]) == (2, 1)
 
@@ -154,28 +154,28 @@ def remote_uses_of(root: Path, attempt: int) -> list[dict]:
     return json.loads(record.read_text()).get("remote_uses", [])
 
 
-def test_a_recook_keeps_the_parents_remote_inputs_like_its_other_inputs(child) -> None:
-    attempts.recook(child, TASK, change="denser path", reason="fixture")
+def test_a_rerun_keeps_the_parents_remote_inputs_like_its_other_inputs(child) -> None:
+    attempts.rerun(child, TASK, change="denser path", reason="fixture")
     assert remote_uses_of(child, 3) == remote_uses_of(child, 2)
 
 
 def test_a_use_given_again_replaces_the_one_kept_from_the_parent(child) -> None:
     submit_child(child)
-    attempts.recook(child, TASK, change="from 2", reason="fixture", remote_uses=(USE,))
+    attempts.rerun(child, TASK, change="from 2", reason="fixture", remote_uses=(USE,))
     assert [use["from_attempt"] for use in remote_uses_of(child, 3)] == [2]
 
 
-def test_an_empty_recook_keeps_no_remote_inputs(child) -> None:
-    attempts.recook(child, TASK, change="fresh", reason="fixture", empty=True)
+def test_an_empty_rerun_keeps_no_remote_inputs(child) -> None:
+    attempts.rerun(child, TASK, change="fresh", reason="fixture", empty=True)
     assert remote_uses_of(child, 3) == []
 
 
-def test_a_use_into_a_folder_the_inputs_lack_is_refused_at_the_recook(kitchen) -> None:  # noqa: F811
-    root, _ = kitchen
-    submit(kitchen)
+def test_a_use_into_a_folder_the_inputs_lack_is_refused_at_the_rerun(lab) -> None:  # noqa: F811
+    root, _ = lab
+    submit(lab)
     use = "vasp/bands/CHGCAR=vasp/CHGCAR"
     with pytest.raises(ValueError, match="vasp/bands"):
-        attempts.recook(root, TASK, change="bands", reason="fixture", remote_uses=(use,))
+        attempts.rerun(root, TASK, change="bands", reason="fixture", remote_uses=(use,))
     assert tasks.attempt_numbers(root, TASK) == [1]
 
 

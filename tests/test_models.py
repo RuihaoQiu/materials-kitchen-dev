@@ -6,7 +6,7 @@ from unittest.mock import patch
 
 import pytest
 
-from materials_kitchen import cli, config, models, storage, tasks
+from alab import cli, config, models, storage, tasks
 
 RELEASE = {
     "tag_name": "fixture-v1",

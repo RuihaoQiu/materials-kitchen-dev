@@ -9,7 +9,7 @@ import pytest
 import requests
 from fakes import fake_response
 
-from materials_kitchen import sources
+from alab import sources
 
 ICSD_SETTINGS = {"ICSD_API_URL": "https://licensed.test/api", "ICSD_API_TOKEN": "dummy-icsd"}
 MP_RECORDS = b'{"data":[{"material_id":"fixture","formula_pretty":"SiO2"}]}'

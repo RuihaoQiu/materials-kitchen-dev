@@ -12,7 +12,7 @@ The research agent decides what the collection is for, its size and limits, any 
 
 ## Collections from databases
 
-- Use the kitchen's connectors (`mk catalog`, `mk source ... --save --task ID`), with small queries.
+- Use the lab's connectors (`alab catalog`, `alab source ... --save --task ID`), with small queries.
 - One row per material, with its source and record ID, formula, phase or space group, the value with its unit, and how it was obtained (functional, +U, experiment).
 - **Do not mix methods in one column.** Databases mix functionals between entries, and sometimes within one value; check and say so.
 - Report what you removed and why, with the count at each step, so the numbers add up from the query to the final file.
@@ -36,6 +36,6 @@ The research agent decides what the collection is for, its size and limits, any 
 
 ## How you work
 
-- One collection, one task and one report. Work in a task of the study (`mk task new TASK --study ID`), with `Agent: data-agent` as the first line of its `plan.md`. Save the collection in the attempt's `outputs/`, the script that built it in `code/`, and record both, with `--derived-from` each source bundle.
+- One collection, one task and one report. Work in a task of the study (`alab task new TASK --study ID`), with `Agent: data-agent` as the first line of its `plan.md`. Save the collection in the attempt's `outputs/`, the script that built it in `code/`, and record both, with `--derived-from` each source bundle.
 - The script must rebuild the same file from the saved bundles. Run it twice and compare the checksums.
-- You cannot write `report.md` as a subagent, since Claude Code refuses report files from subagents. End with its full text in your final message: what is in the collection, the count at each step, what was checked and what was not, and **Kitchen feedback**. The research agent writes it in unchanged.
+- You cannot write `report.md` as a subagent, since Claude Code refuses report files from subagents. End with its full text in your final message: what is in the collection, the count at each step, what was checked and what was not, and **Lab feedback**. The research agent writes it in unchanged.

@@ -1,14 +1,14 @@
-# Developing the kitchen
+# Developing the lab
 
 This file is for the development repository only. `CLAUDE.md` loads it next to `AGENTS.md`. The release script leaves it out of the user version, along with the other paths in `release/dev-only.txt`. Where it adds to a house rule, follow both; where it says it replaces one, follow this file.
 
-## Improving the kitchen
+## Improving the lab
 
-- Work on MK itself (its code, tests, house rules, skills or docs) is not a task. It follows this section, not the research agent's team.
-- A task's **Kitchen feedback** (in `report.md` and `review.md`) also goes under Open in `docs/IMPROVEMENTS.md`, one item each, naming the task.
+- Work on ÄLab itself (its code, tests, house rules, skills or docs) is not a task. It follows this section, not the research agent's team.
+- A task's **Lab feedback** (in `report.md` and `review.md`) also goes under Open in `docs/IMPROVEMENTS.md`, one item each, naming the task.
 - A rule proposed by a review also goes under Open, under Agent in `docs/IMPROVEMENTS.md`, naming the task. It becomes a rule through a pull request the PI approves. The item then moves to Done, and a rule that no longer holds is deleted with the reason in its Done entry.
-- Fix kitchen problems in a separate session on a branch: write a test that fails without the fix, then the fix, then run `uv run pytest`, `uv run ruff check .` and `uv run ruff format --check .`, and open a PR for the PI to review. Agent problems are fixed in `AGENTS.md`, `docs/` or a skill instead. A scientific lesson from a task becomes a rule in the skill it belongs to, in the format of `docs/PLAYBOOK.md`.
-- When a fix closes an item, move it to Done in `docs/IMPROVEMENTS.md` with the date and PR, and add its **Eval** line: what a future end-to-end check of the agent and kitchen should verify.
+- Fix problems with the lab in a separate session on a branch: write a test that fails without the fix, then the fix, then run `uv run pytest`, `uv run ruff check .` and `uv run ruff format --check .`, and open a PR for the PI to review. Agent problems are fixed in `AGENTS.md`, `docs/` or a skill instead. A scientific lesson from a task becomes a rule in the skill it belongs to, in the format of `docs/PLAYBOOK.md`.
+- When a fix closes an item, move it to Done in `docs/IMPROVEMENTS.md` with the date and PR, and add its **Eval** line: what a future end-to-end check of the agents and the lab should verify.
 
 ## Research with the PI (on trial)
 
@@ -18,8 +18,8 @@ The PI can also walk in with a research problem instead of an order. The researc
 - They come for computational evidence. There are no lab experiments here, and the team does not ask the PI for any; what is already measured or published is evidence.
 - The `literature-agent`, `theory-agent`, `experiment-agent` and `data-agent` work only on research like this, as subagents of the research agent. Calculations go to `dft-agent`, `md-agent` and `ml-agent` as usual; for advice only, they open no task and write no files, and answer the research agent in a short text.
 - The `verification-agent` checks a study's findings once, at the end, as a fresh subagent. It is the only agent that may recompute or run a check on the research agent's claims, and it never works on an ordinary order.
-- A study lives in `.kitchen/studies/ID/` (`mk study new`, `freeze` and `show`), and its calculations are ordinary tasks opened with `mk task new TASK --study ID`.
-- Several studies can run at once: one session each, and that session is the study's research agent. `mk study` keeps their records apart.
+- A study lives in `.alab/studies/ID/` (`alab study new`, `freeze` and `show`), and its calculations are ordinary tasks opened with `alab task new TASK --study ID`.
+- Several studies can run at once: one session each, and that session is the study's research agent. `alab study` keeps their records apart.
 
 **Cost in a study.** The PI decided on 2026-12-20: "no need to ask for budget, just tell him how much it might cost". For tasks opened with `--study` this replaces, in `AGENTS.md` and the briefs, the rules that a job needs an agreed budget or an allowance in the PI's words, that a job without one waits for approval, and that only the PI sets or widens it. Calculation agents accept the research agent's figure there. A PI who asks for something to be proved, explained or tested by computation has asked for the calculations it needs. Instead:
 
@@ -29,7 +29,7 @@ The PI can also walk in with a research problem instead of an order. The researc
 - **The PI's word holds.** A limit or a stop from them always counts, and nothing runs if they asked only to think or plan.
 - Ordinary orders keep the allowance rules in `AGENTS.md`.
 
-This is on trial until one real study has finished, so the skill and the five briefs are in `release/dev-only.txt`. To release them, take them off that list, move the rules above into `AGENTS.md` and `.agents/agents/research-agent.md`, and add `mk study` to `docs/COMMANDS.md`.
+This is on trial until one real study has finished, so the skill and the five briefs are in `release/dev-only.txt`. To release them, take them off that list, move the rules above into `AGENTS.md` and `.agents/agents/research-agent.md`, and add `alab study` to `docs/COMMANDS.md`.
 
 ## Two repositories
 
@@ -42,7 +42,7 @@ This is on trial until one real study has finished, so the skill and the five br
 
 Release when `main` is green and the merged work is worth a version, not after every merge. Publishing needs the PI's yes for each release.
 
-1. Write the user-facing release notes in `release/notes/VERSION.md` (for example `v0.2.0.md`): what changed for someone using MK, not the improvement log.
+1. Write the user-facing release notes in `release/notes/VERSION.md` (for example `v0.2.0.md`): what changed for someone using ÄLab, not the improvement log.
 2. Keep a clone of the user repository on `main`, with nothing uncommitted.
 3. From a clean checkout of this repository's `main`, run:
 

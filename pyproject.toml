@@ -1,5 +1,5 @@
 [project]
-name = "materials-kitchen"
+name = "alab"
 version = "0.1.0"
 requires-python = ">=3.12"
 license = "MIT"
@@ -23,7 +23,7 @@ full = [
 ]
 
 [project.scripts]
-mk = "materials_kitchen.cli:main"
+alab = "alab.cli:main"
 
 [build-system]
 requires = ["uv_build>=0.10,<0.11"]
@@ -39,7 +39,7 @@ dev = [
 [tool.ruff]
 line-length = 100
 target-version = "py312"
-extend-exclude = [".kitchen", ".uv-cache"]
+extend-exclude = [".alab", ".kitchen", ".uv-cache"]
 
 [tool.ruff.lint]
 select = ["E", "F", "W", "I", "B", "UP"]

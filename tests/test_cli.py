@@ -1,4 +1,4 @@
-"""`mk` command contracts: exit codes, option checks, provenance safety and dispatch."""
+"""`alab` command contracts: exit codes, option checks, provenance safety and dispatch."""
 
 import argparse
 import json
@@ -10,8 +10,8 @@ from unittest.mock import patch
 
 import pytest
 
-from materials_kitchen import checks, cli, compute, engines, sources
-from materials_kitchen.paths import FIXTURES_DIR
+from alab import checks, cli, compute, engines, sources
+from alab.paths import FIXTURES_DIR
 
 SUBPROCESS_TIMEOUT_SECONDS = 30
 
@@ -30,7 +30,7 @@ def invoke_expecting_usage_error(capsys: pytest.CaptureFixture, *arguments: str)
 
 @pytest.fixture
 def quiet_check():
-    """Stub the slow and host-dependent parts of `mk check`."""
+    """Stub the slow and host-dependent parts of `alab check`."""
     with (
         patch.object(checks, "run_local_checks", return_value={"status": "passed"}),
         patch.object(engines, "inventory", return_value={}),
@@ -110,7 +110,7 @@ def test_failed_local_check_is_a_usage_error_not_a_pass(capsys) -> None:
 
 
 def test_model_plan_flags_reach_the_planner(capsys) -> None:
-    from materials_kitchen import models
+    from alab import models
 
     planned = {"weights_downloaded": False, "inference_performed": False}
     with patch.object(models, "plan", return_value=planned) as plan:
@@ -134,7 +134,7 @@ def test_missing_scientific_dependency_points_to_full_extra(capsys) -> None:
 
 
 def test_missing_internal_module_is_not_reported_as_missing_extra() -> None:
-    broken = ModuleNotFoundError("internal", name="materials_kitchen.absent")
+    broken = ModuleNotFoundError("internal", name="alab.absent")
     with patch.object(checks, "run_local_checks", side_effect=broken):
         with pytest.raises(ModuleNotFoundError):
             cli.main(["check"])
@@ -156,7 +156,7 @@ def test_installed_module_runs_file_commands_without_engines(
 ) -> None:
     command = [argument.format(storage=storage_root) for argument in arguments]
     result = subprocess.run(
-        [sys.executable, "-B", "-m", "materials_kitchen", *command],
+        [sys.executable, "-B", "-m", "alab", *command],
         cwd=storage_root,
         env=os.environ.copy(),
         capture_output=True,
@@ -169,7 +169,7 @@ def test_installed_module_runs_file_commands_without_engines(
 
 
 def test_every_command_says_what_it_does_in_the_help() -> None:
-    assert list(_unexplained(cli.build_parser(), "mk")) == []
+    assert list(_unexplained(cli.build_parser(), "alab")) == []
 
 
 def _unexplained(parser: argparse.ArgumentParser, path: str):

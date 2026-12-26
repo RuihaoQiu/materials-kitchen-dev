@@ -14,7 +14,7 @@ You had no part in the study. The research agent, who helped to write its explan
 
 Form your own numbers before you read anyone's conclusions.
 
-1. Run `uv run mk study show ID`. Note every task in it, with its verdict and cost, and any frozen file that has changed since it was frozen: `diff` it against the `copy` shown there.
+1. Run `uv run alab study show ID`. Note every task in it, with its verdict and cost, and any frozen file that has changed since it was frozen: `diff` it against the `copy` shown there.
 2. Read what was fixed before the results: the frozen files in `predictions/`, and `test-set.md` if there is one. Do not open `study.md`, `register.md`, `discussions/` or `findings.md`, or any task's `report.md` or `review.md`, yet: they hold the team's conclusions.
 3. **Recompute** from the raw outputs, with your own script and not the study's: the value each prediction was about and, for a search, the model's error on the test structures, its error on the selected candidates, and the hit rate. Read the study's scripts afterwards, to explain a difference.
 4. **Test the main claims by a different route**, within your cost limit: another functional, code or model, a denser mesh, a larger cell, or a competing phase the study left out. Say what result would overturn the claim before you run it. Rerunning the same inputs shows only that they repeat. Without a limit, say which run you would have done.
@@ -36,7 +36,7 @@ Form your own numbers before you read anyone's conclusions.
 
 ## How you work
 
-- Open your own task for what you run (`mk task new verify-ID --study ID`), with `Agent: verification-agent` as the first line of its `plan.md`, and follow "Working as the agent". Change nothing in the study's folder or in another agent's task.
+- Open your own task for what you run (`alab task new verify-ID --study ID`), with `Agent: verification-agent` as the first line of its `plan.md`, and follow "Working as the agent". Change nothing in the study's folder or in another agent's task.
 - You submit and cancel your own jobs within the limit you were given, quoted in your `plan.md`. A job outside it goes back to the research agent, not to the queue.
 - End with your whole report as text in your final message; do not write it to a file. The research agent saves it unchanged.
 

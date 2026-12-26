@@ -6,9 +6,9 @@ from pathlib import Path
 from unittest.mock import patch
 
 import pytest
-from test_cooking import TASK, FakeCluster, kitchen, submit  # noqa: F401 (kitchen is a fixture)
+from test_runs import TASK, FakeCluster, lab, submit  # noqa: F401 (lab is a fixture)
 
-from materials_kitchen import cli, compute, cooking, storage, tasks
+from alab import cli, compute, runs, storage, tasks
 
 # The tail of a real LSF job report (si-lattice-pbe attempt 3), as written to %J.out.
 LSF_REPORT = """Successfully completed.
@@ -35,7 +35,7 @@ class ReportingCluster(FakeCluster):
 
 def collect(root: Path, *names: str) -> None:
     with patch.object(compute.subprocess, "run", side_effect=ReportingCluster()):
-        cooking.collect(root, TASK, 1, list(names))
+        runs.collect(root, TASK, 1, list(names))
 
 
 def usage_entries(root: Path) -> list[dict]:
@@ -45,9 +45,9 @@ def usage_entries(root: Path) -> list[dict]:
 # Resource use, read from the scheduler's own job report
 
 
-def test_collecting_the_job_report_records_what_the_job_used(kitchen) -> None:  # noqa: F811
-    root, _ = kitchen
-    submit(kitchen)  # 24 cores for 2 h: 48 core-hours requested
+def test_collecting_the_job_report_records_what_the_job_used(lab) -> None:  # noqa: F811
+    root, _ = lab
+    submit(lab)  # 24 cores for 2 h: 48 core-hours requested
     collect(root, "vasp/4242.out")
     used = usage_entries(root)[0]["result"]
     assert (used["run_seconds"], used["core_hours_used"], used["core_hours_requested"]) == (
@@ -57,17 +57,17 @@ def test_collecting_the_job_report_records_what_the_job_used(kitchen) -> None:  
     )
 
 
-def test_usage_keeps_cpu_time_and_peak_memory(kitchen) -> None:  # noqa: F811
-    root, _ = kitchen
-    submit(kitchen)
+def test_usage_keeps_cpu_time_and_peak_memory(lab) -> None:  # noqa: F811
+    root, _ = lab
+    submit(lab)
     collect(root, "vasp/4242.out")
     used = usage_entries(root)[0]["result"]
     assert (used["cpu_seconds"], used["max_memory"]) == (94.0, "42 MB")
 
 
-def test_collecting_other_files_records_no_usage(kitchen) -> None:  # noqa: F811
-    root, _ = kitchen
-    submit(kitchen)
+def test_collecting_other_files_records_no_usage(lab) -> None:  # noqa: F811
+    root, _ = lab
+    submit(lab)
     collect(root, "vasp/OUTCAR")
     assert usage_entries(root) == []
 
@@ -122,9 +122,9 @@ def test_outcome_needs_a_verdict_and_a_note(root: Path, capsys, arguments: tuple
     assert stopped.value.code == cli.USAGE_ERROR
 
 
-def test_task_summary_shows_each_attempts_usage(kitchen, capsys) -> None:  # noqa: F811
-    root, _ = kitchen
-    submit(kitchen)
+def test_task_summary_shows_each_attempts_usage(lab, capsys) -> None:  # noqa: F811
+    root, _ = lab
+    submit(lab)
     collect(root, "vasp/4242.out")
     attempt = tasks.summary(root, TASK)["attempts"][0]
     assert attempt["usage"]["core_hours_used"] == 0.1
@@ -155,33 +155,33 @@ class MissingFileCluster(ReportingCluster):
         return super().__call__(argv, **kwargs)
 
 
-def test_an_empty_job_report_asks_to_collect_it_again(kitchen) -> None:  # noqa: F811
-    root, _ = kitchen
-    submit(kitchen)
+def test_an_empty_job_report_asks_to_collect_it_again(lab) -> None:  # noqa: F811
+    root, _ = lab
+    submit(lab)
     with patch.object(compute.subprocess, "run", side_effect=LateReportCluster()):
-        result = cooking.collect(root, TASK, 1, ["vasp/4242.out"])
+        result = runs.collect(root, TASK, 1, ["vasp/4242.out"])
     assert any("collect it again" in warning for warning in result["warnings"])
 
 
-def test_a_missing_file_does_not_stop_the_job_report_being_registered(kitchen) -> None:  # noqa: F811
-    root, _ = kitchen
-    submit(kitchen)
+def test_a_missing_file_does_not_stop_the_job_report_being_registered(lab) -> None:  # noqa: F811
+    root, _ = lab
+    submit(lab)
     with patch.object(compute.subprocess, "run", side_effect=MissingFileCluster("vasp/CONTCAR")):
-        cooking.collect(root, TASK, 1, ["vasp/CONTCAR", "vasp/4242.out"])
+        runs.collect(root, TASK, 1, ["vasp/CONTCAR", "vasp/4242.out"])
     assert usage_entries(root)[0]["result"]["core_hours_used"] == 0.1
 
 
-def test_collect_lists_the_files_it_could_not_find(kitchen) -> None:  # noqa: F811
-    root, _ = kitchen
-    submit(kitchen)
+def test_collect_lists_the_files_it_could_not_find(lab) -> None:  # noqa: F811
+    root, _ = lab
+    submit(lab)
     with patch.object(compute.subprocess, "run", side_effect=MissingFileCluster("vasp/CONTCAR")):
-        result = cooking.collect(root, TASK, 1, ["vasp/CONTCAR", "vasp/OUTCAR"])
+        result = runs.collect(root, TASK, 1, ["vasp/CONTCAR", "vasp/OUTCAR"])
     assert (result["missing"], len(result["collected"])) == (["vasp/CONTCAR"], 1)
 
 
-def test_collect_refuses_when_no_named_file_exists(kitchen) -> None:  # noqa: F811
-    root, _ = kitchen
-    submit(kitchen)
+def test_collect_refuses_when_no_named_file_exists(lab) -> None:  # noqa: F811
+    root, _ = lab
+    submit(lab)
     with patch.object(compute.subprocess, "run", side_effect=MissingFileCluster("vasp/CONTCAR")):
         with pytest.raises(ValueError, match="vasp/CONTCAR"):
-            cooking.collect(root, TASK, 1, ["vasp/CONTCAR"])
+            runs.collect(root, TASK, 1, ["vasp/CONTCAR"])

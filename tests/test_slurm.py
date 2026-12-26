@@ -6,9 +6,9 @@ from pathlib import Path
 from unittest.mock import patch
 
 import pytest
-from test_cooking import TASK, FakeCluster, kitchen  # noqa: F401 (kitchen is a fixture)
+from test_runs import TASK, FakeCluster, lab  # noqa: F401 (lab is a fixture)
 
-from materials_kitchen import compute, cooking, slurm, task_view, tasks
+from alab import compute, runs, slurm, task_view, tasks
 
 SLURM_JOB = "77"
 RUN_DIR = f"/work/fixture/mk/runs/{TASK}/attempt-1"
@@ -17,9 +17,9 @@ SINFO = """cpu*|up|2-00:00:00|64|2|0/128/0/128
 cpu*|up|2-00:00:00|64|2|100/28/0/128
 gpu|up|12:00:00|32|1|32/0/0/32
 debug|down|30:00|8|1|0/8/0/8
-MK-IDLE
+ALAB-IDLE
 cpu*|2
-MK-PENDING
+ALAB-PENDING
 cpu
 cpu,gpu
 """
@@ -57,9 +57,9 @@ STANDARD = "#SBATCH --partition=cpu\n#SBATCH -n 8\n#SBATCH --time=1:00:00\n"
 
 
 @pytest.fixture
-def on_slurm(kitchen):  # noqa: F811
+def on_slurm(lab):  # noqa: F811
     os.environ["MATERIALS_SCHEDULER"] = "slurm"
-    return kitchen
+    return lab
 
 
 def run(cluster: SlurmCluster, action, *args):
@@ -71,7 +71,7 @@ def submit(on_slurm, cluster: SlurmCluster | None = None) -> SlurmCluster:
     root, inputs = on_slurm
     cluster = cluster or SlurmCluster()
     script = slurm_script(inputs, STANDARD)
-    run(cluster, cooking.submit, root, TASK, 1, script, "potpaw_PBE")
+    run(cluster, runs.submit, root, TASK, 1, script, "potpaw_PBE")
     return cluster
 
 
@@ -116,32 +116,32 @@ def test_submit_runs_sbatch_in_the_run_folder_and_keeps_the_job_id(on_slurm) -> 
 def test_status_reads_the_state_and_run_time_from_sacct(on_slurm) -> None:
     submit(on_slurm)
     cluster = SlurmCluster(state="CANCELLED by 1000", elapsed="345")
-    checked = run(cluster, cooking.status, on_slurm[0], TASK, 1)
+    checked = run(cluster, runs.status, on_slurm[0], TASK, 1)
     assert (checked["state"], checked["run_seconds"]) == ("CANCELLED", 345)
 
 
 def test_cancel_runs_scancel_on_the_recorded_job(on_slurm) -> None:
     submit(on_slurm)
     cluster = SlurmCluster()
-    run(cluster, cooking.cancel, on_slurm[0], TASK, 1)
+    run(cluster, runs.cancel, on_slurm[0], TASK, 1)
     assert cluster.remote_lines() == [f"scancel {SLURM_JOB}"]
 
 
 def test_collect_records_what_an_ended_job_used(on_slurm) -> None:
     submit(on_slurm)
-    result = run(SlurmCluster("COMPLETED", "1800"), cooking.collect, on_slurm[0], TASK, 1, ["x"])
+    result = run(SlurmCluster("COMPLETED", "1800"), runs.collect, on_slurm[0], TASK, 1, ["x"])
     used = result["usage"]
     assert (used["run_seconds"], used["core_hours_used"]) == (1800.0, 4.0)
 
 
 def test_collect_records_no_use_while_the_job_runs(on_slurm) -> None:
     submit(on_slurm)
-    result = run(SlurmCluster("RUNNING"), cooking.collect, on_slurm[0], TASK, 1, ["x"])
+    result = run(SlurmCluster("RUNNING"), runs.collect, on_slurm[0], TASK, 1, ["x"])
     assert ("usage" not in result, len(result["warnings"])) == (True, 1)
 
 
 def test_partitions_add_up_their_node_groups(on_slurm) -> None:
-    rows = {row["queue"]: row for row in run(SlurmCluster(), cooking.queues)}
+    rows = {row["queue"]: row for row in run(SlurmCluster(), runs.queues)}
     cpu = rows["cpu"]
     shown = (cpu["nodes"], cpu["free_cores"], cpu["idle_nodes"], cpu["pending_jobs"])
     assert (sorted(rows), shown, cpu["run_limit_hours"]) == (["cpu", "gpu"], (4, 156, 2, 2), 48.0)
@@ -150,13 +150,13 @@ def test_partitions_add_up_their_node_groups(on_slurm) -> None:
 def test_preview_reads_a_slurm_script_next_to_its_partition(on_slurm) -> None:
     root, inputs = on_slurm
     script = slurm_script(inputs, STANDARD)
-    preview = run(SlurmCluster(), cooking.preview, root, TASK, 1, script)
+    preview = run(SlurmCluster(), runs.preview, root, TASK, 1, script)
     assert (preview["cores"], preview["queue_now"]["free_cores"]) == (8, 156)
 
 
 def test_a_slurm_job_that_failed_is_listed_as_a_problem(on_slurm) -> None:
     submit(on_slurm)
-    run(SlurmCluster("FAILED"), cooking.status, on_slurm[0], TASK, 1)
+    run(SlurmCluster("FAILED"), runs.status, on_slurm[0], TASK, 1)
     problems = task_view.view(on_slurm[0], TASK)["problems"]
     assert [problem["text"] for problem in problems] == [
         f"Job {SLURM_JOB} ended with FAILED: it failed, was killed or ran out of time."

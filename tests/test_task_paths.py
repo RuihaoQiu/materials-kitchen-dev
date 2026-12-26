@@ -6,20 +6,20 @@ from pathlib import Path
 from unittest.mock import patch
 
 import pytest
-from test_cooking import TASK, FakeCluster, job_script, kitchen  # noqa: F401 (kitchen is a fixture)
+from test_runs import TASK, FakeCluster, job_script, lab  # noqa: F401 (lab is a fixture)
 
-from materials_kitchen import attempts, cli, compute, tasks
+from alab import attempts, cli, compute, tasks
 
 SCRIPT = "attempts/1/inputs/vasp/job.lsf"
 
 
 @pytest.fixture
-def two_attempts(kitchen, monkeypatch: pytest.MonkeyPatch, tmp_path_factory) -> Path:  # noqa: F811
+def two_attempts(lab, monkeypatch: pytest.MonkeyPatch, tmp_path_factory) -> Path:  # noqa: F811
     """Attempt 1 asks for 1 hour, its rerun attempt 2 for 3; the shell is outside the task."""
-    root, inputs = kitchen
+    root, inputs = lab
     os.environ["MATERIALS_STORAGE_ROOT"] = str(root)
     job_script(inputs, wall="1:00")
-    attempts.recook(root, TASK, change="longer wall time", reason="fixture")
+    attempts.rerun(root, TASK, change="longer wall time", reason="fixture")
     job_script(tasks.attempt_folder(root, TASK, 2) / "inputs" / "vasp", wall="3:00")
     monkeypatch.chdir(tmp_path_factory.mktemp("elsewhere"))
     return root

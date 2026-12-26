@@ -7,7 +7,7 @@ from pathlib import Path
 
 import pytest
 
-from materials_kitchen.paths import PROJECT_ROOT
+from alab.paths import PROJECT_ROOT
 
 ase_build = pytest.importorskip("ase.build")
 ase_io = pytest.importorskip("ase.io")

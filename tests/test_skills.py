@@ -11,7 +11,7 @@ from pathlib import Path
 import pytest
 from test_playbook import playbook_rules
 
-from materials_kitchen.paths import PROJECT_ROOT
+from alab.paths import PROJECT_ROOT
 
 SKILLS = PROJECT_ROOT / ".agents" / "skills"
 SKILL_DATA = Path(__file__).parent / "data" / "skills"
@@ -156,8 +156,8 @@ def test_ase_skill_commands_find_the_facts_in_real_logs(ase_outputs: str, expect
 @pytest.fixture(scope="module")
 def record_check_outputs(tmp_path_factory: pytest.TempPathFactory) -> str:
     """A task with one file as recorded, one edited after recording and one never recorded."""
-    kitchen = tmp_path_factory.mktemp("storage") / ".kitchen"
-    inputs = kitchen / "tasks" / "demo" / "attempts" / "1" / "inputs"
+    lab = tmp_path_factory.mktemp("storage") / ".alab"
+    inputs = lab / "tasks" / "demo" / "attempts" / "1" / "inputs"
     inputs.mkdir(parents=True)
     recorded = {"INCAR": b"ENCUT = 520\n", "KPOINTS": b"Gamma\n"}
     for name, content in recorded.items():
@@ -169,10 +169,10 @@ def record_check_outputs(tmp_path_factory: pytest.TempPathFactory) -> str:
             for name, content in recorded.items()
         ],
     }
-    (kitchen / "tasks" / "demo" / "ledger.jsonl").write_text(json.dumps(entry) + "\n")
+    (lab / "tasks" / "demo" / "ledger.jsonl").write_text(json.dumps(entry) + "\n")
     (inputs / "KPOINTS").write_bytes(b"Monkhorst-Pack\n")
     (inputs / "POSCAR").write_bytes(b"Si\n")
-    names = {".kitchen": kitchen, " TASK ": " demo ", ".agents/skills": SKILLS}
+    names = {".alab": lab, " TASK ": " demo ", ".agents/skills": SKILLS}
     return run_skill_commands("task-review", names)
 
 

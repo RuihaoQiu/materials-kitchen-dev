@@ -1,6 +1,6 @@
 ---
 name: general-property-units
-description: Check and convert energy, force, stress, and pressure units in Materials Kitchen inputs and results, especially when comparing VASP, ASE, and machine-learning potential outputs.
+description: Check and convert energy, force, stress, and pressure units in ÄLab inputs and results, especially when comparing VASP, ASE, and machine-learning potential outputs.
 ---
 
 # Atomistic property units

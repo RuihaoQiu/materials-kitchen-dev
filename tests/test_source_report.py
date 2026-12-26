@@ -9,7 +9,7 @@ from unittest.mock import patch
 
 import pytest
 
-from materials_kitchen import pinned, source_report, sources, storage
+from alab import pinned, source_report, sources, storage
 
 CIF = (
     b"data_fixture\n_cell_length_a 5\n_cell_length_b 5\n_cell_length_c 5\n"

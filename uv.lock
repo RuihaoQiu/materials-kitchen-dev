@@ -14,6 +14,54 @@ resolution-markers = [
 ]
 
 [[package]]
+name = "alab"
+version = "0.1.0"
+source = { editable = "." }
+dependencies = [
+    { name = "requests" },
+]
+
+[package.optional-dependencies]
+full = [
+    { name = "ase" },
+    { name = "h5py" },
+    { name = "matplotlib" },
+    { name = "pandas" },
+    { name = "pyarrow" },
+    { name = "pymatgen" },
+    { name = "scikit-learn" },
+    { name = "spglib" },
+]
+
+[package.dev-dependencies]
+dev = [
+    { name = "pytest" },
+    { name = "pytest-socket" },
+    { name = "ruff" },
+]
+
+[package.metadata]
+requires-dist = [
+    { name = "ase", marker = "extra == 'full'", specifier = ">=3.26,<4" },
+    { name = "h5py", marker = "extra == 'full'", specifier = ">=3.12,<4" },
+    { name = "matplotlib", marker = "extra == 'full'", specifier = ">=3.9,<4" },
+    { name = "pandas", marker = "extra == 'full'", specifier = ">=2.2,<4" },
+    { name = "pyarrow", marker = "extra == 'full'", specifier = ">=19,<25" },
+    { name = "pymatgen", marker = "extra == 'full'", specifier = ">=2025,<2027" },
+    { name = "requests", specifier = ">=2.32,<3" },
+    { name = "scikit-learn", marker = "extra == 'full'", specifier = ">=1.6,<2" },
+    { name = "spglib", marker = "extra == 'full'", specifier = ">=2.6,<3" },
+]
+provides-extras = ["full"]
+
+[package.metadata.requires-dev]
+dev = [
+    { name = "pytest", specifier = ">=8" },
+    { name = "pytest-socket", specifier = ">=0.7" },
+    { name = "ruff", specifier = ">=0.8" },
+]
+
+[[package]]
 name = "ase"
 version = "3.30.0"
 source = { registry = "https://pypi.org/simple" }
@@ -637,54 +685,6 @@ wheels = [
     { url = "https://files.pythonhosted.org/packages/a1/f7/50057e31bb5a5bbf3f9cd938dcfdef84b09f99d20399385344d1da1562a5/lxml-6.2.1-cp315-cp315t-win32.whl", hash = "sha256:eccf9096415ed2994bd0cca51e05e1d355ef800a716b500f9dfcd593dcc8cdd5", size = 3968158, upload-time = "2026-11-30T04:39:32.652Z" },
     { url = "https://files.pythonhosted.org/packages/4b/83/5cbd8815d5d57d7fdffe738309a15d7e20c21c19f8178bb257fb78dac774/lxml-6.2.1-cp315-cp315t-win_amd64.whl", hash = "sha256:60a0ad8056e931123cfac1852f31dd03f662984b978806f8265b89452d7d315b", size = 4466203, upload-time = "2026-11-30T04:39:34.769Z" },
     { url = "https://files.pythonhosted.org/packages/98/c1/e3d231bab7df4a259eab37b9243ab09d2ab56b1631a5fb5701f22fac33c3/lxml-6.2.1-cp315-cp315t-win_arm64.whl", hash = "sha256:5401478a4870d0542b5180a4474557b21ad515ec7fc63aa2cee8d6a346ce2dd3", size = 3976588, upload-time = "2026-11-30T04:39:36.834Z" },
-]
-
-[[package]]
-name = "materials-kitchen"
-version = "0.1.0"
-source = { editable = "." }
-dependencies = [
-    { name = "requests" },
-]
-
-[package.optional-dependencies]
-full = [
-    { name = "ase" },
-    { name = "h5py" },
-    { name = "matplotlib" },
-    { name = "pandas" },
-    { name = "pyarrow" },
-    { name = "pymatgen" },
-    { name = "scikit-learn" },
-    { name = "spglib" },
-]
-
-[package.dev-dependencies]
-dev = [
-    { name = "pytest" },
-    { name = "pytest-socket" },
-    { name = "ruff" },
-]
-
-[package.metadata]
-requires-dist = [
-    { name = "ase", marker = "extra == 'full'", specifier = ">=3.26,<4" },
-    { name = "h5py", marker = "extra == 'full'", specifier = ">=3.12,<4" },
-    { name = "matplotlib", marker = "extra == 'full'", specifier = ">=3.9,<4" },
-    { name = "pandas", marker = "extra == 'full'", specifier = ">=2.2,<4" },
-    { name = "pyarrow", marker = "extra == 'full'", specifier = ">=19,<25" },
-    { name = "pymatgen", marker = "extra == 'full'", specifier = ">=2025,<2027" },
-    { name = "requests", specifier = ">=2.32,<3" },
-    { name = "scikit-learn", marker = "extra == 'full'", specifier = ">=1.6,<2" },
-    { name = "spglib", marker = "extra == 'full'", specifier = ">=2.6,<3" },
-]
-provides-extras = ["full"]
-
-[package.metadata.requires-dev]
-dev = [
-    { name = "pytest", specifier = ">=8" },
-    { name = "pytest-socket", specifier = ">=0.7" },
-    { name = "ruff", specifier = ">=0.8" },
 ]
 
 [[package]]

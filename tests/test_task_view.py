@@ -4,7 +4,7 @@ from pathlib import Path
 
 import pytest
 
-from materials_kitchen import attempts, cli, storage, task_view, tasks
+from alab import attempts, cli, storage, task_view, tasks
 
 TASK = "view-fixture"
 USAGE = {"core_hours_used": 0.309, "core_hours_requested": 1.33, "run_seconds": 139.0}
@@ -74,15 +74,15 @@ def test_a_judged_task_with_a_report_is_finished(root: Path) -> None:
     assert stage(root) == "finished"
 
 
-def test_a_recook_after_a_report_puts_the_task_back_to_work(root: Path) -> None:
+def test_a_rerun_after_a_report_puts_the_task_back_to_work(root: Path) -> None:
     attempts.record_outcome(root, TASK, 1, "failed", "mesh not converged")
     (tasks.task_folder(root, TASK) / "report.md").write_text("# Report\n\nfirst result\n")
-    attempts.recook(root, TASK, change="denser mesh", reason="not converged")
+    attempts.rerun(root, TASK, change="denser mesh", reason="not converged")
     assert stage(root) == "planning"
 
 
 def test_core_hours_add_up_over_attempts(root: Path) -> None:
-    attempts.recook(root, TASK, change="denser mesh", reason="not converged")
+    attempts.rerun(root, TASK, change="denser mesh", reason="not converged")
     for number in (1, 2):
         tasks.record(root, TASK, number, "usage", result=USAGE)
     assert task_view.view(root, TASK)["core_hours_used"] == 0.618
@@ -90,14 +90,14 @@ def test_core_hours_add_up_over_attempts(root: Path) -> None:
 
 def test_a_failed_attempt_is_listed_as_a_problem_and_marked_followed_up(root: Path) -> None:
     attempts.record_outcome(root, TASK, 1, "failed", "mesh not converged")
-    attempts.recook(root, TASK, change="denser mesh", reason="not converged")
+    attempts.rerun(root, TASK, change="denser mesh", reason="not converged")
     problems = task_view.view(root, TASK)["problems"]
     assert problems == [{"attempt": 1, "text": "mesh not converged", "followed_up": True}]
 
 
-def test_a_recook_names_the_source_its_inputs_came_from(root: Path) -> None:
+def test_a_rerun_names_the_source_its_inputs_came_from(root: Path) -> None:
     tasks.record(root, TASK, 1, "source", arguments={"source": "mp", "identifier": "mp-134"})
-    attempts.recook(root, TASK, change="denser mesh", reason="not converged")
+    attempts.rerun(root, TASK, change="denser mesh", reason="not converged")
     sources = task_view.view(root, TASK)["attempts"][1]["sources"]
     assert [(s["source"], s["identifier"], s["attempt"]) for s in sources] == [("mp", "mp-134", 1)]
 

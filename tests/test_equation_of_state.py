@@ -8,7 +8,7 @@ from pathlib import Path
 import numpy as np
 import pytest
 
-from materials_kitchen.paths import PROJECT_ROOT
+from alab.paths import PROJECT_ROOT
 
 ase_eos = pytest.importorskip("ase.eos")
 

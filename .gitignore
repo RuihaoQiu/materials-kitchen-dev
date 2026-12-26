@@ -1,5 +1,6 @@
 .venv/
 .uv-cache/
+.alab/
 .kitchen/
 __pycache__/
 *.pyc

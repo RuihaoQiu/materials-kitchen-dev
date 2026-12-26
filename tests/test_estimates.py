@@ -7,10 +7,10 @@ from pathlib import Path
 from unittest.mock import patch
 
 import pytest
-from test_cooking import TASK, FakeCluster, job_script, kitchen, submit  # noqa: F401
 from test_job_state import QueueCluster, status, submitted  # noqa: F401
+from test_runs import TASK, FakeCluster, job_script, lab, submit  # noqa: F401
 
-from materials_kitchen import cli, compute, cooking, estimates, storage, task_view, tasks
+from alab import cli, compute, estimates, runs, storage, task_view, tasks
 
 COUNT_RUNS = "grep -rch --include=OUTCAR 'General timing' vasp"
 
@@ -38,10 +38,10 @@ def attempt_view(root: Path) -> dict:
     return task_view.view(root, TASK)["attempts"][0]
 
 
-def preview(kitchen, **options) -> dict:  # noqa: F811
-    root, inputs = kitchen
+def preview(lab, **options) -> dict:  # noqa: F811
+    root, inputs = lab
     with patch.object(compute.subprocess, "run", side_effect=FakeCluster()):
-        return cooking.preview(root, TASK, 1, job_script(inputs, **options))
+        return runs.preview(root, TASK, 1, job_script(inputs, **options))
 
 
 def test_an_estimate_is_kept_with_its_basis_and_expected_result(storage_root, capsys) -> None:
@@ -57,15 +57,15 @@ def test_an_estimate_is_kept_with_its_basis_and_expected_result(storage_root, ca
     "wrong",
     [{"minutes": 0}, {"basis": " "}, {"expect": ""}, {"steps": 13}, {"progress": COUNT_RUNS}],
 )
-def test_an_incomplete_estimate_is_refused(kitchen, wrong: dict) -> None:  # noqa: F811
+def test_an_incomplete_estimate_is_refused(lab, wrong: dict) -> None:  # noqa: F811
     with pytest.raises(ValueError):
-        estimate(kitchen[0], **wrong)
+        estimate(lab[0], **wrong)
 
 
 @pytest.mark.parametrize("command", ["rm -r vasp", "cat /etc/passwd", "grep -c x ../other/OUTCAR"])
-def test_a_progress_command_may_only_read_the_run_folder(kitchen, command: str) -> None:  # noqa: F811
+def test_a_progress_command_may_only_read_the_run_folder(lab, command: str) -> None:  # noqa: F811
     with pytest.raises(ValueError):
-        estimate(kitchen[0], steps=13, progress=command)
+        estimate(lab[0], steps=13, progress=command)
 
 
 def test_progress_adds_up_the_count_of_every_file(submitted) -> None:  # noqa: F811
@@ -128,22 +128,22 @@ def test_a_failed_scheduler_read_keeps_the_last_known_state(submitted) -> None: 
     assert attempt_view(submitted)["status"]["state"] == "RUN"
 
 
-def test_a_preview_keeps_the_queues_it_saw(kitchen) -> None:  # noqa: F811
-    preview(kitchen)
-    seen = attempt_view(kitchen[0])["preview"]
+def test_a_preview_keeps_the_queues_it_saw(lab) -> None:  # noqa: F811
+    preview(lab)
+    seen = attempt_view(lab[0])["preview"]
     assert [(row["queue"], row["free_cores"]) for row in seen["queues"]] == [
         ("v3-64", 4148),
         ("short", 40),
     ]
 
 
-def test_a_preview_without_an_estimate_says_so(kitchen) -> None:  # noqa: F811
-    assert any("estimate" in warning for warning in preview(kitchen)["warnings"])
+def test_a_preview_without_an_estimate_says_so(lab) -> None:  # noqa: F811
+    assert any("estimate" in warning for warning in preview(lab)["warnings"])
 
 
-def test_a_preview_warns_when_the_job_may_outlast_its_wall_time(kitchen) -> None:  # noqa: F811
-    estimate(kitchen[0], minutes=100000)
-    assert any("wall time is under" in warning for warning in preview(kitchen)["warnings"])
+def test_a_preview_warns_when_the_job_may_outlast_its_wall_time(lab) -> None:  # noqa: F811
+    estimate(lab[0], minutes=100000)
+    assert any("wall time is under" in warning for warning in preview(lab)["warnings"])
 
 
 def test_a_record_is_replaced_whole(tmp_path: Path) -> None:

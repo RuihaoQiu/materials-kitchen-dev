@@ -36,7 +36,7 @@ For ISIF 3, 4 or 7 the cell changes, so read section 4 on Pulay stress.
 
 - At fixed ENCUT, the number of plane waves is set for the starting cell. As the volume changes, this causes an artificial stress (Pulay stress), usually making the cell too small.
 - For volume changes, the ISIF documentation recommends `ENCUT = 1.3 × max(ENMAX)` over the POTCARs, with `PREC = High`. A higher ENCUT reduces the Pulay stress further.
-- A restart resets the basis to the current cell. Restarting from CONTCAR with the same settings (a new attempt) therefore shows whether the volume still moves. Plan one restart, and compare the volumes. In MK the restart is `mk attempt new TASK --change ... --reason ... --use vasp/POSCAR=vasp/CONTCAR` after collecting the CONTCAR.
+- A restart resets the basis to the current cell. Restarting from CONTCAR with the same settings (a new attempt) therefore shows whether the volume still moves. Plan one restart, and compare the volumes. In ÄLab the restart is `alab attempt new TASK --change ... --reason ... --use vasp/POSCAR=vasp/CONTCAR` after collecting the CONTCAR.
 
 ## 5. Electronic occupation: ISMEAR and SIGMA
 
@@ -71,7 +71,7 @@ State numbers for each. Check them afterwards with the `vasp-outcar` skill:
 - [ ] Selective-dynamics flags, if any, survived every file conversion, and fix the atoms you meant.
 - [ ] Each setting has a row in `decisions.md`, with evidence or marked "unverified".
 - [ ] `plan.md` has acceptance criteria with numbers, and plans the restart if the cell can change.
-- [ ] Every file you wrote is recorded with `mk attempt record`.
+- [ ] Every file you wrote is recorded with `alab attempt record`.
 - [ ] `report.md` says what was checked and what was not.
 
 [VASP wiki: ISIF](https://www.vasp.at/wiki/index.php/ISIF) · [IBRION](https://www.vasp.at/wiki/index.php/IBRION) · [EDIFFG](https://www.vasp.at/wiki/index.php/EDIFFG) · [ISMEAR](https://www.vasp.at/wiki/index.php/ISMEAR) · [Pulay stress](https://www.vasp.at/wiki/index.php/Pulay_stress)

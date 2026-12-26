@@ -6,7 +6,7 @@ from pathlib import Path
 
 import pytest
 
-from materials_kitchen import attempts, cli, storage, task_view, tasks
+from alab import attempts, cli, storage, task_view, tasks
 
 TASK = "result-fixture"
 RESULT = {

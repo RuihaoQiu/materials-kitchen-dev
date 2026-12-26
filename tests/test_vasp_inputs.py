@@ -4,7 +4,7 @@ from pathlib import Path
 
 import pytest
 
-from materials_kitchen import vasp_inputs
+from alab import vasp_inputs
 
 POSCAR = """GaAs
 1.0

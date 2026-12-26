@@ -4,7 +4,7 @@ from unittest.mock import patch
 
 import pytest
 
-from materials_kitchen import config
+from alab import config
 
 
 @pytest.fixture

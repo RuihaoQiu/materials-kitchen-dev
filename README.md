@@ -6,9 +6,9 @@
 
 **A computational materials lab staffed by AI agents. You are the PI.**
 
-**[User version](https://github.com/RuihaoQiu/materials-kitchen)** · **[Website](https://ruihaoqiu.github.io/materials-kitchen-dev/)** · [Interactive map](https://ruihaoqiu.github.io/materials-kitchen-dev/kitchen-concept.html) · [Concepts](docs/CONCEPTS.md) · [Benchmark record](docs/evals/vaspbench-v0.md) · [Improvement log](docs/IMPROVEMENTS.md)
+**[User version](https://github.com/RuihaoQiu/materials-kitchen)** · **[Website](https://ruihaoqiu.github.io/materials-kitchen-dev/)** · [Interactive map](https://ruihaoqiu.github.io/materials-kitchen-dev/lab-map.html) · [Concepts](docs/CONCEPTS.md) · [Benchmark record](docs/evals/vaspbench-v0.md) · [Improvement log](docs/IMPROVEMENTS.md)
 
-Bring a claim to prove, a result to explain or an open problem. A team of AI agents works on it with you: it reads, argues, runs DFT, molecular dynamics and machine-learning-potential calculations on your cluster, and checks every result against the outputs. The evidence is computational; there are no lab experiments here. Materials Kitchen (MK) is the toolkit they share: it fetches, prepares, submits and records, and never makes a scientific choice. You steer the work, judge the results and merge every change.
+Bring a claim to prove, a result to explain or an open problem. A team of AI agents works on it with you: it reads, argues, runs DFT, molecular dynamics and machine-learning-potential calculations on your cluster, and checks every result against the outputs. The evidence is computational; there are no lab experiments here. The lab's tools, the `alab` command, are what they share: it fetches, prepares, submits and records, and never makes a scientific choice. You steer the work, judge the results and merge every change.
 
 ![The team at work with you: you bring a claim, the lead picks the next move, the experts give their views, the claim becomes a test, the ML and DFT agents compute, you see the evidence, the verification agent checks, and you give the verdict](docs/images/team.svg)
 
@@ -26,8 +26,8 @@ Bring a claim to prove, a result to explain or an open problem. A team of AI age
 | **Experiment agent** (on trial) | For studies | Reads published experiments, and says which computed quantity can fairly be compared with a measurement |
 | **Data agent** (on trial) | For studies | Builds test sets and candidate pools from the databases, with a source for every row |
 | **Verification agent** (on trial) | For studies | Checks the findings once, independently, from the raw outputs |
-| **Kitchen** | The `mk` tool | Fetches, prepares, submits and records. Decides nothing scientific |
-| **Builder** | An AI session working on MK itself | Reads what went wrong and proposes the fix as a pull request |
+| **Tools** | The `alab` command | Fetches, prepares, submits and records. Decides nothing scientific |
+| **Builder** | An AI session working on ÄLab itself | Reads what went wrong and proposes the fix as a pull request |
 
 You talk to the research agent as you would to a colleague. A quick question gets an answer with sources. A calculation you have already decided on is run as an order, within a compute allowance you set. A claim, a result or an open problem becomes a **study** (on trial), which the team works on with you.
 
@@ -50,13 +50,13 @@ No real study has been run yet. Everything below comes from ordinary orders.
 
 <img src="docs/images/live-steps.svg" width="560" alt="How a task runs: plan, structure, input, resources, run, results, analysis">
 
-This animation is drawn with the recorded numbers of a real task, the lattice constant and bulk modulus of aluminium. While the agents work, `uv run mk watch` shows the same seven steps for every task on a [live page](docs/COMMANDS.md#watch-a-task) in your browser.
+This animation is drawn with the recorded numbers of a real task, the lattice constant and bulk modulus of aluminium. While the agents work, `uv run alab watch` shows the same seven steps for every task on a [live page](docs/COMMANDS.md#watch-a-task) in your browser.
 
 ## The improvement loop
 
 [![The improvement loop: propose, run, record, review, fix, merge](docs/images/improvement-loop.png)](https://ruihaoqiu.github.io/materials-kitchen-dev/#loop)
 
-A builder AI proposes test cases with their checks written first. The agents run them, MK records every step, and the research agent reviews each result against the outputs. Kitchen problems become code with a failing test first; agent problems become changes to [AGENTS.md](AGENTS.md) or a skill. You merge each fix, and the next round tests it.
+A builder AI proposes test cases with their checks written first. The agents run them, `alab` records every step, and the research agent reviews each result against the outputs. Problems with the tools become code with a failing test first; agent problems become changes to [AGENTS.md](AGENTS.md) or a skill. You merge each fix, and the next round tests it.
 
 [One order, start to finish](https://ruihaoqiu.github.io/materials-kitchen-dev/#example) follows a real task through its plan, run, review and the three fixes it led to.
 [A second example](https://ruihaoqiu.github.io/materials-kitchen-dev/#example-tial) chains two agents: an ML potential screens 1013 Ti–Al structures and DFT checks the best of them ([full write-up](docs/cases/tial-filter.md)).
@@ -65,7 +65,7 @@ A builder AI proposes test cases with their checks written first. The agents run
 
 On release v0 the agents solved **32 of the 34 VASPBench tasks** ([AutoDFT](https://arxiv.org/abs/2605.26179)), with 69 jobs and 122 core-hours. A task counts as solved when the agent met criteria it wrote before the run and the research agent agreed after checking the outputs.
 
-The score has limits: it is not comparable with AutoDFT's own, the reviewer is the same AI that builds MK, each task ran once, and a later version could be fitted to these tasks. The [full record](docs/evals/vaspbench-v0.md) has every task and caveat.
+The score has limits: it is not comparable with AutoDFT's own, the reviewer is the same AI that builds ÄLab, each task ran once, and a later version could be fitted to these tasks. The [full record](docs/evals/vaspbench-v0.md) has every task and caveat.
 
 ## Get started
 
@@ -78,7 +78,7 @@ uv sync --locked --all-extras
 claude   # or open the folder in the Claude desktop app
 ```
 
-Then say **"set up the kitchen"**. The research agent takes you as far as you want:
+Then say **"set up the lab"**. The research agent takes you as far as you want:
 
 | Level | You add | You can |
 | --- | --- | --- |
@@ -91,13 +91,13 @@ You type every key and password yourself. Running jobs also needs licences for t
 ## What is connected
 
 - **Engines:** VASP, CP2K and LAMMPS on an LSF or Slurm cluster, and MACE on CPU ([cluster notes](docs/clusters/GUIDE.md)).
-- **Sources:** Materials Project, AFLOW, COD, ICSD, NOMAD, OpenKIM and others; `mk catalog` lists them.
+- **Sources:** Materials Project, AFLOW, COD, ICSD, NOMAD, OpenKIM and others; `alab catalog` lists them.
 - **Models:** MACE, CHGNet, SevenNet and NEP ([remote runtimes](docs/REMOTE-RUNTIMES.md)).
 - **Skills:** 14 guides the agents read before they work, in [`.agents/skills/`](.agents/skills/).
 
 ## Status
 
-- This is the development version, where the loop runs. The version for users is [RuihaoQiu/materials-kitchen](https://github.com/RuihaoQiu/materials-kitchen); to use MK rather than develop it, start there.
+- This is the development version, where the loop runs. The version for users is [RuihaoQiu/materials-kitchen](https://github.com/RuihaoQiu/materials-kitchen); to use ÄLab rather than develop it, start there.
 - Jobs have run on one LSF cluster. Slurm submission is tested only against a stand-in scheduler; no real Slurm job has run yet.
 - No real study has been run. The literature, theory, experiment, data and verification agents are on trial.
 - The builder is started by hand; there is no automatic eval runner yet.
@@ -105,9 +105,9 @@ You type every key and password yourself. Running jobs also needs licences for t
 ## More
 
 - [Concepts](docs/CONCEPTS.md): the roles, the team and how a task goes.
-- [Commands](docs/COMMANDS.md): every `mk` command.
+- [Commands](docs/COMMANDS.md): every `alab` command.
 - [AGENTS.md](AGENTS.md): the house rules every agent follows.
-- [Developing](docs/DEVELOPING.md): how the kitchen is fixed, and how the user version is released.
+- [Developing](docs/DEVELOPING.md): how the lab is fixed, and how the user version is released.
 - [Testing](docs/TESTING.md): `uv run pytest` and `uv run ruff check .`.
 
 MIT licence; see [LICENSE](LICENSE) and the [third-party notices](docs/THIRD_PARTY_NOTICES.md).
