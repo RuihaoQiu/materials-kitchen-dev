@@ -85,6 +85,76 @@ def test_a_reviewed_task_is_finished(root: Path) -> None:
     assert stage(root) == "finished"
 
 
+def timeline(root: Path) -> list[tuple[str, int | None, str]]:
+    return [(s["name"], s["attempt"], s["state"]) for s in task_view.view(root, TASK)["timeline"]]
+
+
+def test_a_new_task_has_every_step_ahead_of_it_and_the_plan_now(root: Path) -> None:
+    assert timeline(root) == [
+        ("Order", None, "done"),
+        ("Plan", None, "now"),
+        ("Prepare", 1, "later"),
+        ("Run", 1, "later"),
+        ("Result", 1, "later"),
+        ("Review", None, "later"),
+    ]
+
+
+def test_a_job_on_the_cluster_is_the_step_now(root: Path) -> None:
+    submit(root)
+    assert [(name, n) for name, n, state in timeline(root) if state == "now"] == [("Run", 1)]
+
+
+def test_each_attempt_adds_its_own_steps_and_a_failed_result_shows_it(root: Path) -> None:
+    submit(root)
+    attempts.record_outcome(root, TASK, 1, "failed", "mesh not converged")
+    attempts.rerun(root, TASK, change="denser mesh", reason="not converged")
+    assert timeline(root)[2:] == [
+        ("Prepare", 1, "done"),
+        ("Run", 1, "done"),
+        ("Result", 1, "failed"),
+        ("Prepare", 2, "now"),
+        ("Run", 2, "later"),
+        ("Result", 2, "later"),
+        ("Review", None, "later"),
+    ]
+
+
+def test_an_attempt_that_sent_no_job_has_no_run(root: Path) -> None:
+    tasks.record(root, TASK, 1, "prepare")
+    attempts.record_outcome(root, TASK, 1, "failed", "wrong structure")
+    attempts.rerun(root, TASK, change="right structure", reason="wrong structure")
+    assert [(name, n) for name, n, _ in timeline(root) if n == 1] == [("Prepare", 1), ("Result", 1)]
+
+
+def test_a_finished_task_that_sent_no_job_skips_the_run(root: Path) -> None:
+    attempts.record_outcome(root, TASK, 1, "passed", "all criteria met")
+    write_note(root, "report.md", "# Report\n\na0 = 4.04\n")
+    write_note(root, "review.md", "# Review\n\nSupported.\n")
+    assert timeline(root) == [
+        ("Order", None, "done"),
+        ("Plan", None, "done"),
+        ("Prepare", 1, "done"),
+        ("Result", 1, "done"),
+        ("Review", None, "done"),
+    ]
+
+
+def test_a_dropped_task_shows_only_the_steps_it_reached(root: Path, capsys) -> None:
+    tasks.record(root, TASK, 1, "prepare")
+    drop(root)
+    assert timeline(root) == [
+        ("Order", None, "done"),
+        ("Plan", None, "done"),
+        ("Prepare", 1, "done"),
+    ]
+
+
+def test_the_task_list_has_the_timeline_too(root: Path) -> None:
+    submit(root)
+    assert [s["actor"] for s in task_view.task_list(root)[0]["timeline"]][3] == "cluster"
+
+
 def test_the_review_is_shown_with_the_notes(root: Path) -> None:
     write_note(root, "review.md", "# Review\n\nSupported.\n")
     assert task_view.view(root, TASK)["notes"]["review.md"] == "# Review\n\nSupported.\n"
