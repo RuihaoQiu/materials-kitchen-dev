@@ -50,7 +50,7 @@ No real study has been run yet. Everything below comes from ordinary orders.
 
 <img src="docs/images/live-steps.svg" width="560" alt="How a task runs: plan, structure, input, resources, run, results, analysis">
 
-This animation is drawn with the recorded numbers of a real task, the lattice constant and bulk modulus of aluminium. While the agents work, `uv run alab watch` shows the same seven steps for every task on a [live page](docs/COMMANDS.md#watch-a-task) in your browser.
+This animation is drawn with the recorded numbers of a real task, the lattice constant and bulk modulus of aluminium. While the agents work, a [live page](docs/COMMANDS.md#watch-a-task) (`uv run alab watch`) shows the same steps for every task in your browser, from your order to the research agent's review, with who does each.
 
 ## The improvement loop
 

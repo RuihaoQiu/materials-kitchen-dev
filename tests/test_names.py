@@ -14,11 +14,12 @@ OLD_NAMES_ON_PURPOSE = {
     ".gitignore": "keeps an old storage folder out of Git",
     "pyproject.toml": "keeps ruff out of an old storage folder",
     "src/alab/config.py": "finds an old storage folder and says how to move it",
-    "src/alab/task_index.py": "reads the Chef: line of old tasks",
+    "src/alab/task_view.py": "reads the Chef: line of old tasks",
     "docs/CONCEPTS.md": "explains the old names in old records",
     "release/dev-only.txt": "keeps the old map address out of the user version",
     "tests/test_config.py": "checks the message about an old storage folder",
     "tests/test_task_index.py": "checks that old tasks are still read",
+    "tests/test_task_view.py": "checks that old agent names show as the new ones",
     "tests/test_names.py": "lists the old words",
 }
 REPOSITORY_NAME = re.compile(r"materials-kitchen(?:-dev)?")

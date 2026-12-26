@@ -12,7 +12,7 @@
 
 ![How a task runs: plan, structure, input, resources, run, results, analysis](docs/images/live-steps.svg)
 
-`uv run alab watch` opens a [live page](docs/COMMANDS.md#watch-a-task) in your browser. It shows the seven steps of every task while the agents work: the plan, the structure, the inputs, the resources, the run, the results and the analysis. The animation above was drawn from the recorded numbers of a real task, the lattice constant and bulk modulus of aluminium.
+`uv run alab watch` opens a [live page](docs/COMMANDS.md#watch-a-task) in your browser. It shows every task while the agents work, from your order to the research agent's review, with who does each step: the plan, the structure, the inputs, the resources, the run, the results, the verdict and the review. The research agent gives you the link when work starts. The animation above was drawn from the recorded numbers of a real task, the lattice constant and bulk modulus of aluminium.
 
 ## Who decides what
 
